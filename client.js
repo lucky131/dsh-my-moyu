@@ -52,6 +52,15 @@ window.__ModuleLoader__.load({
         'usage.title': 'OpenCode Go 用量情况',
         'usage.refresh': '刷新用量',
         'usage.error': '用量更新失败：',
+        // 工具卡中文标签：固定 8 个，顺序与工具行一致（木鱼·算卦·塔罗牌·便笺·农场·取色·时间戳·Base64）
+        'tool.fish': '木鱼',
+        'tool.tube': '算卦',
+        'tool.tarot': '塔罗牌',
+        'tool.note': '便笺',
+        'tool.farm': '农场',
+        'tool.rgb': '取色',
+        'tool.ts': '时间戳',
+        'tool.b64': 'Base64',
         'fish.title': '敲一下',
         'fish.merit': '功德+1',
         'tube.title': '摇一卦',
@@ -94,12 +103,69 @@ window.__ModuleLoader__.load({
         'rgb.bad': '格式像 65,118,230 这样（QQ 吸色复制的那串）',
         'rgb.copy': '复制',
         'rgb.copied': '已复制',
+        'rgb.grid': '相近色',
+        'rgb.axisY': '深浅 -80% → +80%',
+        'rgb.axisX': '浓度 -80% → +80%',
+        'rgb.custom': '自定义颜色',
+        'rgb.cellDone': '已复制 {c}',
+        'rgb.flatS': '这个颜色没有彩色分量，横向的浓度轴不会变化',
+        'rgb.flatL': '颜色接近纯黑或纯白，纵向两端会重复',
         'ts.title': '时间戳转换',
         'ts.ph': '输入或粘贴时间戳',
         'ts.bad': '只认纯数字的时间戳，秒和毫秒都行',
         'ts.tag': '时间',
         'ts.unit.sec': '按秒解析',
         'ts.unit.ms': '按毫秒解析',
+        'b64.title': 'Base64 转换',
+        'b64.ph.text': '原文',
+        'b64.ph.b64': 'Base64 密文',
+        'b64.encode': '编码 ↓',
+        'b64.decode': '解码 ↑',
+        'b64.bad': '这不是合法的 Base64，或者解出来不是文本',
+        // 猜百科
+        'tool.encyclopedia': '猜百科',
+        'tool.sudoku': '数独',
+        'tool.draw': '像素画',
+        'pix.title': '像素画',
+        'pix.pen': '画笔',
+        'pix.eraser': '橡皮',
+        'pix.clear': '清空',
+        'pix.export': '导出 PNG',
+        'pix.custom': '自定义',
+        'pix.bg': '背景',
+        'pix.transparent': '透明',
+        'sud.title': '数独',
+        'sud.new': '新题',
+        'sud.dered': '去红',
+        'sud.clear': '清除',
+        'sud.win': '填完了，全对',
+        'sud.easy': '简单',
+        'sud.mid': '中等',
+        'sud.hard': '困难',
+        'sud.diff': '难度',
+        'sud.diffNow': '难度：{v}',
+        'sud.draft': '草稿',
+        'enc.title': '猜百科',
+        'enc.loading': '正在从求闻百科取题…',
+        'enc.attempt': '第 {n} 次尝试',
+        'enc.new': '换一篇',
+        'enc.giveup': '放弃',
+        'enc.guess': '猜',
+        'enc.all': '全猜',
+        'enc.right': '中了',
+        'enc.wrong': '这个字不在文章里',
+        'enc.dup': '这个字已经猜过了',
+        'enc.punct': '标点不用猜',
+        'enc.win': '恭喜你猜对了',
+        'enc.stats': '猜了 {n} 次 · 命中 {r}%',
+        'enc.cat': '分类：{c}',
+        'enc.bad.fetch': '取题失败，网络或求闻那边出问题了',
+        'enc.bad.title': '标题不是 2–7 个汉字',
+        'enc.bad.short': '正文太短，讲不出东西',
+        'enc.bad.long': '正文太长，猜起来会累死',
+        'enc.bad.char': '标题里的字没在正文中出现',
+        'enc.bad.head': '正文里夹着小标题',
+        'enc.retry': '换下一篇',
         'keymap.ripe': '可收获',
         'keymap.harvest': '点击收获',
         'settings.keymap': '键盘统计',
@@ -138,6 +204,8 @@ window.__ModuleLoader__.load({
         'settings.failed': '保存失败',
         'settings.noService': '配置服务不可用，当前无法保存',
         'settings.invalid': '下班时间必须晚于上班时间',
+        'settings.encPresets': '百科预猜测词组',
+        'settings.encPresets.desc': '英文逗号分隔，如：一个,东南西北,年月日；每组在猜百科输入框下方生成按钮，点一下等于连猜组内每个字',
       },
       en: {
         'label.pill': 'Work countdown',
@@ -176,6 +244,14 @@ window.__ModuleLoader__.load({
         'usage.title': 'OpenCode Go usage',
         'usage.refresh': 'Refresh usage',
         'usage.error': 'Usage update failed: ',
+        'tool.fish': 'Mokugyo',
+        'tool.tube': 'Gua',
+        'tool.tarot': 'Tarot',
+        'tool.note': 'Note',
+        'tool.farm': 'Farm',
+        'tool.rgb': 'Color',
+        'tool.ts': 'Time',
+        'tool.b64': 'Base64',
         'fish.title': 'Knock',
         'fish.merit': 'Merit +1',
         'tube.title': 'Draw a hexagram',
@@ -218,12 +294,69 @@ window.__ModuleLoader__.load({
         'rgb.bad': 'Format like 65,118,230 (what the eyedropper copies)',
         'rgb.copy': 'Copy',
         'rgb.copied': 'Copied',
+        'rgb.grid': 'Nearby shades',
+        'rgb.axisY': 'Light -80% → +80%',
+        'rgb.axisX': 'Saturation -80% → +80%',
+        'rgb.custom': 'Custom color',
+        'rgb.cellDone': 'Copied {c}',
+        'rgb.flatS': 'No colorful component: the horizontal axis will not change',
+        'rgb.flatL': 'Near pure black or white: both vertical ends repeat',
         'ts.title': 'Timestamp',
         'ts.ph': 'Paste a timestamp',
         'ts.bad': 'Digits only — seconds or milliseconds',
         'ts.tag': 'Time',
         'ts.unit.sec': 'Read as seconds',
         'ts.unit.ms': 'Read as milliseconds',
+        'b64.title': 'Base64 converter',
+        'b64.ph.text': 'Plain text',
+        'b64.ph.b64': 'Base64',
+        'b64.encode': 'Encode ↓',
+        'b64.decode': 'Decode ↑',
+        'b64.bad': 'Not valid Base64, or it does not decode to text',
+        // 猜百科
+        'tool.encyclopedia': 'Quiz',
+        'tool.sudoku': 'Sudoku',
+        'tool.draw': 'Pixels',
+        'pix.title': 'Pixel Art',
+        'pix.pen': 'Pen',
+        'pix.eraser': 'Eraser',
+        'pix.clear': 'Clear',
+        'pix.export': 'Export PNG',
+        'pix.custom': 'Custom',
+        'pix.bg': 'BG',
+        'pix.transparent': 'Transparent',
+        'sud.title': 'Sudoku',
+        'sud.new': 'New',
+        'sud.dered': 'Clear red',
+        'sud.clear': 'Clear',
+        'sud.win': 'Solved, all correct',
+        'sud.easy': 'Easy',
+        'sud.mid': 'Mid',
+        'sud.hard': 'Hard',
+        'sud.diff': 'Level',
+        'sud.diffNow': 'Level: {v}',
+        'sud.draft': 'Notes',
+        'enc.title': 'Guess the Article',
+        'enc.loading': 'Fetching an article from Qiuwen…',
+        'enc.attempt': 'attempt {n}',
+        'enc.new': 'Next',
+        'enc.guess': 'Guess',
+        'enc.all': 'All',
+        'enc.giveup': 'Give up',
+        'enc.right': 'Hit',
+        'enc.wrong': 'That character is not in the article',
+        'enc.dup': 'You already guessed that one',
+        'enc.punct': 'Punctuation is free',
+        'enc.win': 'You got it',
+        'enc.stats': '{n} guesses · {r}% hit',
+        'enc.cat': 'Category: {c}',
+        'enc.bad.fetch': 'Fetch failed — network or Qiuwen is down',
+        'enc.bad.title': 'Title is not 2–7 Chinese characters',
+        'enc.bad.short': 'Body is too short',
+        'enc.bad.long': 'Body is too long',
+        'enc.bad.char': 'Title characters are missing from the body',
+        'enc.bad.head': 'Body contains sub-headings',
+        'enc.retry': 'Next article',
         'keymap.ripe': 'Ripe',
         'keymap.harvest': 'Click to harvest',
         'settings.keymap': 'Keyboard stats',
@@ -262,6 +395,8 @@ window.__ModuleLoader__.load({
         'settings.failed': 'Save failed',
         'settings.noService': 'The settings service is unavailable, so nothing can be saved',
         'settings.invalid': 'The end time must be later than the start time',
+        'settings.encPresets': 'Encyclopedia preset guesses',
+        'settings.encPresets.desc': 'Comma-separated groups, e.g. one,东南西北,年月日; each becomes a button under the encyclopedia guess input that guesses every character at once',
       },
     };
 
@@ -391,6 +526,7 @@ window.__ModuleLoader__.load({
       notes: '',
       keyPanelDX: 0,
       keyPanelDY: 0,
+      encPresets: '',
     };
 
     // 只用 Theme 服务列出的 --dsw-alias-* 令牌：跟随亮色 / 暗色主题，不写死颜色
@@ -408,22 +544,18 @@ window.__ModuleLoader__.load({
       'color:var(--wcd-muted);background:var(--wcd-bg);border:1px solid var(--wcd-line);',
       'font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none;',
       'cursor:pointer;transition:box-shadow .16s ease,border-color .16s ease}',
-      '.wcd-dot{flex:none;width:6px;height:6px;border-radius:50%;',
-      'background:#d1d5db;transition:background-color .2s ease}',
-      '.wcd-pill[data-kind="before"] .wcd-dot{background:#9ca3af}',
-      '.wcd-pill[data-kind="work"] .wcd-dot{background:var(--wcd-blue)}',
       '.wcd-count{display:inline-flex;align-items:baseline;gap:6px}',
-      // 胶囊内部两组：左边倒计时、右边天气
+      // 胶囊内部两组：左边倒计时、右边天气，整行 space-evenly 均分留白
       '.wcd-left,.wcd-right{display:inline-flex;align-items:center;gap:5px}',
-      '.wcd-row1{display:flex;align-items:center;justify-content:space-between;gap:6px}',
+      '.wcd-row1{display:flex;align-items:center;justify-content:space-evenly;gap:6px}',
       // 只有卡片形态才把第一行撑满；头部形态保持收缩到内容宽度
       '.wcd-float .wcd-row1{width:100%}',
-      '.wcd-label{letter-spacing:.1px}',
-      '.wcd-num{font-size:14px;font-weight:600;letter-spacing:.3px;color:var(--wcd-fg)}',
-      '.wcd-sep{flex:none;width:1px;height:13px;background:var(--wcd-line)}',
-      '.wcd-wx-temp{font-size:13px;font-weight:600;color:var(--wcd-fg)}',
-      // 用量三环：夹在倒计时与天气中间，环心是整数百分比，环下是小标签
-      '.wcd-usage{display:inline-flex;align-items:center;gap:6px;flex:none}',
+      // 首行字号比基础 13px 各加一号：标签 14、数字 15、天气 14
+      '.wcd-label{font-size:14px;letter-spacing:.1px}',
+      '.wcd-num{font-size:15px;font-weight:600;letter-spacing:.3px;color:var(--wcd-fg)}',
+      '.wcd-wx-text{font-size:14px}',
+      '.wcd-wx-temp{font-size:14px;font-weight:600;color:var(--wcd-fg)}',
+      // 用量三环：只在详情面板里出现，三列排开；环心是整数百分比，环下是小标签
       '.wcd-usage-item{display:inline-flex;flex-direction:column;align-items:center;gap:1px}',
       '.wcd-usage-label{font-size:10px;line-height:12px;color:var(--wcd-muted);letter-spacing:.2px}',
       '.wcd-usage-reset{font-size:11px;line-height:14px;color:var(--wcd-muted)}',
@@ -448,25 +580,35 @@ window.__ModuleLoader__.load({
       'padding-bottom:10px;margin:0;border-bottom:1px solid var(--wcd-line)}',
       '.wcd-usage-row .wcd-usage-item{gap:3px}',
       '.wcd-usage-row .wcd-usage-label{font-size:12px;line-height:15px}',
-      // 工具横排：一行 5 个，第 6 个起自动换到第二行（这是默认排版，用户不再单独交代）
-      // space-evenly 让「左缘-图标1」「图标之间」「图标N-右缘」的间隙全部相等
-      '.wcd-fish-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-evenly;gap:4px 0;padding-top:2px}',
-      '.wcd-fish-break{flex:0 0 100%;width:100%;height:0;margin:0;padding:0;pointer-events:none}',
+      // 工具网格：一行 3 个，8 个工具排成 3+3+2；grid 从第一列起铺，最后一行不足 3 个自然靠左
+      '.wcd-fish-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:2px}',
       // 浮窗里的工具行由「详情页是否活着」驱动，而不是纯 :hover——
       // 这样它和详情页共用同一套 200ms 防抖，收起时两者一起淡出
       '.wcd-float > .wcd-fish-row{margin-top:0;padding-top:0;max-height:0;opacity:0;overflow:hidden;',
       'transition:max-height .16s ease,padding-top .16s ease,margin-top .16s ease,opacity .16s ease}',
-      // 两行图标的高度上限：32 + 4 + 零高分隔行 + 4 + 32 + 2 padding = 74，留 4px 余量
-      '.wcd-float[data-expand="true"] > .wcd-fish-row{max-height:78px;padding-top:2px;margin-top:12px;opacity:1;',
+      // 四行按钮的高度上限：单行 44（上下各 6 + 图标 32）×4 + 行距 6×3 + 2 padding = 196，留 4px 余量
+      '.wcd-float[data-expand="true"] > .wcd-fish-row{max-height:200px;padding-top:2px;margin-top:12px;opacity:1;',
       // 展开后放开裁剪：功德 +1 要往上飘到三环上面，overflow:hidden 会把它切掉
       'overflow:visible}',
+      // 单个工具按钮：图标贴左、文字占满剩余空间并水平居中，各自一块圆角；width:100% 撑满网格列，三列等宽
+      '.wcd-tool-card{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:4px;',
+      'box-sizing:border-box;width:100%;min-width:0;padding:6px 3px;border-radius:9px;background:#f7f8fa;',
+      'cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .16s ease,transform .12s ease}',
+      '.wcd-tool-card:hover{background:#eef0f4}',
+      '.wcd-tool-card:active{transform:scale(.97);background:#e7eaef}',
+      // 文字吃掉图标右边的全部剩余宽度并居中：flex:1 + text-align:center
+      // 12px 加粗：列宽 88px 时图标右侧还剩 46px，「时间戳」约 37px、「Base64」约 42px，都放得下
+      // min-width:0 是 flex 收缩的前提，缺了它 nowrap 文本会把按钮撑爆而不是出省略号
+      '.wcd-tool-label{display:block;flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;',
+      'white-space:nowrap;text-align:center;font-size:12px;line-height:16px;font-weight:600;color:var(--wcd-muted);',
+      'letter-spacing:.1px;pointer-events:none}',
       // 工具按钮统一 32×32 盒子：像素图 16×16 正好整数 2 倍放大，不会出现像素粗细不均
-      // 一行固定 5 个：靠 .wcd-fish-break 硬换行，不依赖容器宽度，图标再小也不会挤进第 6 个
       '.wcd-tool{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;',
       'position:relative;transition:transform .12s ease;width:32px;height:32px;flex:none}',
       '.wcd-tool-dot{position:absolute;top:-2px;right:-2px;pointer-events:none}',
-      '.wcd-tool:hover{transform:translateY(-1px)}',
-      '.wcd-tool:active{transform:translateY(0) scale(.96)}',
+      // 抬升/按压只作用在图标上，卡片本身不位移，避免和「功德+1」飘字错位
+      '.wcd-tool-card:hover .wcd-tool{transform:translateY(-1px)}',
+      '.wcd-tool-card:active .wcd-tool{transform:translateY(0) scale(.96)}',
       '.wcd-tool[data-shake="true"] svg,.wcd-tool[data-shake="true"] img{animation:wcd-shake .5s ease-in-out}',
       '.wcd-tarot[data-spin="true"] svg,.wcd-tarot[data-spin="true"] img{animation:wcd-spin .55s cubic-bezier(.32,.72,.32,1);transform-origin:50% 50%}',
       '@keyframes wcd-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}',
@@ -510,6 +652,7 @@ window.__ModuleLoader__.load({
       '.wcd-note-body::placeholder{color:rgba(120,96,30,.4)}',
       // —— 颜色转换小窗：屏幕正中的小卡片，输入 QQ 截图吸到的 r,g,b ——
       '.wcd-rgb{box-sizing:border-box;width:300px;max-width:calc(100vw - 32px);padding:16px 18px 14px;',
+      'max-height:calc(100vh - 24px);overflow-y:auto;',
       'border-radius:16px;background:var(--wcd-bg);border:1px solid var(--wcd-line);',
       'box-shadow:0 20px 48px rgba(15,23,42,.28);color:var(--wcd-fg);cursor:default;animation:wcd-pop .18s ease-out}',
       '.wcd-rgb-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}',
@@ -533,7 +676,191 @@ window.__ModuleLoader__.load({
       '.wcd-rgb-copy:hover{background:var(--wcd-hover)}',
       '.wcd-rgb-copy[data-done="true"]{color:#2f9e44;border-color:rgba(47,158,68,.5)}',
       '.wcd-rgb-bad{margin-top:8px;font-size:11px;line-height:15px;color:#d14343}',
+      // 相近色卡：横轴 ±80% 浓度、纵轴 ±80% 深浅，一格一色，点一下就复制
+      '.wcd-rgb-pick{box-sizing:border-box;margin-top:12px;padding-top:10px;border-top:1px solid var(--wcd-line)}',
+      '.wcd-rgb-axes{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;',
+      'font-size:10px;line-height:14px;color:var(--wcd-muted)}',
+      '.wcd-rgb-grid{display:grid;grid-template-columns:repeat(9,24px);gap:2px;justify-content:center}',
+      '.wcd-rgb-cell{position:relative;width:24px;height:24px;padding:0;border:none;border-radius:3px;cursor:pointer;',
+      'box-shadow:inset 0 0 0 1px rgba(0,0,0,.07);transition:transform .1s ease}',
+      '.wcd-rgb-cell:hover{transform:scale(1.16);z-index:2}',
+      '.wcd-rgb-cell[data-center="true"]{z-index:1;box-shadow:0 0 0 2px #fff,0 0 0 3px #1f2328}',
+      '.wcd-rgb-hint{height:15px;margin-top:6px;font-size:10.5px;line-height:15px;',
+      'color:var(--wcd-muted);text-align:center}',
+      '.wcd-rgb-custom{position:relative;display:flex;align-items:center;justify-content:center;height:24px;',
+      'margin-top:8px;border-radius:7px;border:1px solid var(--wcd-line);background:#fff;',
+      'font-size:11.5px;color:var(--wcd-fg);cursor:pointer}',
+      '.wcd-rgb-custom:hover{background:var(--wcd-hover)}',
+      '.wcd-rgb-colorin{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;border:none;opacity:0}',
       '.wcd-ts-unit{margin-top:7px;font-size:11px;line-height:15px;color:var(--wcd-muted)}',
+      // Base64：比通用小窗更宽，双文本域 + 主/次操作按钮
+      '.wcd-b64{width:340px;padding:16px 18px 15px}',
+      '.wcd-b64-title{font-size:13px;font-weight:600;letter-spacing:.2px}',
+      // 文本域：浅灰底 + 细边，聚焦时才提亮到白底并出现蓝色光晕
+      '.wcd-b64-in{display:block;width:100%;height:auto;min-height:76px;padding:9px 11px;line-height:19px;',
+      'border-radius:10px;background:#f7f8fa;resize:none;overflow:auto;',
+      'font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:11.5px;',
+      'transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease}',
+      '.wcd-b64-in::placeholder{color:#a6adb9;letter-spacing:.2px}',
+      '.wcd-b64-in:hover{border-color:#dde1e7}',
+      '.wcd-b64-in:focus{border-color:var(--wcd-blue);background:#fff;box-shadow:0 0 0 3px rgba(76,141,255,.13)}',
+      // 长密文的滚动条收细，别在小白卡里抢视线
+      '.wcd-b64-in::-webkit-scrollbar{width:8px;height:8px}',
+      '.wcd-b64-in::-webkit-scrollbar-thumb{background:#d6dae1;border:2px solid transparent;border-radius:8px;background-clip:content-box}',
+      '.wcd-b64-in::-webkit-scrollbar-track{background:transparent}',
+      // 中间动作：编码是主按钮（蓝底），解码是次按钮（白底描边）
+      '.wcd-b64-actions{display:flex;gap:8px;margin:10px 0}',
+      '.wcd-b64-act{flex:1;height:32px;display:inline-flex;align-items:center;justify-content:center;gap:5px;',
+      'border-radius:9px;border:1px solid var(--wcd-line);background:#fff;color:var(--wcd-fg);',
+      'font-size:12.5px;font-weight:500;letter-spacing:.2px;cursor:pointer;padding:0 10px;',
+      'transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease,transform .08s ease}',
+      '.wcd-b64-act:hover{background:var(--wcd-hover)}',
+      '.wcd-b64-act:active{transform:translateY(1px)}',
+      '.wcd-b64-act:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(76,141,255,.16)}',
+      '.wcd-b64-act:first-child{background:linear-gradient(180deg,#5b99ff,#4c8dff);border-color:#4c8dff;color:#fff;',
+      'box-shadow:0 1px 2px rgba(38,86,190,.22)}',
+      '.wcd-b64-act:first-child:hover{background:linear-gradient(180deg,#4f90ff,#3f80f5);border-color:#3f80f5}',
+      // 校验失败：柔和红底条，不抢焦点但能一眼看到
+      '.wcd-b64 .wcd-rgb-bad{margin-top:10px;padding:7px 10px;border-radius:8px;',
+      'background:rgba(209,67,67,.08);color:#c33;font-size:11.5px;line-height:16px}',
+      // 猜百科：浅灰棋盘里铺文章，未猜的字只留底色，猜中翻绿，揭晓转灰
+      '.wcd-enc{width:800px;max-width:calc(100vw - 28px);padding:18px 20px 16px}',
+      '.wcd-enc-head{display:flex;align-items:center;gap:8px}',
+      '.wcd-enc-title{flex:1;min-width:0;font-size:13px;font-weight:600;letter-spacing:.2px}',
+      '.wcd-enc-cat{flex:none;max-width:132px;font-size:11px;color:var(--wcd-muted);overflow:hidden;',
+      'text-overflow:ellipsis;white-space:nowrap}',
+      // 类别值平时用黑块盖住，鼠标移到这行才显形；固定 78px（最长「中国现当代名人」7 字 × 11px）
+      // 是为了所有类别的黑条一样长，避免玩家靠条子长度反推类别
+      '.wcd-enc-catv{display:inline-block;box-sizing:border-box;width:78px;padding:0;text-align:center;',
+      'border-radius:4px;background:#000;color:transparent;transition:background-color .16s ease,color .16s ease}',
+      '.wcd-enc-cat:hover .wcd-enc-catv,.wcd-enc-catv:hover{background:transparent;color:var(--wcd-muted)}',
+      '.wcd-enc-stat{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;',
+      'font-size:11px;line-height:16px;color:var(--wcd-muted)}',
+      '.wcd-enc-new{flex:none;height:24px;padding:0 9px;border-radius:7px;border:1px solid var(--wcd-line);',
+      'background:#fff;color:var(--wcd-fg);font-size:11.5px;cursor:pointer;transition:background-color .16s ease}',
+      '.wcd-enc-new:hover{background:var(--wcd-hover)}',
+      '.wcd-enc-acts{display:inline-flex;gap:6px}',
+      '.wcd-enc-new:disabled{opacity:.45;cursor:default}',
+      '.wcd-enc-body{position:relative;margin-top:10px;box-sizing:border-box;',
+      'padding:14px 14px 12px;border-radius:10px;background:#f7f8fa;border:1px solid #eef0f4}',
+      // 段落按行排，格子之间留 4px 间隙，整篇对齐成方阵
+      '.wcd-enc-p{display:flex;flex-wrap:wrap;gap:2px;margin:0 0 2px}',
+      '.wcd-enc-p[data-title="true"]{margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed #d8dce3}',
+      // 所有字（含标点）同一宽高；没猜出来是纯黑描边空框，猜中绿底白字
+      '.wcd-enc-c{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;',
+      'width:24px;height:24px;padding:0;border:1px solid transparent;border-radius:0;font-size:13px;line-height:1;',
+      'transition:background-color .14s ease,color .14s ease,border-color .14s ease}',
+      '.wcd-enc-p[data-title="true"] .wcd-enc-c{font-size:15px;font-weight:700}',
+      // 0 标点常显（透明框占位）；1 未猜：黑框空字；2 猜中：绿底白字；3 揭晓：灰字浅框
+      '.wcd-enc-c[data-s="0"]{border-color:transparent;color:#98a0ab;background:transparent}',
+      '.wcd-enc-c[data-s="1"]{border-color:#000;color:transparent;background:#000}',
+      '.wcd-enc-c[data-s="2"]{border-color:#007f2f;color:#fff;background:#007f2f;font-weight:600}',
+      '.wcd-enc-c[data-s="3"]{border-color:#e3e6ea;color:#6b7280;background:#fff}',
+      // 底部：猜错的字浅红底配白字，不刺眼；排一行，猜多了自动换行
+      '.wcd-enc-miss{display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:18px;margin-top:9px}',
+      '.wcd-enc-miss span{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;',
+      'width:24px;height:24px;padding:0;border-radius:5px;background:#ec8d8d;color:#fff;font-size:13px;line-height:1;font-weight:600}',
+      '.wcd-enc-load{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;',
+      'min-height:380px;height:100%;font-size:12px;line-height:17px;color:var(--wcd-muted);text-align:center;padding:0 8px}',
+      '.wcd-enc-load[data-bad="true"]{color:#c33}',
+      // 数独：9×9 方格，每 3 格一条粗线；给定数字深色，自己填的蓝色，重复冲突红底
+      '.wcd-sud{width:372px;max-width:calc(100vw - 28px);padding:16px 18px 14px}',
+      '.wcd-sud-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:9px;',
+      'font-size:11.5px;line-height:16px;color:var(--wcd-muted)}',
+      '.wcd-sud-new{flex:none;height:24px;padding:0 9px;border-radius:7px;border:1px solid var(--wcd-line);',
+      'background:#fff;color:var(--wcd-fg);font-size:11.5px;cursor:pointer}',
+      '.wcd-sud-new:hover{background:var(--wcd-hover)}',
+      '.wcd-sud-acts{display:inline-flex;gap:6px;flex:none}',
+      '.wcd-sud-grid{position:relative;display:grid;grid-template-columns:repeat(9,36px);grid-template-rows:repeat(9,36px);user-select:none;',
+      'margin:10px auto 0;border:2px solid #1f2328;border-radius:8px;overflow:hidden;background:#fff}',
+      '.wcd-sud-c{box-sizing:border-box;display:flex;align-items:center;justify-content:center;',
+      'border-right:1px solid #e8eaed;border-bottom:1px solid #e8eaed;font-size:18px;line-height:1;',
+      'color:var(--wcd-blue);cursor:pointer;user-select:none}',
+      '.wcd-sud-c[data-given="true"]{color:#1f2328;font-weight:600}',
+      // Ctrl 多选集合的弱高亮，比选中格浅一档
+      // 选中格统一色 A（焦点格与拖选格同色）；相同数字提示色 B 比 A 浅一档，且仅在单选时显示
+      '.wcd-sud-c[data-multi="true"]{background:#d2e2fe}',
+      '.wcd-sud-c[data-same="true"]{background:#e2ebfd}',
+      '.wcd-sud-c[data-sel="true"]{background:#d2e2fe}',
+      '.wcd-sud-c[data-bad="true"]{background:rgba(209,67,67,.12);color:#d14343}',
+      // 胜利后锁盘：格子不再是可点样式
+      '.wcd-sud[data-won="true"] .wcd-sud-c{cursor:default}',
+      // 3×3 的粗线单独画一层压在格子上，避免被相邻格子的 1px 灰线盖住
+      '.wcd-sud-line{position:absolute;background:#1f2328;pointer-events:none;z-index:3}',
+      '.wcd-sud-pad{display:flex;justify-content:center;gap:4px;margin-top:10px}',
+      '.wcd-sud-key{width:28px;height:28px;padding:0;border-radius:7px;border:1px solid var(--wcd-line);',
+      'background:#fff;color:var(--wcd-fg);font-size:13px;cursor:pointer}',
+      '.wcd-sud-key:hover{background:var(--wcd-hover)}',
+      // 草稿模式开关按下时的蓝底态（放在 hover 后面，同优先级后来者胜）
+      '.wcd-sud-key[data-on="true"]{background:#4c8dff;border-color:#4c8dff;color:#fff}',
+      // 草稿小字：居中一行显示，字数越多字号越小
+      '.wcd-sud-mk{color:#9aa3b0;font-size:11px;font-weight:600;line-height:1;letter-spacing:.5px}',
+      '.wcd-sud-mk[data-mk="long"]{font-size:9px;letter-spacing:.3px}',
+      '.wcd-sud-mk[data-mk="full"]{font-size:7px;letter-spacing:0}',
+      // 草稿里撞上同行/列/宫正式值的数字：红字提醒，其余草稿保持灰
+      '.wcd-sud-mk .wcd-sud-mk-bad{color:#d14343}',
+      // 数字已在盘面填满 9 个就隐身，只藏不删、不影响两侧按键的位置
+      '.wcd-sud-key[data-done="true"]{visibility:hidden}',
+      '.wcd-sud-key[data-wide="true"]{width:44px;font-size:11.5px}',
+      // 胜利文案：标题右侧的绿色小字
+      '.wcd-sud-win{margin-left:8px;font-size:11.5px;line-height:16px;font-weight:600;color:#2f9e44}',
+      // ===== 像素画板 =====
+      '.wcd-pix{width:424px;max-width:calc(100vw - 28px);padding:16px 18px 14px}',
+      // 画布 16×24=384px + 外框 4px = 388，加左右 padding 恰好撑满 424 卡宽；
+      // justify-content:center 让轨道在容器内居中——块级 grid 宽度 auto 会撑满父级，
+      // 列轨道从左排起会把余量全甩到右侧（之前右侧空缺的根因）
+      '.wcd-pix-grid{display:grid;grid-template-columns:repeat(16,24px);grid-template-rows:repeat(16,24px);justify-content:center;',
+      'margin:10px auto 0;border:2px solid #1f2328;border-radius:8px;overflow:hidden;user-select:none;touch-action:none}',
+      // 透明格用棋盘底示意（奇偶相间），有色格 inline 背景直接盖掉；hover 描蓝提示落点
+      '.wcd-pix-c{background:#fff;cursor:crosshair}',
+      '.wcd-pix-c[data-alt="1"]{background:#f0f0f1}',
+      '.wcd-pix-c:hover{box-shadow:inset 0 0 0 2px #4c8dff}',
+      '.wcd-pix-tools{display:flex;align-items:center;gap:8px;margin-top:10px}',
+      '.wcd-pix-tool{height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--wcd-line);',
+      'background:#fff;color:var(--wcd-fg);font-size:11.5px;cursor:pointer}',
+      '.wcd-pix-tool:hover{background:var(--wcd-hover)}',
+      // 当前工具按下的蓝底态（数独草稿开关同款）
+      '.wcd-pix-tool[data-on="true"]{background:#4c8dff;border-color:#4c8dff;color:#fff}',
+      // 导出按钮推到最右，主按钮蓝渐变（与猜百科「猜」同款）
+      '.wcd-pix-save{margin-left:auto;background:linear-gradient(180deg,#5b99ff,#4c8dff);border-color:#4c8dff;color:#fff;font-weight:600}',
+      '.wcd-pix-save:hover{background:linear-gradient(180deg,#4c8dff,#3f7bef)}',
+      '.wcd-pix-colors{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}',
+      // 常用色圆点：选中态白圈+蓝圈双描边
+      '.wcd-pix-dot{width:18px;height:18px;padding:0;border-radius:50%;border:1px solid rgba(31,35,40,.2);cursor:pointer}',
+      '.wcd-pix-dot[data-on="true"]{box-shadow:0 0 0 2px #fff,0 0 0 4px #4c8dff}',
+      // 自定义色 / 背景色：原生 <input type=color> 小方块 + 文案
+      '.wcd-pix-custom{display:inline-flex;align-items:center;gap:5px;margin-left:2px;font-size:11px;color:var(--wcd-muted);cursor:pointer}',
+      '.wcd-pix-custom input,.wcd-pix-bg input{width:18px;height:18px;padding:0;border:none;border-radius:4px;cursor:pointer;background:none}',
+      '.wcd-pix-bg{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:11px;color:var(--wcd-muted)}',
+      // 背景行的「透明」小钮：复用工具钮样式，默认态淡一点表示未激活
+      '.wcd-pix-bgt{margin:0 2px;height:22px;padding:0 8px;font-size:11px;color:var(--wcd-muted);background:#fff;border-color:var(--wcd-line)}',
+      '.wcd-pix-bgt[data-on="true"]{background:#4c8dff;border-color:#4c8dff;color:#fff}',
+      '.wcd-enc-attempt{font-size:10.5px;color:#a6adb9}',
+      '.wcd-enc-bar{display:flex;gap:8px;margin-top:8px}',
+      '.wcd-enc-in{flex:1;min-width:0;height:32px;box-sizing:border-box;padding:0 10px;border-radius:9px;',
+      'border:1px solid var(--wcd-line);background:#fff;color:var(--wcd-fg);font-size:13px;text-align:center;',
+      'outline:none;',
+      'transition:border-color .16s ease,box-shadow .16s ease}',
+      '.wcd-enc-in::placeholder{color:#a6adb9;font-size:11.5px;letter-spacing:.2px}',
+      '.wcd-enc-in:focus{border-color:var(--wcd-blue);box-shadow:0 0 0 3px rgba(76,141,255,.13)}',
+      '.wcd-enc-go{flex:none;width:64px;height:32px;border-radius:9px;border:1px solid #4c8dff;',
+      'background:linear-gradient(180deg,#5b99ff,#4c8dff);color:#fff;font-size:12.5px;font-weight:500;',
+      'cursor:pointer;box-shadow:0 1px 2px rgba(38,86,190,.22);transition:background-color .16s ease,transform .08s ease}',
+      '.wcd-enc-go:hover{background:linear-gradient(180deg,#4f90ff,#3f80f5);border-color:#3f80f5}',
+      '.wcd-enc-go:active{transform:translateY(1px)}',
+      '.wcd-enc-go:disabled{opacity:.45;cursor:default;box-shadow:none}',
+      // 预猜测词组按钮行：跟「猜」按钮同高的小白钮，换行铺开
+      '.wcd-enc-presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
+      '.wcd-enc-preset{height:26px;padding:0 10px;border-radius:8px;border:1px solid var(--wcd-line);',
+      'background:#fff;color:var(--wcd-fg);font-size:12px;cursor:pointer;',
+      'transition:background-color .16s ease,border-color .16s ease,transform .08s ease}',
+      '.wcd-enc-preset:hover{background:var(--wcd-hover);border-color:var(--wcd-blue)}',
+      '.wcd-enc-preset:active{transform:translateY(1px)}',
+      '.wcd-enc-preset:disabled{opacity:.45;cursor:default}',
+      // 全猜：与「猜」按钮同款蓝渐变主按钮
+      '.wcd-enc-preset-all{border-color:#4c8dff;background:linear-gradient(180deg,#5b99ff,#4c8dff);',
+      'color:#fff;font-weight:500;box-shadow:0 1px 2px rgba(38,86,190,.22)}',
+      '.wcd-enc-preset-all:hover{background:linear-gradient(180deg,#4f90ff,#3f80f5);border-color:#3f80f5}',
       '.wcd-fish svg,.wcd-fish img{transform-origin:50% 85%}',
       '.wcd-fish[data-bonk="true"] svg,.wcd-fish[data-bonk="true"] img{animation:wcd-bonk .26s cubic-bezier(.2,.9,.3,1)}',
       '@keyframes wcd-bonk{0%{transform:scale(1)}28%{transform:scale(.85) translateY(2px)}',
@@ -542,20 +869,20 @@ window.__ModuleLoader__.load({
       '.wcd-usage-hint{display:block;font-size:11px;color:var(--wcd-muted);text-align:center;',
       'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;',
       'padding:4px 0 10px;margin:0;border-bottom:1px solid var(--wcd-line)}',
-      // —— 浮动形态：两行「简单页」卡片（280 宽），与详情页水平居中；位移只走 transform ——
+      // —— 浮动形态：两行「简单页」卡片（320 宽），与详情页水平居中；位移只走 transform ——
       '.wcd-float{position:fixed;z-index:30;pointer-events:auto;cursor:default;touch-action:none;',
       'box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:0;',
-      'width:240px;height:auto;padding:16px 12px 10px;border-radius:14px;',
+      // 240 → 320：工具一行 3 个「图标 32 + 12px 加粗中文」，并和详情面板（W=320）对齐同宽
+      // 上下内边距都取 16：收起态底部不再比顶部少 6px，两边的留白一致
+      'width:320px;height:auto;padding:16px 12px;border-radius:14px;',
       'border:1px solid var(--wcd-line);box-shadow:0 10px 24px rgba(15,23,42,.07)}',
-      // 顶部拖拽把手：只在浮窗形态里出现，hover 淡入；拖动只认这一小块
+      // 顶部拖拽把手：只在浮窗形态里出现，hover 淡入；拖动只认这一小块，位置固定不动
       '.wcd-grip{position:absolute;top:3px;left:50%;width:40px;height:12px;transform:translateX(-50%);',
       'display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;',
       'cursor:grab;opacity:0;transition:opacity .16s ease;touch-action:none}',
       '.wcd-grip-bar{display:block;width:14px;height:1.5px;border-radius:1px;background:var(--wcd-muted)}',
       '.wcd-float:hover .wcd-grip,.wcd-float[data-dragging="true"] .wcd-grip{opacity:.6}',
       '.wcd-float[data-dragging="true"] .wcd-grip{cursor:grabbing}',
-      // 第二行：三环三等分整行
-      '.wcd-float .wcd-usage{display:grid;grid-template-columns:repeat(3,1fr);width:100%;gap:0;margin-top:12px}',
       '.wcd-float:hover,.wcd-float[data-open="true"]{box-shadow:0 14px 31px rgba(15,23,42,.07)}',
       '.wcd-float[data-dragging="true"]{box-shadow:0 18px 36px rgba(15,23,42,.07)}',
       // —— 详情面板：同一张白卡的下半部分 ——
@@ -937,6 +1264,7 @@ window.__ModuleLoader__.load({
         notes: typeof v.notes === 'string' ? v.notes : '',
         keyPanelDX: toNumber(v.keyPanelDX, 0),
         keyPanelDY: toNumber(v.keyPanelDY, 0),
+        encPresets: typeof v.encPresets === 'string' ? v.encPresets : '',
       };
     }
 
@@ -956,6 +1284,7 @@ window.__ModuleLoader__.load({
         keyAnim: cfg.keyAnim,
         keySize: cfg.keySize,
         volume: cfg.volume,
+        encPresets: cfg.encPresets,
       };
     }
 
@@ -1492,16 +1821,15 @@ window.__ModuleLoader__.load({
 
     var knockNoise = null;
 
-    // 木鱼 + 敲棍：渐变木色、鱼口阴线、木纹、底部投影
-        // 七个工具图标：用户自绘 16×16 像素 PNG，转成 data URI 内联。
+    // 七个工具图标：用户自绘 16×16 像素 PNG，转成 data URI 内联；木鱼取自 assets/icons/mokugyo.png
     // 客户端模块没有可用的插件目录 URL（页面里没有独立请求），只能内联。
-    var ICON_BUTTON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABqUlEQVR4AYyQu0vDUBTGvyqJVvCBD7AgIj4QUXQQHBRxcRNxVMFR3BRxc1fxT5Di4FREXDq0XboIdlBw0RYdbKUtClKLjxapbfV6v6QJSWvBkN+95xzO+eXm1qDqowqgnMrmKgJVfOxvgjxMd8JAF9olfwj0YbalfcfcTCgql5QJqg/TojS0crNhEahiLRAHv0psXZZkbNEtM96N3ORbEujDMsdNmqsdfpn1nfAncjUqBpePZIMukQJVzPuSsgBEbh/hzArcxwWCiYJJ4O4Z/vd6rYdLobEevWu8H1VIAUs6xfQrVpRJPbGsdT+Klp18NeHt0gslk9Ng0SZggSwXB7jZOBVdUJr7bDUmmiDiDTFGKpVBz9IqnO0j2C4MmWx996PW2aH1GEv67FALNQEj/v/wwhScLhfQNYy2mVUbLRMLMDCGOWcKmPAkUX8I3bPjcE2NVsAe6zBzKcg7Yu4l8AJZIIngFaJut0nM40F4bwPW4Zenc9mad0iB3JF3XOzOMfgXxjCbSwKG+kkYlSOyWbNkHWbRImCadyT969C4PkDSAgcJ5GnZafALAAD//9EFIk4AAAAGSURBVAMAiom6SctIojgAAAAASUVORK5CYII=";
+    var ICON_BUTTON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABdElEQVQ4jcWST0sCURTFf9YQiIPljP1FJ6yhokVFpFGblgkG7eozhLToAwR9CWkR9B2CFiG0qkWi0D9sISqhUVqMqSSFCNMiZppBhXad1b3vnXN4794D/w1Ht4tgn6Bb+2Sz1ZHb8fBwY1bf2t02++pNgmgsgVaqtRm1GXQSG4hfPHIcz9hMHH8VZ7PvAORfajYTwSDsrwZMsVVoFRsIL/khVdSTzZbDARBWZD0WXSZ+8WgjToz22/rLdInkU52gzw3AWapID8Dm3LBJOrkrs3P6wHE8w2W6BICqesw6Fl0m+VQ3+b0Ai17xYGFmkMnxASIhH5GAl9tyg/vMK7flBtOSC2VIpPD2wdF5nqDPzZjk5Dqn/Ris+T0HoiBQqXwhSU4kyUkk5GNBkbjKaVzlNFZUGWVIZNglMD/hJV2okn2u/24hrMj63vqU7c+q6mkboDGLs1QRc4hWE+N53fBc+TTF0CFIRoTlEfsGtFLNrLvF+n/wDT2+nAZrXi3jAAAAAElFTkSuQmCC";
     var ICON_TUBE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABt0lEQVR4AXyRXShDYRzGn7lArpQoXyVRSnFBEbUkRa5InWvtgpKi3blxq3xFuZALKXe74Wa+c7GUj5haxjKy5nOWkc1ktR3neW1v+zhZ53nP+/8/z//3vu1kIf6LxVR19OhVZZmXXa7qiV66JMB84hceB9+2JhA4mkLizf2Z0gZ6IpS0SMBcc5Fhydgghm4sx7ibtcKzvC3e3FeYOnFs6smASADpPCmwfoD5NRtmdh1wOd1S1vEVVClNGRAJ4K2U8C0K+tsw0mtEriEH1qdvqe7hPtQ73OhxhBiVSgGwS0j1QCumN8xY2ByTarkOIWrxMpIiCQhH7g177YsIfH7AnG/HeWUxBqOHULRb1dmuENy6FIPPp3tgVhTaIgHaXj6FailWA1a8/xQJYMJIH2ZfF0DD4VLFsK1rEsZ2hS1d6QL8hkcZHrj4uzobxY0d/3/GkiETc+DpPLmmrB+2fYuQMHQW3Rswl3zylz2CWpOZ7QylANQTL1528kTI9bACKubRSp8K5/Kstsl8JICfhv9yAkIQxTo36BOT9JkTRXyRANY0GeJQQuxT7NPnPlkpABoMMZwu9umn6xcAAP//WG1oVQAAAAZJREFUAwBzJfT9QrJKDwAAAABJRU5ErkJggg==";
     var ICON_TAROT = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABzUlEQVR4AYySSyisYRjH/99hFseZ4+RQyKVkQVZSSEqspJRIFiRFRGEhK3sLyiVJMqxYiIWUjWIvQqa+ciuaGbcyLs0YMaPx/R+9nxkzyjS/5/mey/eb3rf5hc9P0Hj8Ccba51cJgrkJ/1Ccmgzr7xR0Fg1Fpbt0jm/yR5gFCuRlVnExAaYwGvKWzDrgvxWx0TAlFBg10FzwF2NNGfLsjtFATm9n8T/5DXaXTfqxliTJoUEE5VnxmN/zoH/5yZw5zkcwUZcudW1akkh0l46jmxvpqSCCBd0t9dvrneRDtw79QUONzYPFlUzMHAdgv/fK7GugQPO++KRvtcRKZsjKqMTVqwvrD0HJFTntbEdAQURTNSg58eygKr9PWtaEP5jq3UJngdyVXGSYwOsPyGJooIRHOvc5MNy8KaPS7DjJDGGC1pLIW+aSYm7ZCXLg/Dgy+6agOiceXWuP7OHMuR6V6QM/FLJoBFPAgVHDvtZj4tgfALnQJxCK9/maqxqDKWBRmOhHW8soRptW4RvcQEWjQyir34aituOEqyZKoNG647aAqOnLmQ1fudwdVmPJSsBCJBSxIIf3j4gGZ4pQAXtyrsnrbYzr8q9k/R3cxzsAAAD//0/l8/sAAAAGSURBVAMA/5LfyAXvklMAAAAASUVORK5CYII=";
     var ICON_TOMATO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABaElEQVR4AZSRzytEURzFj2eGbFjMTEaJiEJTyuwxe6kpFH+AlIWysJg/wEKyU0opNVmQZi0LJMWOMllopiGFZzSIpgk9nW/u7c7wXs2rc398v+d87reeBZfPX9vkKLlYpOwKYHd8o5+bp/4A+Gp8PeqMrHUhs/8iYd6nNgdlIikYSxmA4Wi9H/dzNzhcyIptYLIdpwkbZ9PnaPM5oEcav4sGsHEVCSPZHRANL3Uiv5MTxZY7MBMIiRabg2UQAahwXV8ErSuraBiKIbv9gb2eFlE6aSMe8on4sAkRAIsMByfiPKJ4dIBd25EzF/NMEGtKlnqdYasxjLv5WdXz3NUUeoLSRQbF4xMJ9V4+yK6Wyruqc9eA59QWKBarkQZUEzK91uf3a03liPydpsm8p56+pJV4zINZPcH1e0kaXosKmx4BkDSaKyD95g4xw+p1ggTAAyFjtwXQ+J/oocww7xrACyE0eIkeepV+AAAA//9qxFWYAAAABklEQVQDALeuq9FZBupHAAAAAElFTkSuQmCC";
     var ICON_NOTE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABZklEQVR4AaSSzStEURjGn7kaH4mNjSzkT6B8xCTNShY2slLSZKN87JRkrUFRGmWDblNE003JQulKE6XIZGuFxahZyCDlu+fUezrXvTVTc+vX+zznvO9zzz1dCyU+noBwWe1vMZjv9ARw4/1tD+TxdERVapNMPAK+hL3EF8BFsrN8zOLj4+sF2atJHRIYMDq8jopwOY7WtkEtSFroNS8SgQEbyTHE7AX0jg+BWtBThggMMPZxvZVSp7g/SZvLWgcGzE+sgrCrJTaoTtEY7ab1oQN4s7xtdswmpkCoC6ECzOGDJQdEBvkJoh/shEhdLXOYq/3TAyDUhJ/A+nx5iM3ULaUHdQJukqeMA1ZiavrzpOsZFGN9fudD9T02yP7KBfgDkd3FtNb0d7kf9HXUqDn2co5GnUBMV2sDop1NikhbHYjpq6or4bg5mI8K4AJDmmfOILTP3YD893E3C/ZyhugAGm4UA3uFPwAAAP//8pe+5AAAAAZJREFUAwDnjtQhv1w0IAAAAABJRU5ErkJggg==";
-    var ICON_PALETTE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB10lEQVR4AWyRSyh0cRjGn5n6sPgu8y1mvmw+JdHEAqMoSZEohcWUlUkSwmIWVthYsSOhREmULMnGZWFyHbktGJRQU5oxriNyieF5c/6dGXOa3znv/3nf55n3dIyIcsX+MIf0RBlR0rcAGp9eLqCHmnJEFGEBHKSRM7vuAAhrauxpUNNQAWx6dvZEpzEnLxVEhM8bQzQ4+ynJTwIo+JuLYHLk49pmxe+fIWnqbwwl1BhED2sji6P/8XhzbfMszBVkgNsQCif7F7INN4qLsVBSyAZDNz64fY+Is8cKDqcZiakWQU1GFAznn0sAe7aiEGJqrQpqGgxbX9qXI9eX4usmAVUFf/HHHv8lRX+kZ5vl00Z2JWAwoUvpNacPII6NMtR7l5Vu0F0DGW6lS8D93SMOzDNocJ2pBovbcwOq164EnvV09izI0fj8GjCMjTrRPzwPW1IuViYDwubWL1zOmuCd9wmukpZQk7VD8DzPgh56ZQMWFLb7MxE8Dgr/3lvhP7hRNJrK4bn3CsPHfaCHK0gACwoMqbC0gXRnWTDdnozg4aIw7kxBemUpVv1TykyfCuBBC2EQX6lvZBXFWYmwF6bJKw701oWZ6QkLoMAQwhAatKdxYuWbmfMfAAAA//8iE605AAAABklEQVQDAOWp+3ux9SxJAAAAAElFTkSuQmCC";
-    var ICON_CLOCK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABwElEQVR4AYyTTSiDcRzHv15vThQlIRcXN5RSO4mDlwM5aMkFNwc5UEgkpRy8lEKSkxDRiFrIS6wlL4dlq51W29iGvRRm9dj3n+e/zZ6V1Wf/3/P7/b7f3+959iwdGp/szFwl6DpQvkMWxbddr0zUFivMabRC00BtdG/1q2HKU9MgHPGl5RZ1Ym7BiuGRe0zchMAcXbgJYUySDFgkPsc6Rg0LmD5Zhcc6BeaIx7YI+3KVuE4yYEPQuw/vYx+CW+N4P5oXBM53hMi1UYmKmjGxGcVEbkAxp345jfCbrpHXewp/6RAyll4x99KC1pUMOMzP2O/KxuxDQN6SNKAbCRkPkd+xw1DS1lAHXXMjei4LZU4NhAGnc3WuzMks3j05kWWxMRTQpLG9S5js6Qu0n4HojH5RHD1Q0TeIErOdYUrEBqzy3nn+h2A4ItukgZpRp/P64tYEwjgV0oBPnk3HZ3c8kmDesLcLfY41oSYM+JaVdZvhe3Kj2TkJNv+F4qbwlRDrN73JPyNNqmccsDk+UG4ahmFzLUZ0ss5/LcQDxjcpZkJswIDQhO5maxi6T0uMX3H8f4L9JMGACZrwTdOCNfbE8wMAAP//ozQ2GAAAAAZJREFUAwBGge/J07SIDwAAAABJRU5ErkJggg==";
+    var ICON_PALETTE = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABgElEQVR4AZSQTyiDYRzHv4Y1RcvBkoMtNQdu7g4uinKTPykHTdzmIFIuDvKnOchFWnFBSmmJFSlqLZuiJsJ7GRfS1swOimX6/mpvr9m7vd76Pm89z/P5/H7Pz4R/fGWmqow2RA0LCLa2dWJgxI1am0PCvaICXmIanS0siJM9n/yzS0EBwZnZFXT39OJBuYRyc5vl8PIaRfo7VaIrIDw55cHmxjoeo1FpnVDsLa7CtOkKaF+YG4e1uhx2h0Na5wzSnympTJjRFbCD5EcCF+EQAqchOJubcH0VBmfBM8JMXoHFUpch7Ht+x+jykbTM99tq6mUW7I4w80dAezz5hONYgucwW83ocC2KhIOUTc3yS0CYlc8S0zCXLmE3MgQlqMDvnZB3szKj4aEKtDAveMN3qDgfg39tWGDu5Ysq4CHfTJCpDPRjZ76rIExGBNmhIQV8HfaB8JbHVRQWAVvn0Fj9YDsiLRuFRcCFcHD/Xm05d1C8oxcTLw822LHqbjfUcq7oBwAA//8HGjNdAAAABklEQVQDAA6zykWmBtbPAAAAAElFTkSuQmCC";
+    var ICON_CLOCK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABtUlEQVQ4jYWTPUgcURSFv1nHCQZ3JczKhmiKoJAqSMBAOivBwp8ioiAWNtEioIUWkWBlaxMthGhSiIWVsouKwoCKyrqKLDYhMaQIi7toMib7w8oOE8dCd5xxnnqrx3nnnHve5T4JcUlASpHVkBM0TF26SfSJ1IqsZrKppdDPqVek5uoZeV1+S5/LTsJSZNUaqAuQy+f5/MO0uyuyajnTeAyKBD0xY2Pn+SMqnw8D8PtwkszGF2re7mGYuiTdFGf/RCgkNXLaMv/9j1zmD/0WL98l6Kw+4+NBBsPUJZ9TrCdmKCQ10rEowb410s+GKfl0yvhJG2+mS0jsHRPpUWyxcIg5bZlQ17wLa29qpKG1md6tKs+sfM7o/1YmCPatARD/lqT066HLpLmjh96tKsLdj+1ZyR7LKzHAi/73AGyKSM4EAIWkdgfNXVnDtM+eBMXuAJv7sXvN7ATpWBSA1fW4kLi6HmcxvEC3/7sLt/dAkVVrd/ApAJEnHzwGi+EFWoxtKspLGdL+ijdRkVVrtiMIwNiv2uuLBxU0pKMEys4Z3cm5PpVwlQfqAsJnOBfoVoOiiQgXfecLCGmqJmBqXjEAAAAASUVORK5CYII=";
 
     // 像素图标统一 32×32 盒子（16×16 的整数 2 倍）；pixelated 防止浏览器用插值抹平像素边界
     function pixelIcon(src) {
@@ -1523,7 +1851,16 @@ window.__ModuleLoader__.load({
     var FarmIcon = pixelIcon(ICON_TOMATO);
     var NoteIcon = pixelIcon(ICON_NOTE);
     var RgbIcon = pixelIcon(ICON_PALETTE);
+    var ICON_B64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABdUlEQVR4AYySy0tCQRjFT7ZI7LkKl60CF7WtdUQQBNWircuW/QFB/QO9EFqYUosiNSQLggIzbCEVRNBCKqJFZS80KbOsVDLOwB2cOxpdOPeb75tzfvfBWFDlstXZS+WqYkNFAIOptztshCNSnFWCaAAaGR6fWMJwX69QwOuHxxcA98wQBUADw1NzQXhdk8h9P9VQa8FFxCJn5qzoFQAnsaMLxPaPuVT0mS8ovdFogFBoCwdRn3i6YfqrKgC+7orb9e8wwQqA/+A1uYx8JlwqF2feWQeu1se0HykBDKdv51Gw9giVLv0w63nXD09/mwKRAL5OrbWJBcUTJwYG96Q4tNQ3wtZg5VKRAuAOw8gUudSUe//SZjrgIQ2bowPbkSFhNurPR1b05psGyGVrgFxK+qoFDYMGsHe1G3uy8vuT8UfZly8kgGegpdWJm9VDnC9ERZ0ZaUZiMy76l9N7kRvduVbOiQRwl5DO6QS63SmYK2cUPfQa+gUAAP//oWDIJQAAAAZJREFUAwA5zL9h+hxQ2AAAAABJRU5ErkJggg==";
     var ClockIcon = pixelIcon(ICON_CLOCK);
+    var Base64Icon = pixelIcon(ICON_B64);
+    // 猜百科：一本摊开的书，取自 assets/icons/encyclopedia.png
+    var ICON_ENCYCLOPEDIA = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABZklEQVR4AaRQMS9DURg9fRXihZhM2ExiEJtfIBISi4FdDQyiJCx+ABaJWDqYaE0Mgm61FInBJkEjHaqDN8irSFR57vn03tzXvA6iued+J+ece96XOvjnzxS0xDsDG429tkeufSmg4D9nYYOaDpHbHjk1+g5JYWOEHPHPokxeOkTfyy1hcnTBgP7D7ADoyQZufx81TIxvmhAfXO8mMNTTK95xdgcaFDrGBjkgBcLUpQN6Ksmcl+VpaBhRkVABv2pD+eZ0b6WhYURFQgX6y3oq35xicuZvG5iXdeLGAuznIahLMppuIK51cf3FfBqEJf/+iW61HYW5KXBNGzr4eueJzwzBjPZkg0Qyg7WbACu5qsHRZYDWswz2hn2ktg/EZ4Zgbn31RDqk4LD0gfNyJYTTt5oEeF14bshjNnX/TgtO7asSi8KV52P+tktAHpWhJhtIVcT19N0GIsIyUtMCtpdLjyDIzYsG8gMAAP//kdj9QAAAAAZJREFUAwAcjvpHQe1oxwAAAABJRU5ErkJggg==";
+    var EncyclopediaIcon = pixelIcon(ICON_ENCYCLOPEDIA);
+    var ICON_SUDOKU = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACbElEQVR4AZSSW2iSYRjH/5/MZKMdimXJbmrQCdIISWMk20UMrIti4YVBdNPNoMOgVgTVVYNBRI0No6iRwSRGh8UugrEOEqxtBQuNysPmSE2nqX3mPOQpn0eTBhEk/L7n8L7///e836sElZ9MKi/+DxUZ2ICEYtKNhL8HieAAYh9PYdl1nCP1qGYcRsRK0F7SkImEEmrU+Puh6lOjw7wZuiENlNfboR7ajR2nN2LX5VYouwH1wH7s7FWh4L3ELyItTyARH0BjPoBCKIJ8WMCRnjYy57rwM4U9JzshaVQg5/Nxv9UgQ8b+kvOygUyB2noZ1jRJkU1GeIEeGTFAYQXZ1PcVNRtQJ+/ywHBOX3276tAWtF88hrYzByGXS7Fdr2FUXZ1A0I2w4yvJyh+xkAlAXNUAy40pxhZI86L1ihlRfxSf55ZgezzBzJgGkcuWxbSJJxCEesqZROgbx3d9I9D2duFt/x0IYoZ7qaCD458PNshG51EHAXGfl9do5GatFtazN9Gydx+KjTL8FudL46OmDrUNq3kvG1CWRJHPS1+c6vWbNkDTfRQtSgXqmqVYqzvMrDOcp2Wk4gmOVQO6ounBCUxde4ov3ig+PZtl6My2MSeirx8xsYe3WJiKLnOsGlCVCy9QqBL3zEAQmvh41KTxc8XSNeaSVDJVg7THyn8Wumf3mAs/Fh0spl0Rlx0kphwVsf29yCUbLL2YxqjOiSdbb2NYbsFV8QIsyudVqDduSIIxAuNG4NWHmrJBJhsStp2YxeibIu5OAvoR71/pMC2AuD9ZAHFvPgzS8gSUmOY8ICj/F8PORRCptEegEX4BAAD//94sV1YAAAAGSURBVAMAJXpItIxEa3wAAAAASUVORK5CYII=";
+    var SudokuIcon = pixelIcon(ICON_SUDOKU);
+    var ICON_DRAW = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABf0lEQVR4AZSQMUgCcRTGv7wGh8jc2hyaJIgcCqolKIUQaq6pJAiqqSkQqZAQBJukICIQisqpJqMguaUgOZRIQQOHwFriQE4iMC3f8+64olM6+O77v/f/3o/H3wLDJwi2L02GdsujDqBBWcmDlM7cg+qWk+olAyhMQ2pPN+qbSQsxQCuMHoye8Da00V8iMOVNAYknKzYeLIhkBXY6a6JBTaYAOSehW+jQctgaqLP0hnowBTxnY7iIb6sx6FsYoXRpCqDLV7HAkLx4RiWuN2OQdg/5rP1MAX1DgGtOhnu6gP7RBDqr85jyJ+H0iQhKPn5gekhTQLGgoJSpIP1YxUuxgh67jf346I297QYU+CwpyGXKSN5+ICeV2PFubToFGvqxgXvSD+9MBItLYayv7CG+c4VU4JwVnjhlT4Warsj1xjigA5bXDuDxeDE+NoIuey8Cq7NwDQ7D4XCaqlYrd+gAxv36UaCVKM4ACt3d7FP9bzGApggSCi6AJF5GQTX12+kbAAD//wJPSq4AAAAGSURBVAMAkUfHXVcqGioAAAAASUVORK5CYII=";
+    var DrawIcon = pixelIcon(ICON_DRAW);
     // 签筒图标：竹筒 + 三支露出筒口的签（红头）。比木鱼高一点、筒身加宽，视觉上才不显小。
         // 塔罗 22 张大阿卡那：牌名 / 英文 / 正位解读 / 逆位解读
     // 解读为本次自撰的白话（不抄任何现有塔罗译本），语气与卦辞白话一致。
@@ -2753,6 +3090,76 @@ window.__ModuleLoader__.load({
       );
     }
 
+    // RGB → HSL（h 0-360，s/l 0-100），纯灰时 h/s 都是 0
+    function rgbToHsl(rgb) {
+      var r = rgb[0] / 255;
+      var g = rgb[1] / 255;
+      var b = rgb[2] / 255;
+      var max = Math.max(r, g, b);
+      var min = Math.min(r, g, b);
+      var d = max - min;
+      var h = 0;
+      var s = 0;
+      var l = (max + min) / 2;
+      if (d > 0) {
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h = h * 60;
+      }
+      return [h, s * 100, l * 100];
+    }
+
+    function hslToRgb(h, s, l) {
+      var hh = (((h % 360) + 360) % 360) / 360;
+      var ss = Math.min(100, Math.max(0, s)) / 100;
+      var ll = Math.min(100, Math.max(0, l)) / 100;
+      if (ss === 0) {
+        var v = Math.round(ll * 255);
+        return [v, v, v];
+      }
+      var q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss;
+      var p = 2 * ll - q;
+      function hue(x) {
+        var u = x;
+        if (u < 0) u += 1;
+        if (u > 1) u -= 1;
+        if (u < 1 / 6) return p + (q - p) * 6 * u;
+        if (u < 1 / 2) return q;
+        if (u < 2 / 3) return p + (q - p) * (2 / 3 - u) * 6;
+        return p;
+      }
+      return [
+        Math.round(hue(hh + 1 / 3) * 255),
+        Math.round(hue(hh) * 255),
+        Math.round(hue(hh - 1 / 3) * 255),
+      ];
+    }
+
+    // 分段映射：往下按比例压到 0，往上补到 100，保证不越界也不在两端堆成一团
+    function scaleHsl(base, delta) {
+      if (delta < 0) return base * (1 + delta / 100);
+      return base + (100 - base) * (delta / 100);
+    }
+
+    // 9×9 相近色：横轴浓度、纵轴深浅，中心格是原色
+    function colorGrid(rgb) {
+      if (!rgb) return null;
+      var hsl = rgbToHsl(rgb);
+      var steps = [-80, -60, -40, -20, 0, 20, 40, 60, 80];
+      var cells = [];
+      for (var yi = 0; yi < 9; yi++) {
+        for (var xi = 0; xi < 9; xi++) {
+          var s = scaleHsl(hsl[1], steps[xi]);
+          var l = scaleHsl(hsl[2], steps[8 - yi]);
+          var c = hslToRgb(hsl[0], s, l);
+          cells.push({ hex: hexOf(c), center: xi === 4 && yi === 4 });
+        }
+      }
+      return { cells: cells, flatS: hsl[1] < 1, flatL: hsl[2] <= 2 || hsl[2] >= 98 };
+    }
+
     // 优先用异步剪贴板；被权限拦了退回 textarea + execCommand
     function copyText(text) {
       try {
@@ -2780,6 +3187,951 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // —— 数独：先用基模式造一张合法终盘，再按「仍有唯一解」逐格挖空 ——
+    var SUD_LAST = null;
+
+    function sudPermute(n) {
+      var a = [];
+      for (var i = 0; i < n; i++) a.push(i);
+      for (var j = n - 1; j > 0; j--) {
+        var k = Math.floor(Math.random() * (j + 1));
+        var tmp = a[j];
+        a[j] = a[k];
+        a[k] = tmp;
+      }
+      return a;
+    }
+
+    // (r*3 + floor(r/3) + c) % 9 本身合法；再对行带、列栈做宫内换位，并重映射数字，解保持不变
+    function sudSolution() {
+      var rows = [];
+      var bands = sudPermute(3);
+      for (var b = 0; b < 3; b++) {
+        var inner = sudPermute(3);
+        for (var i = 0; i < 3; i++) rows.push(bands[b] * 3 + inner[i]);
+      }
+      var cols = [];
+      var stacks = sudPermute(3);
+      for (var s = 0; s < 3; s++) {
+        var inner2 = sudPermute(3);
+        for (var j = 0; j < 3; j++) cols.push(stacks[s] * 3 + inner2[j]);
+      }
+      var digits = sudPermute(9);
+      var transpose = Math.random() < 0.5;
+      var g = new Array(81);
+      for (var r = 0; r < 9; r++) {
+        for (var c = 0; c < 9; c++) {
+          var rr = transpose ? rows[c] : rows[r];
+          var cc = transpose ? cols[r] : cols[c];
+          var base = (rr * 3 + Math.floor(rr / 3) + cc) % 9;
+          g[r * 9 + c] = digits[base] + 1;
+        }
+      }
+      return g;
+    }
+
+    // 数解：位掩码 + 每步挑候选最少的格子；数到 limit 个就停，够判断唯一性
+    function sudCount(grid, limit) {
+      var g = grid.slice();
+      var rows = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      var cols = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      var box = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+      var i;
+      for (i = 0; i < 81; i++) {
+        var v = g[i];
+        if (!v) continue;
+        var r = (i / 9) | 0;
+        var c = i % 9;
+        var b = ((r / 3) | 0) * 3 + ((c / 3) | 0);
+        var bit = 1 << (v - 1);
+        rows[r] |= bit;
+        cols[c] |= bit;
+        box[b] |= bit;
+      }
+      var found = 0;
+      function bits(x) {
+        var n = 0;
+        while (x) {
+          x &= x - 1;
+          n++;
+        }
+        return n;
+      }
+      function rec() {
+        var best = -1;
+        var bestMask = 0;
+        var bestN = 10;
+        for (var q = 0; q < 81; q++) {
+          if (g[q]) continue;
+          var r2 = (q / 9) | 0;
+          var c2 = q % 9;
+          var b2 = ((r2 / 3) | 0) * 3 + ((c2 / 3) | 0);
+          var mask = ~(rows[r2] | cols[c2] | box[b2]) & 0x1ff;
+          var n2 = bits(mask);
+          if (n2 === 0) return;
+          if (n2 < bestN) {
+            bestN = n2;
+            best = q;
+            bestMask = mask;
+            if (n2 === 1) break;
+          }
+        }
+        if (best < 0) {
+          found++;
+          return;
+        }
+        var br = (best / 9) | 0;
+        var bc = best % 9;
+        var bb = ((br / 3) | 0) * 3 + ((bc / 3) | 0);
+        var m = bestMask;
+        while (m) {
+          var low = m & -m;
+          m ^= low;
+          var digit = 0;
+          var t = low;
+          while (t > 1) {
+            t >>= 1;
+            digit++;
+          }
+          digit++;
+          g[best] = digit;
+          rows[br] |= low;
+          cols[bc] |= low;
+          box[bb] |= low;
+          rec();
+          rows[br] ^= low;
+          cols[bc] ^= low;
+          box[bb] ^= low;
+          g[best] = 0;
+          if (found >= limit) return;
+        }
+      }
+      rec();
+      return found;
+    }
+
+    // 数独难度评分：只用「唯一候选 + 隐性唯一」两种基础技巧推盘，不带猜测、不回溯。
+    // 全程推完 → easy；推不动时按剩余空格数粗分——剩得越少越接近人靠排除能磨过去的题。
+    // 单元（行/列/宫）编号 0–26：0–8 行、9–17 列、18–26 宫
+    function sudUnitCells(unit) {
+      var out = [];
+      var k;
+      if (unit < 9) {
+        for (k = 0; k < 9; k++) out.push(unit * 9 + k);
+      } else if (unit < 18) {
+        for (k = 0; k < 9; k++) out.push((unit - 9) + k * 9);
+      } else {
+        var base = (((unit - 18) / 3) | 0) * 27 + ((unit - 18) % 3) * 3;
+        for (k = 0; k < 9; k++) out.push(base + ((k / 3) | 0) * 9 + (k % 3));
+      }
+      return out;
+    }
+
+    // 同行/列/宫的 20 个格子索引（不含自身）：填数后清草稿、草稿标红都用它
+    function sudPeers(idx) {
+      var out = [];
+      var r = (idx / 9) | 0;
+      var c = idx % 9;
+      var k;
+      for (k = 0; k < 9; k++) {
+        if (r * 9 + k !== idx) out.push(r * 9 + k);
+        if (k * 9 + c !== idx) out.push(k * 9 + c);
+      }
+      var br = ((r / 3) | 0) * 3;
+      var bc = ((c / 3) | 0) * 3;
+      for (var dr = 0; dr < 3; dr++) {
+        for (var dc = 0; dc < 3; dc++) {
+          var bi = (br + dr) * 9 + bc + dc;
+          if (bi !== idx && out.indexOf(bi) < 0) out.push(bi);
+        }
+      }
+      return out;
+    }
+
+    function sudGrade(givens) {
+      var vals = givens.slice();
+      var i;
+      var progress = true;
+      while (progress) {
+        progress = false;
+        // 第一遍：唯一候选——某空格的候选只剩一个数字
+        for (i = 0; i < 81; i++) {
+          if (vals[i]) continue;
+          var mask = 0x1ff;
+          var r = (i / 9) | 0;
+          var c = i % 9;
+          var k;
+          for (k = 0; k < 9; k++) {
+            var rv = vals[r * 9 + k];
+            var cv = vals[k * 9 + c];
+            if (rv) mask &= ~(1 << (rv - 1));
+            if (cv) mask &= ~(1 << (cv - 1));
+          }
+          var br = ((r / 3) | 0) * 3;
+          var bc = ((c / 3) | 0) * 3;
+          var dr;
+          var dc;
+          for (dr = 0; dr < 3; dr++) {
+            for (dc = 0; dc < 3; dc++) {
+              var bv = vals[(br + dr) * 9 + bc + dc];
+              if (bv) mask &= ~(1 << (bv - 1));
+            }
+          }
+          if (mask && !(mask & (mask - 1))) {
+            var d = 1;
+            var m = mask;
+            while (m > 1) {
+              m >>= 1;
+              d++;
+            }
+            vals[i] = d;
+            progress = true;
+          }
+        }
+        // 第二遍：隐性唯一——某行/列/宫里，某个数字只剩一个空格能放
+        var u;
+        var d2;
+        for (u = 0; u < 27; u++) {
+          var cells = sudUnitCells(u);
+          for (d2 = 1; d2 <= 9; d2++) {
+            var placed = false;
+            var spots = [];
+            for (var k2 = 0; k2 < 9; k2++) {
+              var v2 = vals[cells[k2]];
+              if (v2 === d2) {
+                placed = true;
+                break;
+              }
+              if (!v2) spots.push(cells[k2]);
+            }
+            if (placed || spots.length !== 1) continue;
+            vals[spots[0]] = d2;
+            progress = true;
+          }
+        }
+      }
+      var left = 0;
+      for (i = 0; i < 81; i++) if (!vals[i]) left++;
+      if (left === 0) return 'easy';
+      // 剩余 15 格以内算中等（卡点少），更多算困难（很早就卡死）
+      return left <= 15 ? 'medium' : 'hard';
+    }
+
+    // 挖到只剩 clues 个提示数；每挖一格都要求仍有唯一解，多解就填回去。
+    // keepEasy 时还要求挖完这盘仍能被基础技巧一路推完，挖不动就提前收工——
+    // 简单盘的提示数天然偏多，硬挖到底会变成难题。
+    function sudMake(clues, keepEasy) {
+      var sol = sudSolution();
+      var givens = sol.slice();
+      var order = sudPermute(81);
+      var left = 81;
+      for (var i = 0; i < 81 && left > clues; i++) {
+        var idx = order[i];
+        var keep = givens[idx];
+        givens[idx] = 0;
+        if (sudCount(givens, 2) === 1 && (!keepEasy || sudGrade(givens) === 'easy')) left--;
+        else givens[idx] = keep;
+      }
+      return { sol: sol, givens: givens };
+    }
+
+    // 难度偏好写进 localStorage：刷新页面后第一局仍用上次选的档位；读不出来就回中等
+    function sudDiffLoad() {
+      try {
+        var d = localStorage.getItem('wcd.sud.diff');
+        return d === 'easy' || d === 'hard' ? d : 'mid';
+      } catch (e) {
+        return 'mid';
+      }
+    }
+
+    // 三档难度：简单盘保基础技巧可解（40 提示起步）、中等盘维持 34 提示、困难盘深挖到 26 提示
+    function sudNewGame(diff) {
+      var d = diff || sudDiffLoad();
+      // 记住这次的选择，之后开新局、刷新页面都沿用
+      try { localStorage.setItem('wcd.sud.diff', d); } catch (e) {}
+      var made = d === 'easy' ? sudMake(40, true) : d === 'hard' ? sudMake(26) : sudMake(34);
+      // marks 是 81 格草稿位掩码；multi 是 Ctrl 多选集合；draft 是数字盘草稿模式开关
+      return { sol: made.sol, givens: made.givens, values: made.givens.slice(), sel: -1, multi: [], marks: new Array(81).fill(0), diff: d, draft: false };
+    }
+
+    function SudokuModal(props) {
+      var t = props.t;
+      var dismiss = useModalDismiss(props.onClose);
+      var mask = useMaskClose(dismiss.requestClose);
+      var state = React.useState(SUD_LAST || sudNewGame());
+      var game = state[0];
+      var setGame = state[1];
+
+      // 关掉再打开要接着上一盘：整盘状态记在模块级
+      React.useEffect(
+        function () {
+          SUD_LAST = game;
+        },
+        [game],
+      );
+
+      var values = game.values;
+      // 草稿位掩码（旧存档可能没有）：第 d 位 = 该格草稿里写了数字 d
+      var marks = game.marks || [];
+      var won = true;
+      var conflicts = [];
+      var i;
+      for (i = 0; i < 81; i++) {
+        conflicts.push(false);
+        if (values[i] !== game.sol[i]) won = false;
+      }
+      // 同行/同列/同宫里出现重复数字就标红，只提示、不拦截输入
+      for (i = 0; i < 81; i++) {
+        var v = values[i];
+        if (!v) continue;
+        var r = (i / 9) | 0;
+        var c = i % 9;
+        var k;
+        for (k = 0; k < 9; k++) {
+          var ri = r * 9 + k;
+          var ci = k * 9 + c;
+          if (ri !== i && values[ri] === v) {
+            conflicts[i] = true;
+            conflicts[ri] = true;
+          }
+          if (ci !== i && values[ci] === v) {
+            conflicts[i] = true;
+            conflicts[ci] = true;
+          }
+        }
+        var br = ((r / 3) | 0) * 3;
+        var bc = ((c / 3) | 0) * 3;
+        for (var dr = 0; dr < 3; dr++) {
+          for (var dc = 0; dc < 3; dc++) {
+            var bi = (br + dr) * 9 + bc + dc;
+            if (bi !== i && values[bi] === v) {
+              conflicts[i] = true;
+              conflicts[bi] = true;
+            }
+          }
+        }
+      }
+
+      // 选中格集合：焦点格永远在集合里，Ctrl 多选格并上它——
+      // 否则先点 A 再 Ctrl 点 BCD 时，A 会被二选一逻辑丢掉
+      function selSet() {
+        var set = (game.multi || []).slice();
+        if (set.indexOf(game.sel) < 0) set.push(game.sel);
+        return set;
+      }
+
+      function put(n) {
+        // 胜利后整盘锁定，数字盘与键盘都进不来
+        if (won) return;
+        var set = selSet();
+        var next = values.slice();
+        var marksNext = marks.slice();
+        var changed = false;
+        for (var j = 0; j < set.length; j++) {
+          var idx = set[j];
+          if (idx < 0 || game.givens[idx]) continue;
+          next[idx] = n;
+          // 正式填数时清掉该格草稿；n 为 0 是清空，连草稿一起清
+          marksNext[idx] = 0;
+          changed = true;
+          // 填了 n 就把同行/列/宫草稿里的 n 一并擦掉（清空操作不扩散）
+          if (n) {
+            var peers = sudPeers(idx);
+            for (var p = 0; p < peers.length; p++) {
+              var bit = 1 << (n - 1);
+              if (marksNext[peers[p]] & bit) {
+                marksNext[peers[p]] &= ~bit;
+                changed = true;
+              }
+            }
+          }
+        }
+        if (!changed) return;
+        setGame({ sol: game.sol, givens: game.givens, values: next, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+      }
+
+      // Ctrl+数字或草稿模式：翻转集合里每格的草稿位——位掩码天然按 1–9 有序，与输入顺序无关
+      function toggleMarks(d) {
+        if (won) return;
+        var set = selSet();
+        var marksNext = marks.slice();
+        var changed = false;
+        for (var j = 0; j < set.length; j++) {
+          var idx = set[j];
+          // 给定数格不打草稿；已有正式数字的格子也不打（先删再打）
+          if (idx < 0 || game.givens[idx] || values[idx]) continue;
+          marksNext[idx] ^= 1 << (d - 1);
+          changed = true;
+        }
+        if (!changed) return;
+        setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+      }
+
+      function moveTo(idx) {
+        if (won) return;
+        // 方向键/普通点击回到单选，清掉多选集合
+        setGame({ sol: game.sol, givens: game.givens, values: values, sel: idx, multi: [], marks: marks, diff: game.diff, draft: game.draft });
+      }
+
+      // 某格撞上同行/列/宫正式值的位掩码：渲染标红与「去红」按钮共用这一份逻辑
+      function badMaskOf(idx) {
+        var bad = 0;
+        var peers = sudPeers(idx);
+        for (var p = 0; p < peers.length; p++) {
+          var pv = values[peers[p]];
+          if (pv) bad |= 1 << (pv - 1);
+        }
+        return bad;
+      }
+
+      // 去红：把全盘草稿里撞上同行/列/宫正式值的数字一次清掉
+      function clearBadMarks() {
+        if (won) return;
+        var marksNext = marks.slice();
+        var changed = false;
+        for (var i = 0; i < 81; i++) {
+          if (!marksNext[i] || values[i]) continue;
+          var bad = badMaskOf(i) & marksNext[i];
+          if (bad) {
+            marksNext[i] &= ~bad;
+            changed = true;
+          }
+        }
+        if (!changed) return;
+        setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+      }
+
+      // 键盘：1–9 填数，Delete/Backspace 清空，方向键或 WASD 挪格子，Esc 关窗
+      React.useEffect(
+        function () {
+          function onKey(e) {
+            if (e.key === 'Escape') {
+              dismiss.requestClose();
+              return;
+            }
+            if (game.sel < 0) return;
+            if (/^[1-9]$/.test(e.key)) {
+              e.preventDefault();
+              // Ctrl/Cmd+数字打草稿，直接数字填正式值（Ctrl+1..9 会被这里的 preventDefault 拦下，不切标签页）
+              if (e.ctrlKey || e.metaKey) toggleMarks(Number(e.key));
+              else put(Number(e.key));
+              return;
+            }
+            if (e.key === 'Backspace' || e.key === 'Delete') {
+              e.preventDefault();
+              put(0);
+              return;
+            }
+            var r = (game.sel / 9) | 0;
+            var c = game.sel % 9;
+            // 方向键与 WASD 同义；按住 Ctrl 移动时，走过的格追加进多选集合
+            var k = e.key;
+            var nidx = -1;
+            if (k === 'ArrowUp' || k === 'w' || k === 'W') nidx = Math.max(0, r - 1) * 9 + c;
+            else if (k === 'ArrowDown' || k === 's' || k === 'S') nidx = Math.min(8, r + 1) * 9 + c;
+            else if (k === 'ArrowLeft' || k === 'a' || k === 'A') nidx = r * 9 + Math.max(0, c - 1);
+            else if (k === 'ArrowRight' || k === 'd' || k === 'D') nidx = r * 9 + Math.min(8, c + 1);
+            if (nidx >= 0) {
+              e.preventDefault();
+              if (e.ctrlKey || e.metaKey) {
+                // Ctrl 移动：旧焦点格留在集合里，焦点挪到新格（新格经 selSet 并集天然在集合内）
+                var m = (game.multi || []).slice();
+                if (m.indexOf(game.sel) < 0) m.push(game.sel);
+                setGame({ sol: game.sol, givens: game.givens, values: values, sel: nidx, multi: m, marks: marks, diff: game.diff, draft: game.draft });
+              } else {
+                moveTo(nidx);
+              }
+            }
+          }
+          document.addEventListener('keydown', onKey, true);
+          return function () {
+            document.removeEventListener('keydown', onKey, true);
+          };
+        },
+        [game],
+      );
+
+      // 选中格里的数字，用来给盘面上相同数字做浅底高亮
+      var selVal = game.sel >= 0 ? values[game.sel] : 0;
+      var cells = [];
+      for (i = 0; i < 81; i++) {
+        // 草稿文本：位掩码按 1–9 顺序拼出来，天然有序、与输入先后无关
+        var mk = marks[i];
+        var mkText = '';
+        var mkBad = 0;
+        if (!values[i] && mk) {
+          // 草稿冲突位：撞上同行/列/宫正式值的草稿数字才标红
+          mkBad = badMaskOf(i) & mk;
+          var d9;
+          for (d9 = 1; d9 <= 9; d9++) {
+            if (mk & (1 << (d9 - 1))) mkText += d9;
+          }
+        }
+        cells.push(
+          h(
+            'div',
+            {
+              key: 'sd' + i,
+              className: 'wcd-sud-c',
+              'data-given': game.givens[i] ? 'true' : 'false',
+              'data-sel': !won && game.sel === i ? 'true' : 'false',
+              'data-multi': !won && game.multi && game.multi.indexOf(i) >= 0 && i !== game.sel ? 'true' : 'false',
+              'data-bad': conflicts[i] ? 'true' : 'false',
+              'data-same': !won && (!game.multi || !game.multi.length) && selVal && i !== game.sel && values[i] === selVal ? 'true' : 'false',
+              onPointerDown: (function (idx) {
+                return function (e) {
+                  e.stopPropagation();
+                  if (won || e.button !== 0) return;
+                  if (e.ctrlKey || e.metaKey) {
+                    // Ctrl 按住：起点格追加进现有选择
+                    var m = (game.multi || []).slice();
+                    if (m.indexOf(idx) < 0) m.push(idx);
+                    setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: m, marks: marks, diff: game.diff, draft: game.draft });
+                    return;
+                  }
+                  // Ctrl 放开：先清掉当前全部选择，起点格成为唯一焦点
+                  moveTo(idx);
+                };
+              })(i),
+              onPointerEnter: (function (idx) {
+                return function (e) {
+                  if (won || !(e.buttons & 1)) return;
+                  // 左键按住期间滑过的格子都并入选择集合（去重）
+                  var m = (game.multi || []).slice();
+                  if (m.indexOf(idx) < 0) m.push(idx);
+                  setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: m, marks: marks, diff: game.diff, draft: game.draft });
+                };
+              })(i),
+            },
+            values[i]
+              ? String(values[i])
+              : mkText
+                ? h(
+                    'span',
+                    { className: 'wcd-sud-mk', 'data-mk': mkText.length > 6 ? 'full' : mkText.length > 3 ? 'long' : '' },
+                    // 每个草稿字单独包一层，撞车的挂红字类
+                    Array.prototype.map.call(mkText, function (ch) {
+                      return h('span', { key: 'mk' + ch, className: mkBad & (1 << (Number(ch) - 1)) ? 'wcd-sud-mk-bad' : null }, ch);
+                    })
+                  )
+                : '',
+          ),
+        );
+      }
+
+      // 数字盘：某个数字在盘面上已出现 9 次就隐身，只藏不删、不影响其他按键的位置
+      var counts = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+      for (i = 0; i < 81; i++) counts[values[i]]++;
+      var keys = [];
+      for (i = 1; i <= 9; i++) {
+        keys.push(
+          h(
+            'button',
+            {
+              key: 'sk' + i,
+              type: 'button',
+              className: 'wcd-sud-key',
+              'data-done': counts[i] >= 9 ? 'true' : 'false',
+              onClick: (function (n) {
+                return function (e) {
+                  e.stopPropagation();
+                  // 按住 Ctrl 点数字 = 打草稿（松开即恢复），草稿开关是持久模式
+                  if (e.ctrlKey || e.metaKey || game.draft) toggleMarks(n);
+                  else put(n);
+                };
+              })(i),
+            },
+            String(i),
+          ),
+        );
+      }
+
+      return h(
+        'div',
+        Object.assign({ className: 'wcd-mask', 'data-closing': dismiss.closing ? 'true' : 'false' }, mask),
+        h(
+          'div',
+          {
+            className: 'wcd-rgb wcd-sud',
+            'data-won': won ? 'true' : 'false',
+            onClick: function (e) {
+              e.stopPropagation();
+            },
+          },
+          h(
+            'div',
+            { className: 'wcd-rgb-head' },
+            h(
+              'span',
+              null,
+              h('span', { className: 'wcd-rgb-title' }, t('sud.title')),
+              // 胜利文案跟在标题右侧（未赢时不渲染）
+              won ? h('span', { className: 'wcd-sud-win' }, t('sud.win')) : null,
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-rgb-close',
+                title: t('note.close'),
+                onClick: function (e) {
+                  e.stopPropagation();
+                  dismiss.requestClose();
+                },
+              },
+              '×',
+            ),
+          ),
+          h(
+            'div',
+            { className: 'wcd-sud-bar' },
+            h(
+              'span',
+              { className: 'wcd-sud-acts' },
+              // 点击循环切换 简单 → 中等 → 困难，切换即按新难度开局
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'wcd-sud-new',
+                  title: t('sud.diff'),
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    var order = ['easy', 'mid', 'hard'];
+                    var next = order[(order.indexOf(game.diff || 'mid') + 1) % 3];
+                    setGame(sudNewGame(next));
+                  },
+                },
+                t('sud.diffNow').replace('{v}', t('sud.' + (game.diff || 'mid'))),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'wcd-sud-new',
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    setGame(sudNewGame(game.diff));
+                  },
+                },
+                t('sud.new'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'wcd-sud-new',
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    clearBadMarks();
+                  },
+                },
+                t('sud.dered'),
+              ),
+            ),
+          ),
+          // 3×3 分界的粗线压在格子上画，避免被相邻格子的 1px 灰线盖住
+          h('div', { className: 'wcd-sud-grid' }, cells,
+            h('div', { key: 'lv1', className: 'wcd-sud-line', style: { left: '107px', top: '0', bottom: '0', width: '2px' } }),
+            h('div', { key: 'lv2', className: 'wcd-sud-line', style: { left: '215px', top: '0', bottom: '0', width: '2px' } }),
+            h('div', { key: 'lh1', className: 'wcd-sud-line', style: { left: '0', right: '0', top: '107px', height: '2px' } }),
+            h('div', { key: 'lh2', className: 'wcd-sud-line', style: { left: '0', right: '0', top: '215px', height: '2px' } }),
+          ),
+          h(
+            'div',
+            { className: 'wcd-sud-pad' },
+            keys,
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-sud-key',
+                'data-wide': 'true',
+                onClick: function (e) {
+                  e.stopPropagation();
+                  put(0);
+                },
+              },
+              t('sud.clear'),
+            ),
+            // 草稿模式开关：开了之后数字盘打草稿，纯鼠标玩家也能用
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-sud-key',
+                'data-wide': 'true',
+                'data-on': game.draft ? 'true' : 'false',
+                onClick: function (e) {
+                  e.stopPropagation();
+                  setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marks, diff: game.diff, draft: !game.draft });
+                },
+              },
+              t('sud.draft'),
+            ),
+          ),
+        ),
+      );
+    }
+
+    // ===== 像素画板 =====
+    // 16×16 像素：数组存每格颜色，null = 透明；导出那一刻才把透明格填成背景色，改背景不用重画
+    var PIX_SIZE = 16;
+    // 常用色板：黑/白 + 红橙黄绿青蓝紫粉灰棕，够画小人小房子；精确色走自定义取色器
+    var PIX_COLORS = ['#1f2328', '#ffffff', '#d14343', '#e8862c', '#f3d34a', '#16a34a', '#0e9aa7', '#4c8dff', '#8b5cf6', '#ef7fb3', '#9aa3b0', '#8d5524'];
+    // 关掉再打开接着画：整盘状态记在模块级（数独 SUD_LAST 同款）
+    var DRAW_LAST = null;
+
+    function pixNew() {
+      var cells = [];
+      for (var i = 0; i < PIX_SIZE * PIX_SIZE; i++) cells.push(null);
+      // 背景默认透明（bg=null）：导出 PNG 保留 alpha；选了背景色才在导出时垫底
+      return { cells: cells, tool: 'pen', color: '#1f2328', bg: null };
+    }
+
+    // 导出：离屏 canvas 按 16×16 原始尺寸逐格填色；bg=null 不垫底（透明格保持透明），借 <a download> 落盘
+    function pixExport(game) {
+      try {
+        var cv = document.createElement('canvas');
+        cv.width = PIX_SIZE;
+        cv.height = PIX_SIZE;
+        var c2 = cv.getContext('2d');
+        if (!c2) return false;
+        if (game.bg) {
+          c2.fillStyle = game.bg;
+          c2.fillRect(0, 0, PIX_SIZE, PIX_SIZE);
+        }
+        for (var i = 0; i < game.cells.length; i++) {
+          if (!game.cells[i]) continue;
+          c2.fillStyle = game.cells[i];
+          c2.fillRect(i % PIX_SIZE, (i / PIX_SIZE) | 0, 1, 1);
+        }
+        var a = document.createElement('a');
+        a.href = cv.toDataURL('image/png');
+        a.download = 'pix-art-' + Date.now() + '.png';
+        a.click();
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function PixModal(props) {
+      var t = props.t;
+      var dismiss = useModalDismiss(props.onClose);
+      var mask = useMaskClose(dismiss.requestClose);
+      var state = React.useState(DRAW_LAST || pixNew());
+      var game = state[0];
+      var setGame = state[1];
+
+      React.useEffect(
+        function () {
+          DRAW_LAST = game;
+        },
+        [game],
+      );
+
+      // 画/擦一格：er=true 强制擦除（右键），无视当前工具；拷贝新数组再改，React 要新引用才重渲染
+      function paint(i, er) {
+        var val = er || game.tool === 'eraser' ? null : game.color;
+        if (game.cells[i] === val) return;
+        var next = game.cells.slice();
+        next[i] = val;
+        setGame({ cells: next, tool: game.tool, color: game.color, bg: game.bg });
+      }
+
+      // 画布 256 格：透明格露出棋盘底（奇偶 data-alt 相间），有色格 inline 填色
+      var cells = [];
+      for (var ci = 0; ci < PIX_SIZE * PIX_SIZE; ci++) {
+        (function (i) {
+          var x = i % PIX_SIZE;
+          var y = (i / PIX_SIZE) | 0;
+          var c = game.cells[i];
+          cells.push(
+            h(
+              'div',
+              {
+                key: i,
+                className: 'wcd-pix-c',
+                'data-alt': (x + y) % 2 ? '1' : '0',
+                style: c ? { background: c } : null,
+                // 左键按下即画，右键按下即擦（临时橡皮，不看当前工具）；拖画拖擦都靠 buttons 位判断
+                onPointerDown: function (e) {
+                  if (e.button !== 0 && e.button !== 2) return;
+                  e.preventDefault();
+                  paint(i, e.button === 2);
+                },
+                onPointerEnter: function (e) {
+                  // bit1=右键按住 → 拖擦；bit0=左键按住 → 拖画
+                  if (e.buttons & 2) paint(i, true);
+                  else if (e.buttons & 1) paint(i);
+                },
+                // 右键拖擦松开时会触发系统菜单，画布上直接吞掉
+                onContextMenu: function (e) {
+                  e.preventDefault();
+                },
+              },
+            ),
+          );
+        })(ci);
+      }
+
+      // 局部更新：把想改的字段并进当前状态，按钮们共用，省得每个手抄四字段
+      function setPart(patch) {
+        setGame(Object.assign({}, game, patch));
+      }
+
+      return h(
+        'div',
+        Object.assign({ className: 'wcd-mask', 'data-closing': dismiss.closing ? 'true' : 'false' }, mask),
+        h(
+          'div',
+          {
+            className: 'wcd-rgb wcd-pix',
+            onClick: function (e) {
+              e.stopPropagation();
+            },
+          },
+          h(
+            'div',
+            { className: 'wcd-rgb-head' },
+            h('span', { className: 'wcd-rgb-title' }, t('pix.title')),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-rgb-close',
+                title: t('note.close'),
+                onClick: function (e) {
+                  e.stopPropagation();
+                  dismiss.requestClose();
+                },
+              },
+              '×',
+            ),
+          ),
+          // 画布：16×16 紧贴格子，外框用粗描边与数独同款观感
+          h('div', { className: 'wcd-pix-grid' }, cells),
+          // 工具行：画笔/橡皮/清空 靠左，导出按钮靠右
+          h(
+            'div',
+            { className: 'wcd-pix-tools' },
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-pix-tool',
+                'data-on': game.tool === 'pen' ? 'true' : 'false',
+                onClick: function () {
+                  setPart({ tool: 'pen' });
+                },
+              },
+              t('pix.pen'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-pix-tool',
+                'data-on': game.tool === 'eraser' ? 'true' : 'false',
+                onClick: function () {
+                  setPart({ tool: 'eraser' });
+                },
+              },
+              t('pix.eraser'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-pix-tool',
+                onClick: function () {
+                  // 清空 = 全透明，背景色不动
+                  var empty = [];
+                  for (var k = 0; k < PIX_SIZE * PIX_SIZE; k++) empty.push(null);
+                  setPart({ cells: empty });
+                },
+              },
+              t('pix.clear'),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-pix-tool wcd-pix-save',
+                onClick: function () {
+                  pixExport(game);
+                },
+              },
+              t('pix.export'),
+            ),
+          ),
+          // 色板：常用色圆点（选中描蓝圈）+ 自定义取色器
+          h(
+            'div',
+            { className: 'wcd-pix-colors' },
+            PIX_COLORS.map(function (c) {
+              return h(
+                'button',
+                {
+                  key: c,
+                  type: 'button',
+                  className: 'wcd-pix-dot',
+                  'data-on': game.color === c ? 'true' : 'false',
+                  style: { background: c },
+                  title: c,
+                  // 选色自动切回画笔：擦完选色就能直接画
+                  onClick: function () {
+                    setPart({ tool: 'pen', color: c });
+                  },
+                },
+              );
+            }),
+            h(
+              'label',
+              { className: 'wcd-pix-custom', title: t('pix.custom') },
+              h('input', {
+                type: 'color',
+                value: game.color,
+                onChange: function (e) {
+                  setPart({ tool: 'pen', color: e.target.value });
+                },
+              }),
+              t('pix.custom'),
+            ),
+          ),
+          // 背景色：只在导出时垫进透明格，平时画布照旧棋盘底；「透明」= 导出保留 alpha
+          h(
+            'label',
+            { className: 'wcd-pix-bg' },
+            t('pix.bg'),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-pix-tool wcd-pix-bgt',
+                'data-on': game.bg === null || game.bg === undefined ? 'true' : 'false',
+                onClick: function (e) {
+                  e.preventDefault();
+                  setPart({ bg: null });
+                },
+              },
+              t('pix.transparent'),
+            ),
+            h('input', {
+              type: 'color',
+              value: game.bg || '#ffffff',
+              title: t('pix.bg'),
+              onChange: function (e) {
+                setPart({ bg: e.target.value });
+              },
+            }),
+          ),
+        ),
+      );
+    }
+
     var RGB_LAST = '';
 
     function RgbModal(props) {
@@ -2795,6 +4147,13 @@ window.__ModuleLoader__.load({
       var rgb = parseRgbInput(raw);
       var css = rgb ? 'rgb(' + rgb.join(', ') + ')' : '';
       var hex = rgb ? hexOf(rgb) : '';
+      var grid = colorGrid(rgb);
+      var hoverState = React.useState('');
+      var hoverHex = hoverState[0];
+      var setHoverHex = hoverState[1];
+      var hitState = React.useState('');
+      var hitHex = hitState[0];
+      var setHitHex = hitState[1];
 
       // 「已复制」两个字停一秒半自己退回去
       React.useEffect(
@@ -2825,6 +4184,38 @@ window.__ModuleLoader__.load({
         if (!value) return;
         copyText(value);
         setDone(kind);
+      }
+
+      // 色卡点一下就复制，「已复制 #xxxxxx」停一秒半自己退回去
+      function copyCell(value) {
+        if (!value) return;
+        copyText(value);
+        setHitHex(value);
+        setDone('');
+      }
+
+      React.useEffect(
+        function () {
+          if (!hitHex) return undefined;
+          var id = setTimeout(function () {
+            setHitHex('');
+          }, 1400);
+          return function () {
+            clearTimeout(id);
+          };
+        },
+        [hitHex],
+      );
+
+      // 原生取色器回来的是 #rrggbb，转回「r, g, b」写进输入框，让上面的预览一路跟着走
+      function pickCustom(value) {
+        var m = /^#?([0-9a-f]{6})$/i.exec(String(value || ''));
+        if (!m) return;
+        var n = parseInt(m[1], 16);
+        var next = [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(', ');
+        RGB_LAST = next;
+        setRaw(next);
+        setDone('');
       }
 
       function copyBtn(kind, value) {
@@ -2910,6 +4301,62 @@ window.__ModuleLoader__.load({
             h('span', { className: 'wcd-rgb-val', 'data-empty': hex ? 'false' : 'true' }, hex || '—'),
             copyBtn('hex', hex),
           ),
+          grid
+            ? h(
+                'div',
+                { className: 'wcd-rgb-pick' },
+                h(
+                  'div',
+                  { className: 'wcd-rgb-axes' },
+                  h('span', null, t('rgb.axisY')),
+                  h('span', null, t('rgb.axisX')),
+                ),
+                h(
+                  'div',
+                  { className: 'wcd-rgb-grid' },
+                  grid.cells.map(function (cell, idx) {
+                    return h('button', {
+                      key: 'cell-' + idx,
+                      type: 'button',
+                      className: 'wcd-rgb-cell',
+                      'data-center': cell.center ? 'true' : 'false',
+                      title: cell.hex,
+                      style: { background: cell.hex },
+                      onMouseEnter: function () {
+                        setHoverHex(cell.hex);
+                      },
+                      onMouseLeave: function () {
+                        setHoverHex('');
+                      },
+                      onClick: function (e) {
+                        e.stopPropagation();
+                        copyCell(cell.hex);
+                      },
+                    });
+                  }),
+                ),
+                h(
+                  'div',
+                  { className: 'wcd-rgb-hint' },
+                  hitHex
+                    ? t('rgb.cellDone').replace('{c}', hitHex)
+                    : hoverHex || (grid.flatS ? t('rgb.flatS') : grid.flatL ? t('rgb.flatL') : ''),
+                ),
+                h(
+                  'label',
+                  { className: 'wcd-rgb-custom' },
+                  t('rgb.custom'),
+                  h('input', {
+                    className: 'wcd-rgb-colorin',
+                    type: 'color',
+                    value: rgb ? hex : '#000000',
+                    onChange: function (e) {
+                      pickCustom(e.target.value);
+                    },
+                  }),
+                ),
+              )
+            : null,
         ),
       );
     }
@@ -3054,6 +4501,511 @@ window.__ModuleLoader__.load({
           ),
         ),
       );
+    }
+
+
+    // —— Base64 转换 ——
+    var B64_TABLE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+    // 原文 → Base64：先按 UTF-8 取字节，再三位一组编码
+    function b64encode(text) {
+      var bytes = new TextEncoder().encode(String(text));
+      var out = '';
+      for (var i = 0; i < bytes.length; i += 3) {
+        var b1 = i + 1 < bytes.length;
+        var b2 = i + 2 < bytes.length;
+        var n = (bytes[i] << 16) | ((b1 ? bytes[i + 1] : 0) << 8) | (b2 ? bytes[i + 2] : 0);
+        out +=
+          B64_TABLE[(n >> 18) & 63] +
+          B64_TABLE[(n >> 12) & 63] +
+          (b1 ? B64_TABLE[(n >> 6) & 63] : '=') +
+          (b2 ? B64_TABLE[n & 63] : '=');
+      }
+      return out;
+    }
+
+    // Base64 → 原文：解出来的字节不是合法 UTF-8 就返回空串，由调用方改判成「原文」再去编码
+    function b64decode(text) {
+      var raw = String(text || '').replace(/\s+/g, '');
+      if (!raw || raw.length % 4 !== 0 || /[^A-Za-z0-9+/=]/.test(raw)) return '';
+      var bytes = [];
+      for (var i = 0; i < raw.length; i += 4) {
+        var n = 0;
+        var pad = 0;
+        for (var j = 0; j < 4; j++) {
+          var ch = raw.charAt(i + j);
+          if (ch === '=') {
+            pad += 1;
+            n = n << 6;
+            continue;
+          }
+          if (pad > 0) return ''; // '=' 只该出现在末尾
+          n = (n << 6) | B64_TABLE.indexOf(ch);
+        }
+        bytes.push((n >> 16) & 255);
+        if (pad < 2) bytes.push((n >> 8) & 255);
+        if (pad < 1) bytes.push(n & 255);
+      }
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(new Uint8Array(bytes));
+      } catch (e) {
+        return '';
+      }
+    }
+
+    var B64_LAST = '';
+
+    function Base64Modal(props) {
+      var t = props.t;
+      var dismiss = useModalDismiss(props.onClose);
+      var mask = useMaskClose(dismiss.requestClose);
+      // 上下两个框各自可编辑，中间两个按钮决定往哪个方向转
+      var textState = React.useState(props.initial || '');
+      var text = textState[0];
+      var setText = textState[1];
+      var cipherState = React.useState('');
+      var cipher = cipherState[0];
+      var setCipher = cipherState[1];
+      var badState = React.useState(false);
+      var bad = badState[0];
+      var setBad = badState[1];
+
+      // Esc 关窗
+      React.useEffect(function () {
+        function onKey(e) {
+          if (e.key === 'Escape') dismiss.requestClose();
+        }
+        document.addEventListener('keydown', onKey, true);
+        return function () {
+          document.removeEventListener('keydown', onKey, true);
+        };
+      }, []);
+
+      // 原文 → 密文：按 UTF-8 取字节编码，中文不会抛异常也不会乱
+      function encode() {
+        B64_LAST = text;
+        setCipher(text ? b64encode(text) : '');
+        setBad(false);
+      }
+
+      // 密文 → 原文：解不成合法 UTF-8 就直说，不猜方向
+      function decode() {
+        var out = b64decode(cipher);
+        if (!out) {
+          setBad(true);
+          return;
+        }
+        setBad(false);
+        setText(out);
+        B64_LAST = out;
+      }
+
+      function actBtn(kind) {
+        return h(
+          'button',
+          {
+            key: 'b64-' + kind,
+            type: 'button',
+            className: 'wcd-b64-act',
+            onClick: function (e) {
+              e.stopPropagation();
+              if (kind === 'encode') encode();
+              else decode();
+            },
+          },
+          kind === 'encode' ? t('b64.encode') : t('b64.decode'),
+        );
+      }
+
+      return h(
+        'div',
+        Object.assign({ className: 'wcd-mask', 'data-closing': dismiss.closing ? 'true' : 'false' }, mask),
+        h(
+          'div',
+          {
+            className: 'wcd-rgb wcd-b64',
+            onClick: function (e) {
+              e.stopPropagation();
+            },
+          },
+          h(
+            'div',
+            { className: 'wcd-rgb-head' },
+            h('span', { className: 'wcd-b64-title' }, t('b64.title')),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-rgb-close',
+                title: t('note.close'),
+                onClick: function (e) {
+                  e.stopPropagation();
+                  dismiss.requestClose();
+                },
+              },
+              '×',
+            ),
+          ),
+          h('textarea', {
+            className: 'wcd-rgb-input wcd-b64-in',
+            value: text,
+            rows: 3,
+            placeholder: t('b64.ph.text'),
+            spellCheck: false,
+            autoFocus: true,
+            onChange: function (e) {
+              B64_LAST = e.target.value;
+              setText(e.target.value);
+              setBad(false);
+            },
+          }),
+          h('div', { className: 'wcd-b64-actions' }, actBtn('encode'), actBtn('decode')),
+          h('textarea', {
+            className: 'wcd-rgb-input wcd-b64-in',
+            value: cipher,
+            rows: 3,
+            placeholder: t('b64.ph.b64'),
+            spellCheck: false,
+            onChange: function (e) {
+              setCipher(e.target.value);
+              setBad(false);
+            },
+          }),
+          bad ? h('div', { className: 'wcd-rgb-bad' }, t('b64.bad')) : null,
+        ),
+      );
+    }
+
+
+    // —— 猜百科：实时从求闻百科取一篇短文，按字猜谜 ——
+    // 数据源 CC BY-SA 4.0（qiuwenbaike.cn），跨域要带 origin=*，否则浏览器拿不到响应
+    var ENC_API = 'https://www.qiuwenbaike.cn/api.php';
+    // 题库：大类 → 词条标题；构建时生成，见 tools/gen-enc-bank.mjs；空库时退回纯随机条目
+    var ENC_BANK = {"动物":["兔子","狗","猫","豚鼠","仓鼠","松鼠","刺猬","蝙蝠","牛","黄牛","水牛","牦牛","羊","山羊","绵羊","马","驴","骡子","骆驼","羊驼","鹿","麋鹿","梅花鹿","驯鹿","长颈鹿","河马","犀牛","大象","亚洲象","非洲象","斑马","狮子","老虎","豹","猎豹","雪豹","美洲豹","美洲狮","狼","狐狸","豺","鬣狗","熊","棕熊","熊猫","大熊猫","小熊猫","猴子","猕猴","金丝猴","长臂猿","黑猩猩","大猩猩","袋鼠","考拉","树懒","穿山甲","海豹","海象","海豚","虎鲸","蓝鲸","抹香鲸","鲨鱼","大白鲨","鱿鱼","水母","海星","海马","珊瑚","寄居蟹","虾","龙虾","螃蟹","蜗牛","蚯蚓","蜘蛛","蝎子","蜈蚣","蚂蚁","蜜蜂","黄蜂","蝴蝶","蜻蜓","螳螂","蟋蟀","蝗虫","蝉","蚊子","青蛙","蟑螂","蟾蜍","蝾螈","蜥蜴","蛇","壁虎","眼镜蛇","海龟","猛犸象","恐龙","企鹅","鸵鸟","孔雀","天鹅","丹顶鹤","鹰","喜鹊","乌鸦","麻雀","燕子","鸽子","火烈鸟","海鸥","鸡","鸭","鹅","火鸡","鲤鱼","鲫鱼","草鱼","带鱼","黄花鱼","海带","海葵","海胆","扇贝","牡蛎","蛤蜊"],"植物":["玫瑰","牡丹","月季","睡莲","芍药","荷花","菊花","兰花","梅花","樱花","杏花","桃花","山茶","桂花","茉莉","紫薇","向日葵","郁金香","百合","康乃馨","水仙","薰衣草","蒲公英","三色堇","牵牛花","绿萝","芦荟","吊兰","仙人掌","多肉植物","龟背竹","竹子","松树","柏树","柳树","槐树","梧桐","银杏","枫树","樟树","桦树","榕树","橡树","椰子","棕榈","苏铁","水杉","小麦","水稻","玉米","高粱","大豆","花生","棉花","油菜","甘蔗","番茄","马铃薯","茄子","辣椒","黄瓜","南瓜","西瓜","冬瓜","丝瓜","菠菜","芹菜","韭菜","萝卜","胡萝卜","洋葱","大蒜","生姜","大葱","蘑菇","香菇","紫菜","苹果","梨","桃","杏","李子","樱桃","葡萄","草莓","猕猴桃","蓝莓","橙子","柑橘","柚子","柠檬","菠萝","芒果","龙眼","荔枝","石榴","柿子","枣","核桃","板栗","杏仁","茶树","咖啡","可可","薄荷","罗勒","迷迭香","盆景","菖蒲","芦苇","浮萍"],"自然现象":["极光","彩虹","月食","闪电","台风","飓风","龙卷风","洪水","日食","干旱","地震","暴雨","海啸","火山","冰雹","泥石流","霜","露","雾","雪崩","霾","沙尘暴","潮汐","海市蜃楼","雪","雨","球状闪电","云","风","冰","冰川","极昼","厄尔尼诺","极夜","拉尼娜","温室效应","酸雨","臭氧层空洞","雷暴","寒潮","热浪","冻雨","沙漠","梅雨","冻土","绿洲","温泉","瀑布","流星雨","钟乳石"],"天文":["太阳","月亮","水星","金星","地球","火星","木星","天王星","海王星","冥王星","月球","太阳系","银河系","星系","银河","星云","黑洞","白矮星","中子星","红矮星","超新星","脉冲星","彗星","哈雷彗星","小行星","陨石","流星","北极星","北斗七星","猎户座","天狼星","织女星","大麦哲伦云","宇宙","牛郎星","光年","大爆炸","太阳黑子","仙女座星系","日冕","星团","望远镜","哈勃太空望远镜","国际空间站","卫星","火星车","航天飞机","黄道","自转","星座","引力","凌日","掩星","地磁场","极光","陨石坑"],"国家":["中国","美国","日本","韩国","英国","俄罗斯","法国","朝鲜","德国","意大利","西班牙","葡萄牙","比利时","奥地利","荷兰","瑞士","瑞典","挪威","丹麦","芬兰","冰岛","爱尔兰","波兰","捷克","斯洛伐克","匈牙利","罗马尼亚","希腊","塞尔维亚","保加利亚","斯洛文尼亚","波黑","克罗地亚","黑山","北马其顿","乌克兰","白俄罗斯","阿尔巴尼亚","爱沙尼亚","摩尔多瓦","立陶宛","亚美尼亚","格鲁吉亚","土耳其","阿塞拜疆","塞浦路斯","马耳他","卢森堡","摩纳哥","安道尔","拉脱维亚","梵蒂冈","圣马力诺","列支敦士登","印度","巴基斯坦","孟加拉国","尼泊尔","斯里兰卡","不丹","马尔代夫","阿富汗","伊朗","伊拉克","黎巴嫩","叙利亚","约旦","以色列","巴勒斯坦","沙特阿拉伯","也门","阿曼","阿联酋","卡塔尔","科威特","乌兹别克斯坦","土库曼斯坦","吉尔吉斯斯坦","塔吉克斯坦","哈萨克斯坦","蒙古","越南","老挝","柬埔寨","泰国","缅甸","新加坡","印度尼西亚","文莱","菲律宾","马来西亚","东帝汶","利比亚","埃及","突尼斯","苏丹","阿尔及利亚","厄立特里亚","埃塞俄比亚","吉布提","索马里","肯尼亚","乌干达","坦桑尼亚","摩洛哥","布隆迪","刚果共和国","刚果民主共和国","卢旺达","中非共和国","尼日利亚","喀麦隆","尼日尔","毛里塔尼亚","塞内加尔","冈比亚","几内亚","马里","几内亚比绍","利比里亚","乍得","塞拉利昂","科特迪瓦","加纳","贝宁","佛得角","多哥","加蓬","安哥拉","赞比亚","赤道几内亚","莫桑比克","布基纳法索","马拉维","博茨瓦纳","津巴布韦","纳米比亚","莱索托","南非","马达加斯加","塞舌尔","斯威士兰","科摩罗","墨西哥","加拿大","危地马拉","伯利兹","洪都拉斯","萨尔瓦多","尼加拉瓜","哥斯达黎加","毛里求斯","牙买加","古巴","巴拿马","多米尼加","巴哈马","海地","哥伦比亚","巴巴多斯","特立尼达和多巴哥","圭亚那","苏里南","委内瑞拉","厄瓜多尔","巴西","秘鲁","巴拉圭","乌拉圭","玻利维亚","智利","新西兰","阿根廷","巴布亚新几内亚","斐济","汤加","萨摩亚","瓦努阿图","所罗门群岛","马绍尔群岛","基里巴斯","瑙鲁","帕劳","图瓦卢","澳大利亚"],"中国省份":["天津市","北京市","河北省","山西省","内蒙古自治区","辽宁省","吉林省","上海市","黑龙江省","江苏省","浙江省","安徽省","福建省","江西省","山东省","河南省","湖北省","湖南省","广东省","广西壮族自治区","海南省","重庆市","四川省","贵州省","云南省","西藏自治区","陕西省","甘肃省","青海省","宁夏回族自治区","新疆维吾尔自治区","香港特别行政区","澳门特别行政区","台湾省"],"中国城市":["北京","上海","天津","重庆","广州","杭州","南京","深圳","西安","成都","长沙","郑州","青岛","沈阳","大连","武汉","福州","济南","合肥","昆明","哈尔滨","苏州","石家庄","太原","南昌","南宁","厦门","贵阳","兰州","西宁","银川","乌鲁木齐","拉萨","呼和浩特","海口","三亚","无锡","佛山","宁波","东莞","珠海","中山","汕头","温州","绍兴","嘉兴","长春","台州","金华","常州","南通","徐州","扬州","镇江","泰州","盐城","连云港","唐山","保定","廊坊","秦皇岛","邯郸","洛阳","开封","惠州","南阳","襄阳","宜昌","岳阳","株洲","湘潭","衡阳","九江","芜湖","蚌埠","宿迁","安庆","泉州","漳州","龙岩","景德镇","赣州","淄博","潍坊","烟台","威海","济宁","临沂","德州","聊城","包头","鄂尔多斯","大同","绵阳","乐山","宜宾","泸州","曲靖","桂林","柳州","北海","敦煌","嘉峪关","张家界","黄山","毕节","香格里拉","遵义","丽江"],"文学作品":["三国演义","红楼梦","西游记","水浒传","聊斋志异","儒林外史","朝花夕拾","呐喊","茶馆","四世同堂","雷雨","骆驼祥子","日出","围城","平凡的世界","狂人日记","春","秋","蛙","穆斯林的葬礼","球状闪电","老人与海","战争与和平","哈利波特","罪与罚","百年孤独","基督山伯爵","巴黎圣母院","呼啸山庄","双城记","悲惨世界","雾都孤儿","哈姆雷特","奥德赛","伊利亚特","罗密欧与朱丽叶","麦克白","神曲","浮士德","城堡","堂吉诃德","尤利西斯","一千零一夜","小王子","伊索寓言","格林童话","枕草子","雪国","人间失格","我是猫","道德经","论语","孙子兵法","史记","资治通鉴","白夜行"],"传统习俗":["春节","元宵节","清明节","端午节","中秋节","重阳节","小年","腊八节","除夕","七夕","中元节","拜年","寒食节","登高","赛龙舟","祭祖","压岁钱","剪纸","社火","赶集","婚礼","年画","二十四节气","冬至","端午","夏至","立春","祭孔","年夜饭"],"电影":["大红灯笼高高挂","英雄","喜剧之王","少林足球","大话西游","让子弹飞","推手","鬼子来了","断背山","悲情城市","教父","肖申克的救赎","阿甘正传","辛德勒的名单","阿凡达","星球大战","夺宝奇兵","拯救大兵瑞恩","泰坦尼克号","回到未来","黑客帝国","终结者","钢铁侠","指环王","银翼杀手","碟中谍","卡萨布兰卡","乱世佳人","变形金刚","雨中曲","音乐之声","现代启示录","公民凯恩","敦刻尔克","低俗小说","千与千寻","龙猫","星际穿越","奥本海默","天空之城","大闹天宫","流浪地球","我不是药神","疯狂的石头","天气之子","你的名字","九品芝麻官"],"旅游景点":["故宫","颐和园","长城","天坛","天安门","秦始皇兵马俑","黄山","西湖","泰山","华山","嵩山","衡山","恒山","峨眉山","张家界","九寨沟","桂林山水","漓江","布达拉宫","敦煌莫高窟","珠穆朗玛峰","月牙泉","丽江古城","阳朔","平遥古城","周庄","苏州园林","拙政园","乌镇","留园","承德避暑山庄","井冈山","武夷山","天涯海角","鼓浪屿","亚龙湾","茶卡盐湖","香格里拉","青海湖","稻城亚丁","泸沽湖","庐山","天山","长白山","外滩","黄鹤楼","岳阳楼","玉龙雪山","龙门石窟","滕王阁","大足石刻","少林寺","灵隐寺","白马寺","五台山","普陀山","九华山","都江堰","云冈石窟","武当山","乐山大佛","龙虎山","三清山","雁荡山","千岛湖","神农架","宏村","西递","福建土楼","开平碉楼","婺源"],"历史事件":["八国联军侵华","甲午战争","鸦片战争","五四运动","七七事变","南京大屠杀","长征","抗日战争","解放战争","开国大典","文艺复兴","启蒙运动","法国大革命","工业革命","南北战争","美国独立战争","第一次世界大战","第二次世界大战","十月革命","十字军东征","蒙古西征","黑死病","诺曼底登陆","珍珠港事件","苏联解体","明治维新","圈地运动","丝绸之路","君士坦丁堡陷落","郑和下西洋","玄武门之变","安史之乱","光荣革命","靖康之变","土木堡之变","王安石变法","焚书坑儒","商鞅变法","罢黜百家","陈胜吴广起义","黄巾起义","官渡之战","戊戌变法","淝水之战","洋务运动","太平天国","文化大革命","澳门回归"],"中国朝代":["商朝","夏朝","周朝","东周","西周","秦朝","战国","汉朝","东汉","西汉","三国","曹魏","蜀汉","晋朝","西晋","东晋","南北朝","隋朝","唐朝","北宋","五代十国","南宋","辽朝","金朝","西夏","元朝","明朝","清朝","中华民国","中华人民共和国","新朝","武周","南明","太平天国","北洋政府"],"历史典故":["卧薪尝胆","纸上谈兵","闻鸡起舞","掩耳盗铃","愚公移山","背水一战","嫦娥奔月","大禹治水","围魏救赵","焚书坑儒","孟母三迁","约法三章"],"日常用品":["毛巾","牙刷","剪刀","拖鞋","指甲刀","洗发水","牙膏","香皂","电饭煲","微波炉","眼镜","手表","背包","砧板","菜刀","汤勺","筷子","冰箱","空调","电视机","遥控器","电风扇","吸尘器","抹布","肥皂","枕头","口罩","雨衣","牙签"],"办公用品":["圆珠笔","毛笔","橡皮","钢笔","铅笔","回形针","文件夹","笔记本","修正带","胶水","剪刀","计算器","打印机","扫描仪","复印机","马克笔","白板","印章","信封","荧光笔","邮票","书签","挂历","碎纸机"],"知名品牌":["谷歌","苹果","微软","索尼","三星","华为","小米","联想","腾讯","阿里巴巴","百度","网易","美团","字节跳动","比亚迪","一汽","京东","上汽","特斯拉","丰田","蔚来","日产","奔驰","宝马","奥迪","保时捷","法拉利","沃尔沃","通用汽车","可口可乐","百事可乐","麦当劳","肯德基","阿迪达斯","优衣库","宝洁","欧莱雅","宜家","香奈儿","路易威登","劳力士","星巴克","博世","卡西欧","蒙牛","娃哈哈","雀巢","农夫山泉","美的","海尔","创维","大疆","富士康","海信","英特尔","英伟达","高通","台积电","波音","空中客车","任天堂","迪士尼"],"日常现象":["彩虹","露水","融化","蒸发","影子","沸腾","燃烧","发酵","打嗝","睡眠","做梦","静电","近视","中暑","感冒","发烧","过敏","饥饿","晕车","口渴","耳鸣","抽筋","海市蜃楼","凝华","升华","热传导","对流","辐射","摩擦力","浮力","磨牙","重力","共振","多普勒效应","丁达尔效应","毛细现象","光的色散","表面张力"],"法学":["刑法","宪法","民法","合同法","物权法","公司法","著作权法","专利法","商标法","行政法","国际法","国际私法","法理学","法制史","仲裁","判决","裁定","无期徒刑","有期徒刑","正当防卫","紧急避险","故意犯罪","反垄断法","物权"],"中国小吃":["饺子","馄饨","拉面","刀削面","面条","包子","牛肉面","热干面","烧麦","春卷","生煎包","油条","煎饼果子","豆浆","豆腐脑","粥","月饼","元宵","糖葫芦","粽子","艾窝窝","豆汁","焦圈","豌豆黄","灌汤包","云吞面","白切鸡","煲仔饭","擂茶","肉夹馍","羊肉泡馍","胡辣汤","凉皮","水煎包","锅贴","臭豆腐","米粉","螺蛳粉","过桥米线","烤冷面","奶茶","冰糖葫芦","糖人","麻团"],"疾病":["感冒","发烧","流感","咳嗽","肺炎","肺结核","哮喘","支气管炎","高血压","低血压","冠心病","心肌梗死","心律失常","糖尿病","肥胖症","痛风","骨质疏松","胃炎","肝炎","肝硬化","胆结石","尿毒症","贫血","脂肪肝","白血病","血友病","中耳炎","青光眼","鼻窦炎","白内障","近视","色盲","牙周炎","龋齿","荨麻疹","痤疮","带状疱疹","白癜风","湿疹","水痘","麻疹","手足口病","狂犬病","破伤风","疟疾","登革热","艾滋病","流行性腮腺炎","淋病","抑郁症","焦虑症","精神分裂症","阿尔茨海默病","偏头痛","癫痫","中风","关节炎","癌症","肺癌","胃癌","肝癌","乳腺癌","淋巴瘤"],"艺术形式":["油画","绘画","水彩画","版画","水墨画","素描","壁画","雕塑","摄影","书法","陶艺","音乐","篆刻","交响乐","歌剧","戏曲","京剧","越剧","黄梅戏","昆曲","豫剧","相声","评书","快板","川剧","杂技","舞蹈","芭蕾舞","街舞","电影","话剧","现代舞","音乐剧","木偶戏","剪纸","皮影戏","漆器","瓷器","盆景","茶道","建筑","园林","插花","涂鸦","漫画","动画","行为艺术","装置艺术","波普艺术","印象派","超现实主义","立体主义","文艺复兴","巴洛克","洛可可","哥特式"],"中国古代名人":["孟子","孔子","老子","墨子","庄子","韩非子","孙武","屈原","司马迁","班固","曹操","刘备","孙权","诸葛亮","荀子","关羽","张飞","周瑜","赵云","司马懿","王羲之","李白","陶渊明","杜甫","白居易","王维","孟浩然","杜牧","李商隐","韩愈","苏轼","柳宗元","苏辙","苏洵","王安石","欧阳修","司马光","李清照","陆游","岳飞","辛弃疾","文天祥","包拯","狄仁杰","武则天","李世民","康熙","乾隆","朱元璋","忽必烈","成吉思汗","张骞","蔡伦","郑和","毕昇","祖冲之","华佗","扁鹊","李时珍","商鞅","张衡","张仲景","管仲","范蠡","王昭君","杨贵妃","吴道子","西施","貂蝉","顾恺之","张择端","唐伯虎","徐霞客","沈括","宋应星","郭守敬","玄奘","韩信","荆轲","鉴真","项羽","刘邦","汉武帝","白起","光武帝","隋炀帝","唐玄宗","赵匡胤","朱棣","史可法"],"中国现当代名人":["鲁迅","老舍","巴金","茅盾","沈从文","钱钟书","张爱玲","冰心","萧红","徐志摩","朱自清","曹禺","王小波","余华","莫言","刘慈欣","汪曾祺","古龙","郭沫若","顾城","贾平凹","金庸","陈忠实","路遥","余秋雨","舒婷","钱学森","邓稼先","袁隆平","苏童","杨振宁","屠呦呦","季羡林","华罗庚","陈景润","竺可桢","李政道","李四光","钱三强","于敏","张艺谋","陈凯歌","南仁东","苏步青","王家卫","周星驰","冯小刚","李连杰","巩俐","张国荣","王菲","章子怡","成龙","周杰伦","崔健","郎朗","姚明","刘翔","李娜","罗大佑","郎平","马云","马化腾","许海峰","任正非","董明珠","曹德旺","邓亚萍","雷军","宗庆后","柳传志","李彦宏","刘强东","张一鸣","丁磊","翟志刚","杨利伟","钟南山","王亚平"],"外国名人":["苏格拉底","柏拉图","亚里士多德","阿基米德","欧几里得","毕达哥拉斯","牛顿","伽利略","莱布尼茨","开普勒","哥白尼","帕斯卡","费马","欧拉","高斯","黎曼","爱因斯坦","薛定谔","笛卡尔","普朗克","居里夫人","法拉第","海森堡","麦克斯韦","安培","伏特","焦耳","开尔文","达尔文","孟德尔","弗洛伊德","荣格","马斯洛","马克思","恩格斯","黑格尔","康德","巴斯德","尼采","卢梭","伏尔泰","叔本华","孟德斯鸠","培根","韦伯","哥伦布","麦哲伦","米开朗基罗","拉斐尔","梵高","休谟","莫奈","毕加索","达芬奇","贝多芬","莫扎特","巴赫","李斯特","柴可夫斯基","瓦格纳","莎士比亚","托尔斯泰","陀思妥耶夫斯基","普希金","舒伯特","契诃夫","海明威","狄更斯","巴尔扎克","大仲马","歌德","卡夫卡","乔伊斯","泰戈尔","川端康成","村上春树","拿破仑","林肯","丘吉尔","罗斯福","戴高乐","甘地","曼德拉","亚历山大大帝","彼得大帝","比尔盖茨","叶卡捷琳娜","乔布斯","图灵","爱迪生","冯诺依曼","特斯拉","霍金"],"经济":["通货紧缩","通货膨胀","垄断","基尼系数","国内生产总值","完全竞争","财政政策","货币政策","关税","利率","汇率","货币","中央银行","银行","股票","基金","债券","期货","保险","税收","消费税","增值税","国债","期权","个人所得税","公开市场操作","金融危机","失业率","滞胀","世界贸易组织","经济增长","金本位","规模经济","布雷顿森林体系","边际效用","边际成本","机会成本","沉没成本","比较优势","独角兽","中等收入陷阱"],"自然科学":["化学","生物学","物理学","地球科学","天文学","生态学","细胞","基因","染色体","蛋白质","酶","光合作用","呼吸作用","新陈代谢","细胞分裂","遗传","自然选择","物种","减数分裂","生态系统","食物链","生物圈","群落","熵","种群","热力学","电磁学","能量守恒","光学","声学","力学","相对论","量子力学","原子","分子","元素","化合物","化学键","化学反应","催化剂","溶液","氧化还原","晶体","放射性","浓度","核裂变","核聚变","电磁波","光谱","引力波","板块构造","岩石","矿物","化石","地质年代","气候变化","生物多样性","碳循环","水循环","氮循环","微生物","病毒","细菌","真菌","藻类","可持续发展"],"科技产品":["手机","电脑","笔记本电脑","平板电脑","耳机","数码相机","智能手表","音箱","无人机","机器人","扫地机器人","路由器","单反相机","服务器","硬盘","显示器","键盘","鼠标","打印机","扫描仪","移动硬盘","电视机","冰箱","空调","微波炉","电饭煲","电磁炉","空气净化器","吸尘器","加湿器","剃须刀","电池","太阳能电池","中央处理器","显卡","主板","锂电池","网卡","虚拟现实","智能家居","游戏机","行车记录仪","全球定位系统","增强现实","物联网","蓝牙"],"体育活动":["足球","篮球","排球","乒乓球","羽毛球","网球","棒球","垒球","高尔夫","台球","保龄球","橄榄球","冰球","手球","水球","马拉松","短跑","长跑","跳高","三级跳","撑杆跳","铅球","标枪","竞走","游泳","跳水","花样游泳","艺术体操","蹦床","举重","拳击","摔跤","跆拳道","击剑","空手道","射箭","柔道","赛艇","帆船","皮划艇","轮滑","花样滑冰","冰壶","自行车","铁人三项","攀岩","马术","武术","太极拳","中国象棋","围棋","国际象棋","桥牌","电子竞技","瑜伽"],"电子游戏":["超级马里奥","塞尔达传说","我的世界","植物大战僵尸","愤怒的小鸟","王者荣耀","英雄联盟","魔兽世界","反恐精英","地下城与勇士","最终幻想","原神","宝可梦","使命召唤","生化危机","拳皇","真人快打","洛克人","魂斗罗","吃豆人","太空侵略者","文明","动物森友会","星露谷物语","泰拉瑞亚","空洞骑士","黑神话悟空","赛博朋克2077","守望先锋","绝地求生","堡垒之夜","无畏契约","跑跑卡丁车","QQ飞车","劲舞团","中国象棋"],"动漫":["海贼王","哆啦A梦","龙珠","火影忍者","死神","名侦探柯南","足球小将","蜡笔小新","新世纪福音战士","高达","攻壳机动队","千与千寻","龙猫","天空之城","哈尔的移动城堡","你的名字","天气之子","进击的巨人","间谍过家家","城市猎人","犬夜叉","铁臂阿童木","蓝精灵","猫和老鼠","米老鼠","唐老鸭","加菲猫","辛普森一家","瑞克和莫蒂","奥特曼","魔卡少女樱"],"B站知名up主":["老番茄","手工耿","罗翔","影视飓风","大司马","李子柒","周淑怡","敬汉卿","王冰冰","观察者网","温铁军","陈平","金灿荣","沈逸","罗永浩","共青团中央"],"物理":["牛顿运动定律","动量守恒","能量守恒","简谐振动","波动","折射","多普勒效应","偏振","衍射","狭义相对论","波粒二象性","量子力学","广义相对论","不确定性原理","薛定谔方程","半导体","磁性","电场","磁场","电流","电压","量子纠缠","电磁感应","电阻","热力学第一定律","电容","电感","熵","理想气体","相变","表面张力","浮力","压强","密度","摩擦力","热力学第二定律","声速","光速","光谱","激光","核裂变","半衰期","基本粒子","电子","质子","中子","光子","中微子","夸克"],"化学":["元素周期表","氢","氦","碳","氮","锂","氧","钠","氟","镁","铝","硅","磷","硫","氯","钾","铁","钙","铜","锌","银","碘","汞","金","铅","化合物","铀","分子","原子","离子","化学键","共价键","离子键","金属键","氢键","化学反应","氧化","燃烧","水解","催化","化学平衡","电解","溶液","溶解度","浓度","摩尔","有机物","无机物","烃","烷烃","烯烃","炔烃","苯","乙醇","阿伏伽德罗常数","乙酸","酯","蛋白质","糖类","脂肪","高分子","聚合物","塑料","橡胶","纤维"],"数学":["加法","乘法","除法","分数","质数","小数","负数","合数","奇数","最大公约数","偶数","函数","方程","指数函数","三角函数","一次函数","余弦","正弦","正切","数列","二次函数","等差数列","概率","统计","方差","标准差","平均数","排列","组合","等比数列","映射","积分","微分","导数","向量","几何","三角形","圆","行列式","椭圆","矩阵","抛物线","双曲线","勾股定理","黄金分割","圆周率","有理数","虚数","无理数","微积分","拓扑学","数论","哥德巴赫猜想","费马大定理","黎曼猜想","欧拉公式"],"地理":["亚洲","欧洲","非洲","北美洲","南美洲","南极洲","大洋洲","大西洋","印度洋","太平洋","北冰洋","赤道","纬线","时区","季风","洋流","大陆漂移","本初子午线","地震带","沙漠","雨林","草原","冰川","三角洲","平原","高原","河流","海峡","湖泊","半岛","岛屿","群岛","海湾","苏伊士运河","巴拿马运河","长江","运河","黄河","尼罗河","密西西比河","恒河","多瑙河","莱茵河","贝加尔湖","死海","里海","珠穆朗玛峰","富士山","阿尔卑斯山","喜马拉雅山","五大湖","撒哈拉沙漠","马里亚纳海沟"],"音乐":["简谱","音阶","音符","节奏","节拍","和声","和弦","调式","音程","小调","八度","十二平均律","大调","交响乐","奏鸣曲","室内乐","歌剧","协奏曲","清唱剧","弥撒曲","爵士乐","摇滚","蓝调","电子音乐","古典音乐","乡村音乐","民族音乐","交响乐团","小提琴","大提琴","中提琴","低音提琴","钢琴","管风琴","长笛","双簧管","巴松","小号","圆号","长号","大号","吉他","二胡","古筝","琵琶","笛子","定音鼓","箫","唢呐","京剧","昆曲","编钟","苏州评弹"],"绘画":["油画","水彩画","素描","版画","壁画","国画","水墨画","白描","书法","篆刻","透视","色彩","三原色","印象派","后印象派","野兽派","立体主义","未来主义","达达主义","超现实主义","波普艺术","巴洛克","洛可可","文艺复兴","浪漫主义","写实主义","自然主义","象征主义","新艺术运动","蒙娜丽莎","向日葵","清明上河图","千里江山图","富春山居图","韩熙载夜宴图"],"建筑":["天坛","长城","故宫","布达拉宫","赵州桥","应县木塔","卢浮宫","埃菲尔铁塔","凡尔赛宫","凯旋门","大雁塔","比萨斜塔","罗马斗兽场","万神殿","帕特农神庙","金字塔","泰姬陵","圣彼得大教堂","狮身人面像","吴哥窟","悉尼歌剧院","帝国大厦","金门大桥","自由女神像","水立方","上海中心","港珠澳大桥","四合院","大兴机场","徽派建筑","窑洞","广州塔","蒙古包","哥特式建筑","巴洛克建筑","罗马式建筑","拜占庭建筑","现代主义建筑","摩天大楼","悬索桥","拱桥","斗拱","包豪斯","榫卯"],"神话":["嫦娥奔月","女娲补天","大禹治水","二郎神","玉皇大帝","哪吒闹海","孙悟空","王母娘娘","太上老君","观音菩萨","如来佛祖","牛郎织女","孟姜女","阎王","白蛇传","梁山伯与祝英台","土地公","雷公","雨师","希腊神话","宙斯","龙王","赫拉","波塞冬","哈迪斯","雅典娜","阿波罗","阿尔忒弥斯","阿瑞斯","阿佛洛狄忒","赫拉克勒斯","普罗米修斯","忒修斯","美杜莎","塞壬","北欧神话","奥丁","芬里尔","托尔","梵天","洛基","毗湿奴","湿婆"],"军事":["空军","海军","步兵","陆军","骑兵","海军陆战队","民兵","军衔","元帅","上校","将军","少校","中士","列兵","步枪","手枪","上尉","机枪","冲锋枪","手榴弹","迫击炮","加农炮","坦克","装甲车","自行火炮","轰炸机","攻击机","运输机","直升机","无人机","航空母舰","驱逐舰","护卫舰","潜艇","核潜艇","巡洋舰","导弹","弹道导弹","反舰导弹","雷达","声呐","巡航导弹","核武器","原子弹","化学武器","军事演习","氢弹","后勤","军备竞赛"],"交通":["汽车","出租车","公交车","地铁","火车","高铁","飞机","直升机","帆船","自行车","摩托车","货车","救护车","警车","有轨电车","索道","电梯","自动扶梯","立交桥","校车","地铁站","隧道","高架桥","火车站","机场","码头","高速公路","港口","斑马线","人行道","交通标志","限速","红绿灯","防抱死制动系统","安全气囊","新能源汽车","加油站","收费站","共享单车","充电桩","网约车"],"计算机":["操作系统","Windows","Linux","macOS","Unix","安卓","iOS","编程语言","C语言","Java","C++","Python","TypeScript","JavaScript","Go","PHP","Ruby","Kotlin","数据结构","算法","数组","链表","栈","树","二叉树","哈希表","排序","递归","迭代","编译器","解释器","数据库","SQL","服务器","网络协议","TCP","HTTP","HTTPS","DNS","防火墙","计算机病毒","加密","哈希函数","公钥","私钥","区块链","人工智能","机器学习","深度学习","大语言模型","云计算","容器","虚拟机","分布式系统","并发","线程","进程","内存","开源","版本控制","应用程序接口","后端","前端"]};
+    var ENC_REFS = /^(参考文献|参见|参考资料|外部链接|注释|延伸阅读|图集|画廊|参考|脚注)/;
+    var ENC_TITLE_BAD = /(列表|年表|消歧义|分类|索引|大事记|作品集|列表$)/;
+    var ENC_PUNCT = '，。！？；：、（）《》“”‘’—…·,.!?;:()[]<>"\'~`@#$%^&*+=|\\/ ';
+    var ENC_LIMIT = 6;
+    // 关掉弹窗时不销毁棋局：下次点图标接着上次的盘面，不重新取题
+    var ENC_LAST = null;
+
+    function encIsPunct(ch) {
+      return ENC_PUNCT.indexOf(ch) >= 0 || /\s/.test(ch);
+    }
+
+    // 把整篇纯文本切成正文段：丢章节小标题，参考文献之后一律不要
+    function encPickText(extract) {
+      var lines = String(extract || '').split(/\r?\n/);
+      var out = [];
+      for (var i = 0; i < lines.length; i++) {
+        var s = lines[i].trim();
+        if (!s) continue;
+        if (ENC_REFS.test(s)) break;
+        // 章节标题：很短且没有句读，正文里不该出现
+        if (s.length <= 12 && !/[，。；：、！？“”]/.test(s)) continue;
+        out.push(s);
+      }
+      return out;
+    }
+
+    function encRow(text, isTitle) {
+      var row = { title: !!isTitle, cells: [] };
+      Array.from(text).forEach(function (ch) {
+        row.cells.push({ ch: ch, s: encIsPunct(ch) ? 0 : 1 });
+      });
+      return row;
+    }
+
+    // 校验并造棋盘：标题 1–8 汉字、正文 300 字起、标题每个字都要在正文里出现
+    // preferTitle 是题库里的简体词：求闻会把「兔子」跳成「兔」、把「绵羊」回成「綿羊」，展示要用我们的词
+    function encBuild(page, preferTitle) {
+      var title = String(preferTitle || (page && page.title) || '').trim();
+      // 题库里有 Linux / Java / 哆啦A梦 这类词，拉丁字母和数字也算合法字符
+      if (!/^[\u4e00-\u9fa5A-Za-z0-9+#.]{1,12}$/.test(title) || ENC_TITLE_BAD.test(title)) {
+        return { ok: false, reason: 'title' };
+      }
+      var paras = encPickText(page.extract);
+      var kept = [];
+      var body = '';
+      for (var i = 0; i < paras.length; i++) {
+        if (body.length >= 300) break;
+        kept.push(paras[i]);
+        body += paras[i];
+      }
+      if (body.length < 300) return { ok: false, reason: 'short' };
+      // 第一段就超 620 字，多半是术语堆砌，猜起来没节奏
+      if (kept[0] && kept[0].length > 620) return { ok: false, reason: 'long' };
+      for (var j = 0; j < title.length; j++) {
+        if (body.indexOf(title.charAt(j)) < 0) return { ok: false, reason: 'char' };
+      }
+      var rows = [encRow(title, true)];
+      for (var k = 0; k < kept.length; k++) rows.push(encRow(kept[k], false));
+      return { ok: true, game: { title: title, rows: rows, total: 0, hits: 0, history: [], done: false } };
+    }
+
+    function encUrl(params) {
+      var q = ['action=query', 'format=json', 'variant=zh-cn', 'prop=extracts', 'explaintext=1',
+        'redirects=1', 'exlimit=max', 'origin=*'];
+      return ENC_API + '?' + q.concat(params).join('&');
+    }
+
+    // 从题库随机抽一个标题；库空返回 null
+    function encPickBank() {
+      var cats = Object.keys(ENC_BANK);
+      if (!cats.length) return null;
+      var cat = cats[Math.floor(Math.random() * cats.length)];
+      var list = ENC_BANK[cat] || [];
+      if (!list.length) return null;
+      return { title: list[Math.floor(Math.random() * list.length)], cat: cat };
+    }
+
+    function encPages(json) {
+      var pages = (json && json.query && json.query.pages) || {};
+      return Object.keys(pages).map(function (k) { return pages[k]; })
+        .filter(function (p) { return p && !p.missing && p.extract; });
+    }
+
+    // 预猜测词组：配置里英文逗号分隔的字符串拆成按钮数组；trim 去空组，长度不限（按钮行自动换行）
+    function encPresetList(raw) {
+      if (typeof raw !== 'string') return [];
+      return raw.split(',').map(function (s) { return s.trim(); })
+        .filter(function (s) { return s.length > 0; });
+    }
+
+    // 游戏本体：一次只猜一个字，标题那一行全猜出来就赢，剩余未猜的转灰揭晓
+    function EncyclopediaModal(props) {
+      var t = props.t;
+      var presets = encPresetList(props.presets);
+      var dismiss = useModalDismiss(props.onClose);
+      var mask = useMaskClose(dismiss.requestClose);
+      var cached = ENC_LAST;
+      var phaseState = React.useState(cached ? cached.phase : 'load');
+      var phase = phaseState[0], setPhase = phaseState[1];
+      var tipState = React.useState(cached ? cached.tip : '');
+      var tip = tipState[0], setTip = tipState[1];
+      var gameState = React.useState(cached ? cached.game : null);
+      var game = gameState[0], setGame = gameState[1];
+      var inputState = React.useState('');
+      var input = inputState[0], setInput = inputState[1];
+      var spinState = React.useState(0);
+      var spin = spinState[0], setSpin = spinState[1];
+      // 首帧带着旧棋局回来时不取题，只有点「换一篇」才会重新打乱
+      var skipRef = React.useRef(!!(cached && cached.phase === 'play' && cached.game));
+
+      React.useEffect(function () {
+        if (phase === 'play' && game) {
+          ENC_LAST = { phase: phase, game: game, tip: tip };
+        }
+      }, [phase, game, tip]);
+
+      React.useEffect(function () {
+        function onKey(e) { if (e.key === 'Escape') dismiss.requestClose(); }
+        document.addEventListener('keydown', onKey, true);
+        return function () { document.removeEventListener('keydown', onKey, true); };
+      }, []);
+
+      // 开局 / 换一篇：最多 6 轮，每轮 10 条随机条目，逐条校验，不合格就提示原因再抽
+      React.useEffect(function () {
+        if (skipRef.current) { skipRef.current = false; return undefined; }
+        var cancelled = false;
+        var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+        setPhase('load');
+        setGame(null);
+        setInput('');
+        setTip('');
+        function fail(code) {
+          if (cancelled) return;
+          setPhase('error');
+          setTip(t('enc.bad.' + (code || 'fetch')));
+        }
+        function round(n, lastCode) {
+          if (cancelled) return;
+          if (n > ENC_LIMIT) { fail(lastCode || 'fetch'); return; }
+          var bank = encPickBank();
+          // 题库优先；空库时退回随机。多条标题一起要全文只会回来第一条，所以随机分支只取导语
+          var params = bank
+            ? ['titles=' + encodeURIComponent(bank.title), 'exchars=1400']
+            : ['generator=random', 'grnnamespace=0', 'grnlimit=10', 'exintro=1', 'exchars=600'];
+          var tag = t('enc.attempt').replace('{n}', String(n));
+          setTip(lastCode ? t('enc.bad.' + lastCode) + ' · ' + tag : tag);
+          fetch(encUrl(params), ctrl ? { signal: ctrl.signal } : undefined)
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+              if (cancelled) return;
+              var pages = encPages(json);
+              for (var i = 0; i < pages.length; i++) {
+                var built = encBuild(pages[i], bank ? bank.title : '');
+                if (built.ok) {
+                  if (bank) built.game.cat = bank.cat;
+                  setGame(built.game);
+                  setPhase('play');
+                  setTip('');
+                  return;
+                }
+                lastCode = built.reason;
+              }
+              setTimeout(function () { round(n + 1, lastCode || 'fetch'); }, 320);
+            })
+            .catch(function () { if (!cancelled) fail('fetch'); });
+        }
+        round(1, '');
+        return function () { cancelled = true; if (ctrl) ctrl.abort(); };
+      }, [spin]);
+
+      // 一次可输入多个字：按顺序逐个当单字猜，重复/标点跳过并给提示
+      function guessMany(chars) {
+        var g = game;
+        if (!g || g.done || !chars.length) return;
+        var rows = g.rows;
+        var history = g.history;
+        var total = g.total;
+        var hits = g.hits;
+        for (var i = 0; i < chars.length; i++) {
+          var ch = chars[i];
+          if (encIsPunct(ch)) continue;
+          if (history.some(function (x) { return x.ch === ch; })) continue;
+          var hit = false;
+          rows = rows.map(function (row) {
+            return { title: row.title, cells: row.cells.map(function (c) {
+              if (c.ch === ch && c.s === 1) { hit = true; return { ch: c.ch, s: 2 }; }
+              return c;
+            }) };
+          });
+          total += 1;
+          if (hit) hits += 1;
+          history = history.concat([{ ch: ch, ok: hit }]);
+          var won = rows[0].cells.every(function (c) { return c.s === 2 || c.s === 0; });
+          if (won) {
+            rows = rows.map(function (row) {
+              return { title: row.title, cells: row.cells.map(function (c) {
+                return c.s === 1 ? { ch: c.ch, s: 3 } : c;
+              }) };
+            });
+            setGame({ title: g.title, cat: g.cat, rows: rows, done: true, total: total, hits: hits, history: history });
+            return;
+          }
+        }
+        setGame({ title: g.title, cat: g.cat, rows: rows, done: false, total: total, hits: hits, history: history });
+      }
+
+      function submit() {
+        var raw = String(input || '').trim();
+        setInput('');
+        if (!raw) return;
+        guessMany(Array.from(raw));
+      }
+
+      // 放弃：不判胜负，把剩下的字全部揭晓
+      function giveUp() {
+        var g = game;
+        if (!g || g.done) return;
+        var rows = g.rows.map(function (row) {
+          return { title: row.title, cells: row.cells.map(function (c) {
+            return c.s === 1 ? { ch: c.ch, s: 3 } : c;
+          }) };
+        });
+        setGame({ title: g.title, cat: g.cat, rows: rows, done: true, total: g.total, hits: g.hits, history: g.history });
+      }
+
+      var body;
+      if (phase !== 'play' || !game) {
+        body = h('div', { className: 'wcd-enc-load', 'data-bad': phase === 'error' ? 'true' : 'false' },
+          h('span', null, phase === 'error' ? tip || t('enc.bad.fetch') : t('enc.loading')),
+          phase !== 'error' && tip ? h('span', { className: 'wcd-enc-attempt' }, tip) : null,
+          phase === 'error'
+            ? h('button', { type: 'button', className: 'wcd-enc-new', onClick: function (e) {
+                e.stopPropagation();
+                setSpin(spin + 1);
+              } }, t('enc.retry'))
+            : null);
+      } else {
+        body = h('div', { className: 'wcd-enc-body' }, game.rows.map(function (row, ri) {
+          return h('p', {
+            key: 'p' + ri,
+            className: 'wcd-enc-p',
+            'data-title': row.title ? 'true' : 'false',
+          }, row.cells.map(function (c, ci) {
+            return h('span', {
+              key: ri + '-' + ci,
+              className: 'wcd-enc-c',
+              'data-s': String(c.s),
+            }, c.s === 1 ? '' : c.ch);
+          }));
+        }));
+      }
+
+      var rate = game && game.total ? Math.round(game.hits / game.total * 100) : 0;
+      return h('div', Object.assign({ className: 'wcd-mask', 'data-closing': dismiss.closing ? 'true' : 'false' }, mask),
+        h('div', { className: 'wcd-rgb wcd-enc', onClick: function (e) { e.stopPropagation(); } },
+          h('div', { className: 'wcd-enc-head' },
+            h('span', { className: 'wcd-enc-title' }, t('enc.title')),
+            game && game.cat ? h('span', { className: 'wcd-enc-cat' },
+              t('enc.cat').split('{c}')[0],
+              h('span', { className: 'wcd-enc-catv' }, game.cat)) : null,
+            h('button', { type: 'button', className: 'wcd-rgb-close', title: t('note.close'), onClick: function (e) {
+              e.stopPropagation();
+              dismiss.requestClose();
+            } }, '×')),
+          h('div', { className: 'wcd-enc-stat' },
+            h('span', null, game ? t('enc.stats').replace('{n}', String(game.total)).replace('{r}', String(rate)) : ''),
+            h('span', { className: 'wcd-enc-acts' },
+              game && !game.done
+                ? h('button', { type: 'button', className: 'wcd-enc-new', onClick: function (e) {
+                    e.stopPropagation();
+                    giveUp();
+                  } }, t('enc.giveup'))
+                : null,
+              h('button', { type: 'button', className: 'wcd-enc-new', onClick: function (e) {
+                e.stopPropagation();
+                setSpin(spin + 1);
+              } }, t('enc.new')))),
+          body,
+          // 猜错的字集中排在底部：红底白字
+          game && game.history.some(function (x) { return !x.ok; })
+            ? h('div', { className: 'wcd-enc-miss' },
+                game.history.filter(function (x) { return !x.ok; }).map(function (x, i) {
+                  return h('span', { key: 'm' + i }, x.ch);
+                }))
+            : null,
+          h('div', { className: 'wcd-enc-bar' },
+            h('input', {
+              className: 'wcd-enc-in',
+              value: input,
+              spellCheck: false,
+              autoFocus: true,
+              disabled: !game || game.done,
+              onChange: function (e) { setInput(e.target.value); },
+              onKeyDown: function (e) {
+                if (e.key === 'Enter') { e.stopPropagation(); submit(); }
+                else e.stopPropagation();
+              },
+            }),
+            h('button', { type: 'button', className: 'wcd-enc-go', disabled: !game || game.done, onClick: function (e) {
+              e.stopPropagation();
+              submit();
+            } }, t('enc.guess'))),
+          // 预猜测词组：一键连猜组内每个字，与在输入框打整组再回车等价
+          presets.length
+            ? h('div', { className: 'wcd-enc-presets' },
+                presets.map(function (w, i) {
+                  return h('button', { type: 'button', key: 'p' + i, className: 'wcd-enc-preset', disabled: !game || game.done, onClick: function (e) {
+                    e.stopPropagation();
+                    guessMany(Array.from(w));
+                  } }, w);
+                }),
+                // 全猜：把所有词组的字合并去重，一次当单字全猜一遍
+                h('button', { type: 'button', key: 'pall', className: 'wcd-enc-preset wcd-enc-preset-all', disabled: !game || game.done, onClick: function (e) {
+                  e.stopPropagation();
+                  var seen = {};
+                  var chars = [];
+                  presets.forEach(function (w) {
+                    Array.prototype.forEach.call(w, function (ch) {
+                      if (!seen[ch]) { seen[ch] = true; chars.push(ch); }
+                    });
+                  });
+                  guessMany(chars);
+                } }, t('enc.all')))
+            : null));
     }
 
 
@@ -3580,6 +5532,21 @@ window.__ModuleLoader__.load({
       var tsOpenState = React.useState(false);
       var tsOpen = tsOpenState[0];
       var setTsOpen = tsOpenState[1];
+      var b64OpenState = React.useState(false);
+      var b64Open = b64OpenState[0];
+      var setB64Open = b64OpenState[1];
+      // 猜百科小窗
+      var encOpenState = React.useState(false);
+      var encOpen = encOpenState[0];
+      var setEncOpen = encOpenState[1];
+      // 数独小窗
+      var sudOpenState = React.useState(false);
+      var sudOpen = sudOpenState[0];
+      var setSudOpen = sudOpenState[1];
+      // 像素画小窗
+      var drawOpenState = React.useState(false);
+      var drawOpen = drawOpenState[0];
+      var setDrawOpen = drawOpenState[1];
       var setNoteVersion = noteVersion[1];
       React.useEffect(function () {
         var fn = function () { setNoteVersion(function (n) { return n + 1; }); };
@@ -4021,7 +5988,7 @@ window.__ModuleLoader__.load({
         var W = Math.min(320, Math.max(240, vp.w - 24));
         // 用量块 + 天气块 + 键盘块的高度估算，用来决定向下展开还是向上翻
         var H = (almanacBlock ? 130 : 0) + (usageBlock ? 122 : 0) + (wx.hours.length ? 250 : 130);
-        // 与卡片水平居中：卡片比面板窄（280 vs 320），以中线对齐
+        // 与卡片水平居中：浮窗卡片也是 320 宽，两者中线对齐；拖到边缘时交给 clamp 夹住
         var left = clamp(rect.left + rect.width / 2 - W / 2, 12, Math.max(12, vp.w - W - 12));
         var below = rect.bottom + 8;
         var top = below + H > vp.h - 12 ? Math.max(12, rect.top - 8 - H) : below;
@@ -4190,7 +6157,9 @@ window.__ModuleLoader__.load({
         'data-open': open ? 'true' : 'false',
         // 工具行与详情页同一生命周期：淡出（leaving）时一起收起
         'data-expand': open && !leaving ? 'true' : 'false',
-        title: info.title,
+        // 主面板悬停会冒出原生 title 气泡（「上班 09:00 · 下班 18:00」），用户要求浮窗形态别显示；
+        // 收起成小胶囊时仍保留，鼠标停上去还能看到班次
+        title: isFloat ? undefined : info.title,
         // 展开/收起全交给 hover：进入即开，离开起 200ms 防抖
         onPointerEnter: function (e) { openPanel(e.currentTarget); },
         onPointerLeave: function () { scheduleClose(); },
@@ -4216,7 +6185,6 @@ window.__ModuleLoader__.load({
           h(
             'span',
             { className: 'wcd-left' },
-            h('span', { className: 'wcd-dot' }),
             h(
               'span',
               { className: 'wcd-count' },
@@ -4228,65 +6196,69 @@ window.__ModuleLoader__.load({
             ? h(
                 'span',
                 { className: 'wcd-right' },
-                h('span', { className: 'wcd-sep' }),
                 h(WeatherGlyph, { code: wx.code, size: 16 }),
                 h('span', { className: 'wcd-wx-text' }, weatherText(wx.code, t)),
                 h('span', { className: 'wcd-wx-temp' }, tempText(wx.temp)),
               )
             : null,
         ),
-        isFloat && usageReady ? h('div', { className: 'wcd-usage' }, usageItems(26, false)) : null,
         isFloat
           ? h(
               'div',
               { className: 'wcd-fish-row' },
               h(
-                'span',
-                { className: 'wcd-fish-wrap' },
-                h(
-                  'span',
-                  {
-                    className: 'wcd-tool wcd-fish',
-                    // 每次敲击换 key 触发重挂，让 CSS 动画从头播一遍
-                    key: 'fish' + bonk,
-                    'data-bonk': bonk > 0 ? 'true' : 'false',
-                    role: 'button',
-                    title: t('fish.title'),
-                    // 阻断冒泡：敲木鱼不能顺带开合详情面板，也不能启动拖动
-                    onPointerDown: function (e) { e.stopPropagation(); },
-                    onPointerUp: function (e) { e.stopPropagation(); },
-                    onClick: function (e) {
-                      e.stopPropagation();
-                      playKnock(cfg.volume);
-                      setBonk(bonk + 1);
-                      addMerit();
-                    },
+                'div',
+                {
+                  className: 'wcd-tool-card',
+                  role: 'button',
+                  title: t('fish.title'),
+                  // 阻断冒泡：敲木鱼不能顺带开合详情面板，也不能启动拖动
+                  onPointerDown: function (e) { e.stopPropagation(); },
+                  onPointerUp: function (e) { e.stopPropagation(); },
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    playKnock(cfg.volume);
+                    setBonk(bonk + 1);
+                    addMerit();
                   },
-                  h(FishIcon),
-                ),
-                // 飘字层：不吃鼠标事件，每条动画结束自己摘掉
+                },
                 h(
                   'span',
-                  { className: 'wcd-merit-layer', 'aria-hidden': 'true' },
-                  merits.map(function (m) {
-                    return h(
-                      'span',
-                      {
-                        className: 'wcd-merit',
-                        key: 'merit' + m.id,
-                        style: { '--dx': m.dx + 'px' },
-                        onAnimationEnd: function () { dropMerit(m.id); },
-                      },
-                      t('fish.merit'),
-                    );
-                  }),
+                  { className: 'wcd-fish-wrap' },
+                  h(
+                    'span',
+                    {
+                      className: 'wcd-tool wcd-fish',
+                      // 每次敲击换 key 触发重挂，让 CSS 动画从头播一遍
+                      key: 'fish' + bonk,
+                      'data-bonk': bonk > 0 ? 'true' : 'false',
+                    },
+                    h(FishIcon),
+                  ),
+                  // 飘字层：不吃鼠标事件，每条动画结束自己摘掉
+                  h(
+                    'span',
+                    { className: 'wcd-merit-layer', 'aria-hidden': 'true' },
+                    merits.map(function (m) {
+                      return h(
+                        'span',
+                        {
+                          className: 'wcd-merit',
+                          key: 'merit' + m.id,
+                          style: { '--dx': m.dx + 'px' },
+                          onAnimationEnd: function () { dropMerit(m.id); },
+                        },
+                        t('fish.merit'),
+                      );
+                    }),
+                  ),
                 ),
+                h('span', { className: 'wcd-tool-label' }, t('tool.fish')),
               ),
               h(
-                'span',
+                'div',
                 {
-                  className: 'wcd-tool wcd-tube',
-                  'data-shake': shaking ? 'true' : 'false',
+                  className: 'wcd-tool-card',
                   role: 'button',
                   title: t('tube.title'),
                   onPointerDown: function (e) { e.stopPropagation(); },
@@ -4299,14 +6271,17 @@ window.__ModuleLoader__.load({
                     setTimeout(function () { setShaking(false); }, 520);
                   },
                 },
-                h(TubeIcon),
+                h(
+                  'span',
+                  { className: 'wcd-tool wcd-tube', 'data-shake': shaking ? 'true' : 'false' },
+                  h(TubeIcon),
+                ),
+                h('span', { className: 'wcd-tool-label' }, t('tool.tube')),
               ),
               h(
-                'span',
+                'div',
                 {
-                  className: 'wcd-tool wcd-tarot',
-                  key: 'tarot' + spin,
-                  'data-spin': spin > 0 ? 'true' : 'false',
+                  className: 'wcd-tool-card',
                   role: 'button',
                   title: t('tarot.title'),
                   onPointerDown: function (e) { e.stopPropagation(); },
@@ -4318,13 +6293,22 @@ window.__ModuleLoader__.load({
                     setSpin(spin + 1);
                   },
                 },
-                h(TarotIcon),
+                h(
+                  'span',
+                  {
+                    className: 'wcd-tool wcd-tarot',
+                    key: 'tarot' + spin,
+                    'data-spin': spin > 0 ? 'true' : 'false',
+                  },
+                  h(TarotIcon),
+                ),
+                h('span', { className: 'wcd-tool-label' }, t('tool.tarot')),
               ),
               // 便笺：每点一次就新开一张，所以不做开关
               h(
-                'span',
+                'div',
                 {
-                  className: 'wcd-tool wcd-note-btn',
+                  className: 'wcd-tool-card',
                   role: 'button',
                   title: t('note.title'),
                   onPointerDown: function (e) { e.stopPropagation(); },
@@ -4334,12 +6318,13 @@ window.__ModuleLoader__.load({
                     addNote(ctx);
                   },
                 },
-                h(NoteIcon),
+                h('span', { className: 'wcd-tool wcd-note-btn' }, h(NoteIcon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.note')),
               ),
               h(
-                'span',
+                'div',
                 {
-                  className: 'wcd-tool wcd-farm',
+                  className: 'wcd-tool-card',
                   role: 'button',
                   title: t('keymap.open'),
                   onPointerDown: function (e) { e.stopPropagation(); },
@@ -4349,28 +6334,32 @@ window.__ModuleLoader__.load({
                     setKeyWin(!keyWin);
                   },
                 },
-                h(FarmIcon),
-                ripeOn
-                  ? h(
-                      'svg',
-                      {
-                        className: 'wcd-tool-dot',
-                        width: 10,
-                        height: 10,
-                        viewBox: '0 0 10 10',
-                        'aria-hidden': 'true',
-                      },
-                      h('circle', { cx: 5, cy: 5, r: 4, fill: '#e5484d', stroke: '#fff', strokeWidth: 1.5 }),
-                    )
-                  : null,
+                h(
+                  'span',
+                  { className: 'wcd-tool wcd-farm' },
+                  h(FarmIcon),
+                  ripeOn
+                    ? h(
+                        'svg',
+                        {
+                          className: 'wcd-tool-dot',
+                          width: 10,
+                          height: 10,
+                          viewBox: '0 0 10 10',
+                          'aria-hidden': 'true',
+                        },
+                        h('circle', { cx: 5, cy: 5, r: 4, fill: '#e5484d', stroke: '#fff', strokeWidth: 1.5 }),
+                      )
+                    : null,
+                ),
+                h('span', { className: 'wcd-tool-label' }, t('tool.farm')),
               ),
-              // 强制换行：占满整行、零高度的分隔块，保证第一行恰好 5 个工具
-              h('span', { key: 'fishBreak', className: 'wcd-fish-break' }, null),
+              // 第二行起由 grid 自动折行（一行 3 个），不再需要硬换行分隔块
               // 颜色转换：第六个工具，落在第二行
               h(
-                'span',
+                'div',
                 {
-                  className: 'wcd-tool wcd-rgb-btn',
+                  className: 'wcd-tool-card',
                   role: 'button',
                   title: t('rgb.title'),
                   onPointerDown: function (e) { e.stopPropagation(); },
@@ -4380,13 +6369,14 @@ window.__ModuleLoader__.load({
                     setRgbOpen(true);
                   },
                 },
-                h(RgbIcon),
+                h('span', { className: 'wcd-tool wcd-rgb-btn' }, h(RgbIcon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.rgb')),
               ),
-              // 时间戳转换：第七个工具，也在第二行
+              // 时间戳转换：第七个工具，第三行第一列
               h(
-                'span',
+                'div',
                 {
-                  className: 'wcd-tool wcd-ts-btn',
+                  className: 'wcd-tool-card',
                   role: 'button',
                   title: t('ts.title'),
                   onPointerDown: function (e) { e.stopPropagation(); },
@@ -4396,7 +6386,73 @@ window.__ModuleLoader__.load({
                     setTsOpen(true);
                   },
                 },
-                h(ClockIcon),
+                h('span', { className: 'wcd-tool wcd-ts-btn' }, h(ClockIcon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.ts')),
+              ),
+              // Base64 转换：第八个工具，第三行第二列，最后一格空着（靠左）
+              h(
+                'div',
+                {
+                  className: 'wcd-tool-card',
+                  role: 'button',
+                  title: t('b64.title'),
+                  onPointerDown: function (e) { e.stopPropagation(); },
+                  onPointerUp: function (e) { e.stopPropagation(); },
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    setB64Open(true);
+                  },
+                },
+                h('span', { className: 'wcd-tool wcd-b64-btn' }, h(Base64Icon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.b64')),
+              ),
+              h(
+                'div',
+                {
+                  className: 'wcd-tool-card',
+                  role: 'button',
+                  title: t('enc.title'),
+                  onPointerDown: function (e) { e.stopPropagation(); },
+                  onPointerUp: function (e) { e.stopPropagation(); },
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    setEncOpen(true);
+                  },
+                },
+                h('span', { className: 'wcd-tool wcd-enc-btn' }, h(EncyclopediaIcon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.encyclopedia')),
+              ),
+              h(
+                'div',
+                {
+                  className: 'wcd-tool-card',
+                  role: 'button',
+                  title: t('sud.title'),
+                  onPointerDown: function (e) { e.stopPropagation(); },
+                  onPointerUp: function (e) { e.stopPropagation(); },
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    setSudOpen(true);
+                  },
+                },
+                h('span', { className: 'wcd-tool wcd-sud-btn' }, h(SudokuIcon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.sudoku')),
+              ),
+              h(
+                'div',
+                {
+                  className: 'wcd-tool-card',
+                  role: 'button',
+                  title: t('pix.title'),
+                  onPointerDown: function (e) { e.stopPropagation(); },
+                  onPointerUp: function (e) { e.stopPropagation(); },
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    setDrawOpen(true);
+                  },
+                },
+                h('span', { className: 'wcd-tool wcd-draw-btn' }, h(DrawIcon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.draw')),
               ),
             )
           : null,
@@ -4444,6 +6500,40 @@ window.__ModuleLoader__.load({
               initial: TS_LAST,
               onClose: function () {
                 setTsOpen(false);
+              },
+            })
+          : null,
+        b64Open
+          ? h(Base64Modal, {
+              t: t,
+              initial: B64_LAST,
+              onClose: function () {
+                setB64Open(false);
+              },
+            })
+          : null,
+        encOpen
+          ? h(EncyclopediaModal, {
+              t: t,
+              presets: cfg.encPresets,
+              onClose: function () {
+                setEncOpen(false);
+              },
+            })
+          : null,
+        sudOpen
+          ? h(SudokuModal, {
+              t: t,
+              onClose: function () {
+                setSudOpen(false);
+              },
+            })
+          : null,
+        drawOpen
+          ? h(PixModal, {
+              t: t,
+              onClose: function () {
+                setDrawOpen(false);
               },
             })
           : null,
@@ -4755,6 +6845,19 @@ window.__ModuleLoader__.load({
             t('settings.keymap.reset'),
           ),
           h('span', { className: 'wcd-status' }, t('settings.keymap.total') + ' ' + keyStatsTotal()),
+        ),
+        field(
+          'settings.encPresets',
+          'settings.encPresets.desc',
+          h('input', {
+            className: 'wcd-input',
+            'data-wide': 'true',
+            type: 'text',
+            value: draft.encPresets,
+            spellCheck: false,
+            placeholder: '一个,东南西北,年月日',
+            onChange: function (e) { patch({ encPresets: e.target.value }); },
+          }),
         ),
         h(
           'div',

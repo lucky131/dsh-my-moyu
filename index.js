@@ -295,6 +295,12 @@ function buildConfigSchema() {
     // 键盘浮窗的位置偏移（相对右下角，拖动松手后写回）
     keyPanelDX: z.number().default(0).volatile(),
     keyPanelDY: z.number().default(0).volatile(),
+    // 猜百科预猜测词组：英文逗号分隔；每个词组在猜百科输入框下方生成一键猜测按钮
+    encPresets: z
+      .string()
+      .default("")
+      .description("百科预猜测词组，英文逗号分隔（用户配置）")
+      .volatile(),
     // 自检状态：客户端把「浮窗席位是否登记成功 / 浮窗是否挂上」写回这里。
     diag: z
       .string()

@@ -134,7 +134,11 @@ check(tip === '上班 09:00 · 下班 18:00', '悬停提示给出班次', tip);
 // 无天气数据时不该出现分隔线与天气块
 const noWx = renderAt('2026-11-18T10:00:00');
 check(!walk(noWx).some((el) => el.props && el.props.className === 'wcd-wx'), '无天气时不画天气块');
-check(!walk(noWx).some((el) => el.props && el.props.className === 'wcd-sep'), '无天气时不画分隔线');
+// 按需求去掉左侧蓝点与天气前的灰竖线，两组改为 space-evenly 均分居中
+check(!walk(noWx).some((el) => el.props && el.props.className === 'wcd-sep'), '不再画天气分隔线');
+check(!walk(noWx).some((el) => el.props && el.props.className === 'wcd-dot'), '不再画状态蓝点');
+check(code.includes('.wcd-row1{display:flex;align-items:center;justify-content:space-evenly'),
+  '第一行两组用 space-evenly 均分居中', '第一行没改成 space-evenly');
 
 // 进度条已按需求移除：既没有节点也没有样式
 check(!walk(noWx).some((el) => String(el.props && el.props.className).indexOf('wcd-progress') >= 0),
@@ -144,15 +148,17 @@ check(code.indexOf('wcd-progress') < 0, '样式里也没有进度条');
 // 设置页：上班/下班/工作日/显示秒/悬浮/城市/显示天气 = 7 个控件
 const page = seatTree('settings.section', { ctx, t });
 const inputs = walk(page).filter((el) => el.type === 'input');
-check(inputs.length === 11, '设置页 11 个输入', '实际 ' + inputs.length);
+check(inputs.length === 12, '设置页 12 个输入', '实际 ' + inputs.length);
 const byType = (type) => inputs.filter((el) => el.props.type === type);
 const times = byType('time');
 check(times.length === 2 && times[0].props.value === '09:00' && times[1].props.value === '18:00',
   '时间输入 09:00 / 18:00', times.map((x) => x.props.value).join(' / '));
 const texts = byType('text');
-check(texts.length === 2, '两个文本输入（工作日 + 城市）', '实际 ' + texts.length);
+check(texts.length === 3, '三个文本输入（工作日 + 城市 + 预猜测词组）', '实际 ' + texts.length);
 check(texts[0] && texts[0].props.value === '1,2,3,4,5', '工作日输入', texts[0] && texts[0].props.value);
 check(texts[1] && texts[1].props.value === '', '城市默认空', texts[1] && texts[1].props.value);
+check(texts[2] && texts[2].props.value === '' && /一个,东南西北,年月日/.test(String(texts[2] && texts[2].props.placeholder)),
+  '预猜测词组默认空 + 占位示例', texts[2] && JSON.stringify(texts[2].props.value) + ' / ' + String(texts[2] && texts[2].props.placeholder));
 const ranges = byType('range');
 const volumeRange = ranges.filter(function (el) { return el.props.value === '70'; });
 check(ranges.length === 2 && volumeRange.length === 1, '音量滑杆默认 70%（另有请求超时滑杆）', ranges.map(function (el) { return el.props.value; }).join(' / '));
@@ -163,6 +169,17 @@ check(checks[1].props.checked === false, '悬浮胶囊默认不勾选', String(c
 check(checks[2].props.checked === true, '显示天气默认勾选', String(checks[2] && checks[2].props.checked));
 const saveBtn = walk(page).filter((el) => el.type === 'button').pop();
 check(!!saveBtn && saveBtn.props.disabled === true, '未改动时保存按钮禁用', String(saveBtn && saveBtn.props.disabled));
+
+// 预猜测词组：配置字段、设置项、弹窗按钮、一键连猜整条链
+check(code.includes("'settings.encPresets'") && code.includes('encPresetList(props.presets)') &&
+  code.includes('presets: cfg.encPresets') && code.includes('guessMany(Array.from(w))') &&
+  code.includes('.wcd-enc-preset{'),
+  '预猜测词组整条链路都在（设置项 / 按钮行 / 一键连猜）', '缺一环');
+check(!code.includes("placeholder: t('enc.ph')") && !code.includes("'enc.ph'"),
+  '猜百科输入框不再有 placeholder（i18n 键一并删掉）', '还有残留');
+check(code.includes("'enc.all'") && code.includes('wcd-enc-preset-all') &&
+  code.includes('guessMany(chars)'),
+  '快速猜词末尾有蓝色「全猜」按钮，合并所有词组的字一次猜完', '缺全猜');
 
 // 默认头部模式：浮窗席位必须返回 null，不能多画一颗胶囊
 const floatEl = seatTree('shell.overlay', { ctx, t });
@@ -184,7 +201,7 @@ check(code.includes("el.addEventListener('wheel', onWheel, { passive: false })")
   '面板滚轮用非被动原生监听（否则 preventDefault 无效）', '缺原生 wheel 监听');
 
 // —— 本轮设计要求：宽度统一 / 首格高亮 / 隐藏滚动条 / 彩色图标 ——
-check(code.includes('width:240px'), '浮窗简单页固定 240 宽', '没找到 240 宽');
+check(code.includes('width:320px'), '浮窗简单页与详情面板同宽 320（够放 32px 图标 + 12px 加粗中文的 3 列按钮）', '没找到 320 宽');
 check(code.includes('var W = Math.min(320'), '详情面板宽度回到 320', '宽度不是 320');
 check(code.includes('rect.left + rect.width / 2 - W / 2'), '面板与卡片中线对齐（水平居中）', '还是左缘对齐');
 check(code.includes("'data-first': i === 0"), '24h 首格单独标记', '缺 data-first');
@@ -218,7 +235,8 @@ check(code.includes('cursor:default;animation:wcd-pop'), '面板内容统一默�
 check(code.includes('function UsageRing') && code.includes('strokeDashoffset'), '用量环用 dashoffset 画弧', '缺环实现');
 check(code.includes("'usage.5h'") && code.includes("'usage.week'") && code.includes("'usage.month'"),
   '三窗口标签齐全', '缺标签');
-check(code.includes("isFloat && usageReady"), '胶囊里只在浮窗形态出环（头部空间不够）', '缺少形态门控');
+check(!code.includes("isFloat && usageReady") && code.includes('className: \'wcd-usage-block\''),
+  '余量只在详情面板出现，主面板不显示', '主面板还有余量渲染');
 check(code.includes('body.push(usageBlock)') && /body\.push\(usageBlock\)[\s\S]{0,80}body\.push\(/.test(code),
   '详情页用量块排在天气之前', '顺序不对');
 check(code.includes("'settings.usage'"), '设置页有「显示用量」开关', '缺开关');
@@ -278,7 +296,13 @@ if (guaSrc) {
   check(guas.every((g) => g[5].length >= 110 && g[5].indexOf('｜') < 0),
     '每卦是一整段散文（≥110 字、无分栏）', '有短文或残留分栏');
 }
-check(!/\bfetch\(|XMLHttpRequest/.test(code), '抽卦不含任何网络调用（纯离线）', '发现网络调用');
+// 抽卦必须纯离线；全文件唯一的网络调用只能是猜百科取题（求闻百科 API）
+const fetchCount = (code.match(/\bfetch\(/g) || []).length;
+check(
+  fetchCount === 1 && code.includes("'https://www.qiuwenbaike.cn/api.php'"),
+  '抽卦不含任何网络调用（纯离线），唯一的 fetch 只给猜百科取题用',
+  '发现多余的网络调用：fetch ' + fetchCount + ' 处',
+);
 check(code.includes('function pickGua') && code.includes('getRandomValues'), '抽签用本地系统熵池', '缺随机源');
 check(code.includes('k === 0 || k === 3'), '铜钱法：老阴/老阳为动爻', '缺动爻判定');
 check(code.includes('changed: find(changedPattern)'), '本卦与变卦同时查表', '缺变卦');
@@ -365,7 +389,8 @@ check(
 );
 check(code.includes(`className: 'wcd-grip'`) && code.includes('.wcd-float:hover .wcd-grip'),
   '顶部拖拽把手 hover 淡入', '缺把手');
-check(code.includes('.wcd-float > .wcd-fish-row{') && code.includes('max-height:0;opacity:0'),
+check(code.includes('padding:16px 12px;') && !code.includes('padding:16px 12px 10px'),
+  '收起态上下内边距相等（都 16px）', '上下边距不一致');check(code.includes('.wcd-float > .wcd-fish-row{') && code.includes('max-height:0;opacity:0'),
   '浮窗工具行默认收起', '没收起');
 check(code.includes('.wcd-float[data-expand="true"] > .wcd-fish-row{') && code.includes('transition:max-height'),
   '工具行随详情页一起展开/收起', '缺展开规则');
@@ -630,27 +655,98 @@ check(
   '还残留手绘 SVG 图标函数',
 );
 
-// 两侧留白必须和图标之间的间隙一样宽，所以用 space-evenly 而不是 center + gap（后者两侧会被挤成 0 或变成两倍）
+// 排版：一行 3 个的网格；每个按钮自己是一块圆角，宽度由等宽网格列撑满（不套外层容器）
 check(
-  /\.wcd-fish-row\{[^}]*justify-content:space-evenly/.test(code) &&
-    /\.wcd-fish-row\{[^}]*flex-wrap:wrap/.test(code) &&
-    /\.wcd-fish-row\{[^}]*gap:4px 0/.test(code),
-  '工具水平均匀分布，两侧留白与中间间隙等宽',
-  '工具行还是 center + gap，两侧留白和中间间隙不等宽',
+  /\.wcd-fish-row\{[^}]*display:grid/.test(code) &&
+    /\.wcd-fish-row\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(code) &&
+    /\.wcd-tool-card\{[^}]*border-radius:9px/.test(code) &&
+    /\.wcd-tool-card\{[^}]*width:100%/.test(code) &&
+    /\.wcd-tool-card\{[^}]*flex-direction:row/.test(code),
+  '工具排成一行 3 个的等宽网格，每个按钮单独圆角、图标与文字左右布局',
+  '工具行不是 3 列等宽网格，或按钮没有单独的圆角/左右布局',
 );
-// 一行固定 5 个：编号 5 之后插入零高分隔块，第 6 个必落在第二行
+// 每个工具 = 圆角小卡：图标 + 中文标签，11 个都要有
+const TOOL_LABELS = ['tool.fish', 'tool.tube', 'tool.tarot', 'tool.note', 'tool.farm', 'tool.rgb', 'tool.ts', 'tool.b64', 'tool.encyclopedia', 'tool.sudoku', 'tool.draw'];
+const toolCardCount = (code.match(/className: 'wcd-tool-card'/g) || []).length;
+const toolLabelCount = (code.match(/className: 'wcd-tool-label'/g) || []).length;
 check(
-  code.includes("className: 'wcd-fish-break'") &&
-  /\.wcd-fish-break\{[^}]*flex:0 0 100%/.test(code) &&
-  code.indexOf("className: 'wcd-tool wcd-farm'") < code.indexOf("key: 'fishBreak'") &&
-  code.indexOf("key: 'fishBreak'") < code.indexOf("className: 'wcd-tool wcd-rgb-btn'"),
-  '工具图标一行恰好 5 个，第 6 个换到第二行',
-  '缺少硬换行分隔块或位置不对',
+  toolCardCount === 11 &&
+    toolLabelCount === 11 &&
+    TOOL_LABELS.every((k) => code.includes("'" + k + "'")),
+  '十一个工具都有「图标 + 中文」的圆角卡，标签齐全',
+  '工具卡或中文标签数量不对：卡 ' + toolCardCount + ' / 标签 ' + toolLabelCount,
+);
+// 顺序必须是木鱼 → 算卦 → 塔罗牌 → 便笺 → 农场 → 取色 → 时间戳 → Base64 → 猜百科 → 数独 → 像素画
+check(
+  TOOL_LABELS.every((k, i) => i === 0 || code.indexOf("'" + k + "'") > code.indexOf("'" + TOOL_LABELS[i - 1] + "'")),
+  '工具顺序与指定一致（木鱼→算卦→塔罗牌→便笺→农场→取色→时间戳→Base64→猜百科→数独→像素画）',
+  '工具顺序不对',
 );
 check(
-  /\.wcd-float\[data-expand="true"\] > \.wcd-fish-row\{[^}]*max-height:78px/.test(code),
-  '展开高度放得下两行图标',
-  '展开高度装不下两行',
+  /\.wcd-float\[data-expand="true"\] > \.wcd-fish-row\{[^}]*max-height:200px/.test(code),
+  '展开高度放得下四行工具按钮',
+  '展开高度装不下四行',
+);
+// 像素画板：16×16 画布 + 拖画（buttons 位判断）+ 离屏 canvas 导出落盘 + 透明背景按需垫底
+check(
+  code.includes('function PixModal') &&
+    code.includes('function pixExport') &&
+    code.includes('var PIX_SIZE = 16') &&
+    code.includes('repeat(16,24px)') &&
+    code.includes('justify-content:center') &&
+    code.includes('if (game.bg)') &&
+    code.includes('e.buttons & 1') &&
+    code.includes('e.buttons & 2') &&
+    code.includes('onContextMenu') &&
+    code.includes("a.download = 'pix-art-'") &&
+    (code.match(/className: 'wcd-pix-grid'/g) || []).length === 1,
+  '像素画板齐全：24px 格、轨道居中、拖画、透明/背景导出落盘',
+  '像素画板缺件',
+);
+// 数独：三档难度（简单=singles 可解保证 / 中等=34 提示 / 困难=26 提示深挖）+ singles-only 评分器
+check(
+  code.includes('function sudGrade') &&
+    code.includes('sudMake(40, true)') &&
+    code.includes('sudMake(26)') &&
+    code.includes('sudMake(34)') &&
+    code.includes("'sud.diffNow'") &&
+    code.includes("'sud.easy'") &&
+    code.includes("'sud.hard'"),
+  '数独有三档难度、评分器与难度切换按钮',
+  '数独难度分档不完整',
+);
+// 数独草稿：Ctrl+数字打草稿，位掩码按 1–9 有序，居中一行、字数越多字号越小
+check(
+  code.includes('function toggleMarks') &&
+    code.includes('e.ctrlKey || e.metaKey') &&
+    code.includes("'sud.draft'") &&
+    code.includes('.wcd-sud-mk{') &&
+    code.includes('.wcd-sud-mk[data-mk="long"]') &&
+    code.includes('.wcd-sud-mk[data-mk="full"]') &&
+    code.includes('data-multi'),
+  '数独有 Ctrl 多选、草稿模式与分级字号',
+  '数独草稿功能不完整',
+);
+// 数独拖选：Ctrl 放开=清空选择后滑过多选，Ctrl 按住=追加；难度偏好写 localStorage 跨刷新沿用
+check(
+  code.includes('onPointerEnter') &&
+    code.includes('e.buttons & 1') &&
+    code.includes('function sudPeers') &&
+    code.includes("'wcd.sud.diff'") &&
+    !code.includes('onClick: (function (idx)'),
+  '数独有拖拽多选与难度记忆',
+  '数独拖选或难度记忆缺失',
+);
+// 数独收尾：选中格统一色 A、同数提示 B 更浅、WASD 同方向键、去红按钮清掉冲突草稿
+check(
+  code.includes("'sud.dered'") &&
+    code.includes('function clearBadMarks') &&
+    code.includes("k === 'w' || k === 'W'") &&
+    code.includes('.wcd-sud-c[data-multi="true"]{background:#d2e2fe}') &&
+    code.includes('.wcd-sud-c[data-same="true"]{background:#e2ebfd}') &&
+    code.includes('(!game.multi || !game.multi.length)'),
+  '数独有去红按钮、WASD 移动与统一选中配色',
+  '数独去红/WASD/配色缺失',
 );
 // 颜色转换：色环图标 + 居中弹窗 + 输入 r,g,b 自动算两种格式 + 一键复制
 check(
@@ -685,7 +781,7 @@ check(
   code.includes('function useMaskClose(onClose)') &&
     code.includes('downRef.current = e.target === e.currentTarget') &&
     code.includes('var hit = downRef.current && e.target === e.currentTarget') &&
-    (code.match(/Object\.assign\(\{ className: ["']wcd-mask["'], ["']?data-closing/g) || []).length === 4 &&
+    (code.match(/Object\.assign\(\{ className: ["']wcd-mask["'], ["']?data-closing/g) || []).length === 8 &&
     !/className: ["']wcd-mask["'], onClick: props\.onClose/.test(code),
   '蒙版只有在外侧按下并在外侧松开才关闭',
   '蒙版还是靠 click 关闭，拖出去松开会误关',
@@ -696,7 +792,7 @@ check(
     code.includes('var MODAL_EXIT_MS = 160;') &&
     code.includes('animation:wcd-fade-out .16s ease-in forwards') &&
     code.includes('animation:wcd-pop-out .16s ease-in forwards') &&
-    (code.match(/useModalDismiss\(props\.onClose\)/g) || []).length === 4 &&
+    (code.match(/useModalDismiss\(props\.onClose\)/g) || []).length === 8 &&
     (code.match(/onClick: dismiss\.requestClose/g) || []).length >= 2,
   '弹窗关闭时有淡出动画（× 与点蒙版同一套）',
   '关闭还是直接卸载，没有淡出',
@@ -740,6 +836,61 @@ check(
   '毫秒/秒判定不对',
 );
 check(tsOut.bad === null && tsOut.empty === null, '非纯数字或空输入不瞎算', '非法输入没被挡住');
+// Base64：编解码抽出来实跑，验的是转换结果而不是「有没有这个函数」
+const b64Table = (code.match(/var B64_TABLE = '([^']*)';/) || [])[1] || '';
+const b64Source =
+  "var B64_TABLE = '" +
+  b64Table +
+  "';\n" +
+  pickFn('b64encode') +
+  '\n' +
+  pickFn('b64decode');
+const b64Box = { TextEncoder, TextDecoder };
+vm.runInNewContext(
+  b64Source +
+    '\nout = { enc: b64encode("你好世界"), dec: b64decode("5L2g5aW95LiW55WM"), asc: b64encode("hello"), back: b64decode("aGVsbG8="), bad: b64decode("abc!!!"), empty: b64decode("") };',
+  b64Box,
+);
+const b64Out = b64Box.out || {};
+check(
+  b64Out.enc === '5L2g5aW95LiW55WM' && b64Out.asc === 'aGVsbG8=',
+  'Base64：输入原文编码成密文（按 UTF-8 取字节，中文不乱码）',
+  '编码结果不对',
+);
+check(
+  b64Out.dec === '你好世界' && b64Out.back === 'hello',
+  'Base64：输入密文解回原文',
+  '解码结果不对',
+);
+check(
+  b64Out.bad === '' && b64Out.empty === '',
+  'Base64：非法或空密文返回空，不瞎猜方向',
+  '非法输入没被挡住',
+);
+check(
+  code.includes('var Base64Icon = pixelIcon(ICON_B64)') &&
+    code.indexOf("className: 'wcd-tool wcd-b64-btn'") > code.indexOf("className: 'wcd-tool wcd-ts-btn'"),
+  'Base64 用 base64 像素图标，排在时间戳右边',
+  'Base64 图标缺失或顺序不对',
+);
+check(
+  /function Base64Modal\(props\)[\s\S]*?placeholder: t\('b64\.ph\.text'\)[\s\S]*?className: 'wcd-b64-actions'[\s\S]*?placeholder: t\('b64\.ph\.b64'\)/.test(code),
+  'Base64 弹窗上下两个输入框，按钮夹在中间',
+  '上下两框或按钮位置不对',
+);
+check(
+  /function Base64Modal\(props\)[\s\S]*?actBtn\('encode'\), actBtn\('decode'\)/.test(code) &&
+    /function encode\(\)[\s\S]*?setCipher\(text \? b64encode\(text\) : ''\)/.test(code) &&
+    /function decode\(\)[\s\S]*?if \(!out\) \{\s*setBad\(true\);/.test(code),
+  'Base64：两个按钮分别走编码与解码，解不出文本时给红字',
+  '编码/解码按钮没接上',
+);
+check(
+  /function Base64Modal\(props\)[\s\S]{0,900}useMaskClose\(dismiss\.requestClose\)/.test(code) &&
+    /function Base64Modal\(props\)[\s\S]{0,1600}e\.key === 'Escape'/.test(code),
+  'Base64 弹窗沿用统一的蒙版关闭规则',
+  '弹窗关闭没接上',
+);
 check(
   code.includes('var ClockIcon = pixelIcon(ICON_CLOCK)') &&
     code.indexOf("className: 'wcd-tool wcd-ts-btn'") > code.indexOf("className: 'wcd-tool wcd-rgb-btn'"),
