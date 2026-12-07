@@ -108,6 +108,7 @@ window.__ModuleLoader__.load({
         'rgb.axisX': '浓度 -80% → +80%',
         'rgb.custom': '自定义颜色',
         'rgb.cellDone': '已复制 {c}',
+        'rgb.pick': '屏幕取色',
         'rgb.flatS': '这个颜色没有彩色分量，横向的浓度轴不会变化',
         'rgb.flatL': '颜色接近纯黑或纯白，纵向两端会重复',
         'ts.title': '时间戳转换',
@@ -126,6 +127,14 @@ window.__ModuleLoader__.load({
         'tool.encyclopedia': '猜百科',
         'tool.sudoku': '数独',
         'tool.draw': '像素画',
+        'tool.poke': '宝',
+        'poke.title': '宝可梦属性',
+        'poke.search': '查宝可梦',
+        'poke.manual': '手动组合',
+        'poke.ph': '输入中文名或拼音',
+        'poke.hint': '点属性选主属性，再点一格选副属性，再点取消',
+        'poke.evo': '进化链',
+        'poke.note': '仅按属性计算，特性免疫（如飘浮免疫地面）不包含；数据截至第九世代。',
         'pix.title': '像素画',
         'pix.pen': '画笔',
         'pix.eraser': '橡皮',
@@ -168,6 +177,7 @@ window.__ModuleLoader__.load({
         'enc.retry': '换下一篇',
         'keymap.ripe': '可收获',
         'keymap.harvest': '点击收获',
+        'keymap.reap': '一键收割',
         'settings.keymap': '键盘统计',
         'settings.keyAnim': '植物摇摆',
         'settings.keySize': '键盘尺寸',
@@ -299,6 +309,7 @@ window.__ModuleLoader__.load({
         'rgb.axisX': 'Saturation -80% → +80%',
         'rgb.custom': 'Custom color',
         'rgb.cellDone': 'Copied {c}',
+        'rgb.pick': 'Pick from screen',
         'rgb.flatS': 'No colorful component: the horizontal axis will not change',
         'rgb.flatL': 'Near pure black or white: both vertical ends repeat',
         'ts.title': 'Timestamp',
@@ -317,6 +328,14 @@ window.__ModuleLoader__.load({
         'tool.encyclopedia': 'Quiz',
         'tool.sudoku': 'Sudoku',
         'tool.draw': 'Pixels',
+        'tool.poke': 'Poké',
+        'poke.title': 'Pokémon Types',
+        'poke.search': 'Search',
+        'poke.manual': 'Manual',
+        'poke.ph': 'Chinese name or pinyin',
+        'poke.hint': 'Tap a type for primary, another for secondary, again to clear',
+        'poke.evo': 'Evolution',
+        'poke.note': 'Type chart only; ability immunities (e.g. Levitate vs Ground) excluded. Data up to Gen IX.',
         'pix.title': 'Pixel Art',
         'pix.pen': 'Pen',
         'pix.eraser': 'Eraser',
@@ -359,6 +378,7 @@ window.__ModuleLoader__.load({
         'enc.retry': 'Next article',
         'keymap.ripe': 'Ripe',
         'keymap.harvest': 'Click to harvest',
+        'keymap.reap': 'Harvest all',
         'settings.keymap': 'Keyboard stats',
         'settings.keyAnim': 'Plant sway',
         'settings.keySize': 'Keyboard size',
@@ -666,6 +686,14 @@ window.__ModuleLoader__.load({
       'font-family:inherit;font-variant-numeric:tabular-nums;outline:none}',
       '.wcd-rgb-input:focus{border-color:var(--wcd-blue)}',
       '.wcd-rgb-chip{width:32px;height:32px;flex:none;border-radius:8px;border:1px solid var(--wcd-line)}',
+      // 屏幕取色按钮：宿主是 Electron，原生 EyeDropper 可用；万一没有就 display:none 藏掉
+      // 图标用内联 SVG 滴管（斜杆+方头+尾帽），包围盒中心算准在 (8,8)，不吃字体的亏
+      '.wcd-rgb-drop{flex:none;width:28px;height:28px;border:1px solid var(--wcd-line);border-radius:7px;background:#fff;color:var(--wcd-fg);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}',
+      '.wcd-rgb-drop-svg{width:14px;height:14px;display:block}',
+      '.wcd-rgb-drop:hover{border-color:var(--wcd-blue);color:var(--wcd-blue);background:#f7faff}',
+      '.wcd-rgb-drop:disabled{display:none}',
+      // 取色期间整块蒙版隐身，页面露真容；visibility 保布局不动，取完自动回来
+      '.wcd-mask[data-picking="true"]{visibility:hidden}',
       '.wcd-rgb-row{display:flex;align-items:center;gap:8px;margin-top:9px}',
       '.wcd-rgb-tag{flex:none;width:32px;font-size:11px;color:var(--wcd-muted)}',
       '.wcd-rgb-val{flex:1;min-width:0;font-size:12.5px;font-variant-numeric:tabular-nums;',
@@ -823,6 +851,50 @@ window.__ModuleLoader__.load({
       '.wcd-pix-tool[data-on="true"]{background:#4c8dff;border-color:#4c8dff;color:#fff}',
       // 导出按钮推到最右，主按钮蓝渐变（与猜百科「猜」同款）
       '.wcd-pix-save{margin-left:auto;background:linear-gradient(180deg,#5b99ff,#4c8dff);border-color:#4c8dff;color:#fff;font-weight:600}',
+      // ---- 宝可梦属性查询 ----
+      '.wcd-poke{width:480px;height:620px;max-height:calc(100vh - 24px);padding:18px 20px 16px;display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}',
+      '.wcd-poke-body{flex:1;min-height:0;overflow-y:auto}',
+      '.wcd-poke-tabs{display:flex;gap:8px;margin:10px 0 12px}',
+      '.wcd-poke-tab{height:28px;padding:0 12px;border:1px solid var(--wcd-line);border-radius:8px;background:#fff;color:var(--wcd-muted);font-size:12px;cursor:pointer}',
+      '.wcd-poke-tab[data-on="true"]{border-color:var(--wcd-blue);color:#fff;background:linear-gradient(180deg,#5b99ff,#4c8dff);font-weight:600}',
+      // 属性徽章统一固定宽度：全 18 属性都是两个字，「超能」不再是三字宽
+      '.wcd-poke-badge{display:inline-block;width:50px;padding:2px 0;border-radius:6px;font-size:11px;font-weight:600;line-height:16px;text-align:center;white-space:nowrap;margin:1px 2px;box-sizing:border-box}',
+      '.wcd-poke-in{display:block;width:100%;height:32px;box-sizing:border-box;padding:0 11px;border:1px solid var(--wcd-line);border-radius:10px;background:#f7f8fa;font-size:12.5px;color:var(--wcd-fg);outline:none}',
+      '.wcd-poke-in:focus{border-color:var(--wcd-blue);background:#fff;box-shadow:0 0 0 3px rgba(76,141,255,.13)}',
+      '.wcd-poke-list{margin-top:4px;background:#fff;border:1px solid var(--wcd-line);border-radius:10px;box-shadow:0 8px 24px rgba(31,35,40,.14)}',
+      '.wcd-poke-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;cursor:pointer;font-size:12.5px}',
+      '.wcd-poke-item:hover{background:var(--wcd-hover)}',
+      // 上下键高亮的候选行
+      '.wcd-poke-item[data-on="true"]{background:var(--wcd-hover)}',
+      // 属性小图标（徽章/色块共用）
+      '.wcd-poke-tico{width:12px;height:12px;display:inline-block;vertical-align:-1px;margin-right:3px}',
+      // 已选态的胶囊条：外观同输入框，内容换成 名 + 徽章 + 清除
+      '.wcd-poke-in.wcd-poke-inbar{display:flex;align-items:center;gap:4px;padding:0 6px 0 8px}',
+      '.wcd-poke-pill{display:flex;align-items:center;gap:2px;font-size:13px;font-weight:600}',
+      '.wcd-poke-clear{margin-left:auto;width:20px;height:20px;border:0;border-radius:6px;background:transparent;color:var(--wcd-muted);cursor:pointer;font-size:14px;line-height:1;padding:0}',
+      '.wcd-poke-clear:hover{background:var(--wcd-hover);color:var(--wcd-fg)}',
+      '.wcd-poke-forms{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}',
+      '.wcd-poke-form{height:26px;padding:0 10px;border:1px solid var(--wcd-line);border-radius:8px;background:#fff;font-size:11.5px;color:var(--wcd-muted);cursor:pointer}',
+      '.wcd-poke-form[data-on="true"]{border-color:var(--wcd-blue);color:var(--wcd-blue);font-weight:600}',
+      '.wcd-poke-rows{margin-top:10px}',
+      '.wcd-poke-row{display:flex;align-items:flex-start;gap:8px;margin:8px 0;font-size:12px}',
+      '.wcd-poke-cells{display:flex;flex-wrap:wrap;gap:2px 0;flex:1;min-width:0}',
+      '.wcd-poke-mult{flex:none;min-width:40px;height:22px;line-height:22px;text-align:center;border-radius:6px;font-weight:700;font-size:11.5px;color:#fff;padding:0 4px}',
+      '.wcd-poke-grid{display:flex;flex-wrap:wrap;gap:6px}',
+      '.wcd-poke-cell{width:62px;height:28px;padding:0;border:0;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;opacity:.9;display:flex;align-items:center;justify-content:center}',
+      '.wcd-poke-cell:hover{opacity:1}',
+      // 选中描边用 inset box-shadow 画在格内，不向容器外溢出，永不触发裁剪
+      '.wcd-poke-cell[data-s="1"],.wcd-poke-cell[data-s="2"]{box-shadow:inset 0 0 0 2px #1f2328;opacity:1}',
+      '.wcd-poke-note{margin-top:12px;font-size:10.5px;line-height:15px;color:var(--wcd-muted)}',
+      // 进化链：小标题 + 每条根→叶路径一行，节点按钮可点击跳转
+      '.wcd-poke-chain{margin-top:12px}',
+      '.wcd-poke-chain-t{font-size:11px;color:var(--wcd-muted);margin-bottom:2px}',
+      '.wcd-poke-crow{display:flex;flex-wrap:wrap;align-items:center;margin:4px 0;font-size:12px}',
+      '.wcd-poke-cnode{height:24px;padding:0 8px;border:1px solid var(--wcd-line);border-radius:7px;background:#fff;font-size:12px;color:var(--wcd-fg);cursor:pointer}',
+      '.wcd-poke-cnode[data-on="true"]{border-color:var(--wcd-blue);color:var(--wcd-blue);font-weight:600}',
+      '.wcd-poke-cnode:hover{border-color:var(--wcd-blue);color:var(--wcd-blue)}',
+      '.wcd-poke-ccond{color:var(--wcd-muted);font-size:10.5px;margin:0 4px}',
+      '.wcd-poke-carr{color:var(--wcd-muted);margin:0 2px;font-size:11px}',
       '.wcd-pix-save:hover{background:linear-gradient(180deg,#4c8dff,#3f7bef)}',
       '.wcd-pix-colors{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px}',
       // 常用色圆点：选中态白圈+蓝圈双描边
@@ -985,6 +1057,12 @@ window.__ModuleLoader__.load({
       '.wcd-kbd-grip:hover{background:var(--wcd-hover);color:var(--wcd-fg)}',
       '.wcd-kbd-grip:active{cursor:grabbing}',
       '.wcd-kbd-grip-bar{display:block;width:12px;height:1.5px;border-radius:1px;background:currentColor}',
+      // 一键收割按钮：把手左边一格，镰刀图标；没有可收获的作物时置灰
+      '.wcd-kbd-reap{position:absolute;z-index:3;top:44px;right:100px;width:24px;height:24px;border:0;border-radius:8px;',
+      'background:transparent;color:var(--wcd-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}',
+      '.wcd-kbd-reap:hover:not(:disabled){background:var(--wcd-hover);color:var(--wcd-fg)}',
+      '.wcd-kbd-reap:disabled{opacity:.3;cursor:default}',
+      '.wcd-kbd-reap-svg{width:14px;height:14px;display:block}',
       '.wcd-keymap{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px;overflow:visible;',
       'padding:12px 12px 14px;background:#e9f1dc;border:1px solid #d9e5c7;border-radius:12px;',
       'box-shadow:0 18px 48px rgba(15,23,42,.12)}',
@@ -1550,6 +1628,25 @@ window.__ModuleLoader__.load({
       return false;
     }
 
+    // 一键收割：把所有满级格子一次收进库存、清回荒地，规则与点击单格收获（tap）相同；返回收了几格
+    function harvestAll(ctx) {
+      var got = 0;
+      for (var k in KEY_STATS) {
+        if ((Number(KEY_STATS[k]) || 0) < RIPE_AT) continue;
+        var look = KEY_LOOKS[k];
+        addStock(look && look.crop ? look.crop : randomLook().crop, 1);
+        delete KEY_STATS[k];
+        delete KEY_LOOKS[k];
+        got++;
+      }
+      if (got > 0) {
+        KEY_STATS_DIRTY = true;
+        LOOKS_DIRTY = true;
+        flushKeyStats(ctx);
+      }
+      return got;
+    }
+
     function parseKeyStats(raw) {
       if (typeof raw !== 'string' || raw === '') return {};
       try {
@@ -1861,6 +1958,8 @@ window.__ModuleLoader__.load({
     var SudokuIcon = pixelIcon(ICON_SUDOKU);
     var ICON_DRAW = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABf0lEQVR4AZSQMUgCcRTGv7wGh8jc2hyaJIgcCqolKIUQaq6pJAiqqSkQqZAQBJukICIQisqpJqMguaUgOZRIQQOHwFriQE4iMC3f8+64olM6+O77v/f/3o/H3wLDJwi2L02GdsujDqBBWcmDlM7cg+qWk+olAyhMQ2pPN+qbSQsxQCuMHoye8Da00V8iMOVNAYknKzYeLIhkBXY6a6JBTaYAOSehW+jQctgaqLP0hnowBTxnY7iIb6sx6FsYoXRpCqDLV7HAkLx4RiWuN2OQdg/5rP1MAX1DgGtOhnu6gP7RBDqr85jyJ+H0iQhKPn5gekhTQLGgoJSpIP1YxUuxgh67jf346I297QYU+CwpyGXKSN5+ICeV2PFubToFGvqxgXvSD+9MBItLYayv7CG+c4VU4JwVnjhlT4Warsj1xjigA5bXDuDxeDE+NoIuey8Cq7NwDQ7D4XCaqlYrd+gAxv36UaCVKM4ACt3d7FP9bzGApggSCi6AJF5GQTX12+kbAAD//wJPSq4AAAAGSURBVAMAkUfHXVcqGioAAAAASUVORK5CYII=";
     var DrawIcon = pixelIcon(ICON_DRAW);
+    var ICON_POKEMON = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB7ElEQVR4AWxSSyilYRh+/NNMZibUjGaaphBKFiKXSFFWFiQLJQtlY+WSkk7IgpLYOJGFhZWyIyVFnFwWcr+US+LI/e6I45a75z3/9zkn/nq+733f53ne7/Yb+OQzDL8XQlGMCZW7zx8aUFgfE641zJsS/oM1xpowA48GFFgC/sEys4Ln5wsv5jT326Frpk9PugHFucGhqN8+ELNSTB1/R+/JnkdNcZx1AyYKbEYUBgShfWNdm1lzB/W6wWxuGFrbknDWEq1BgQKNW5XxGDmaR6N9UpUhDUgGJvzE7fKCJhhUW35xAnmaN4tbYbt34sDhJXUOBkmuyoT4kj+IkPIjhhru5rtDbzTExb0fS6vMIMg/QqJvzjxsjV+DF6tWvhw79zBTKEdgoGCv+4udCouk0e2rSInylW0vze3Cmp0hK3PXBEUG3/t3wSwUbB2n6B9uxpitgTx688pAc2dGjjaTUD+W7IBNCBLJxelIs5YhNvOPvMaPkioQPIpalXe2eP5AuesVJDIHv8goM3JN1lJfKNDIC73a/6r/D9mBS+oaR4tq8Oi4wXT3sRSGepwgHs6eJJ+acYCQ5G340MDfxxs+iSVvFMCVsvrWQOzNX2PTdikxc3VkjwYsxnStizl1YBeBtRNycapOjjEhIgCvAAAA//9rJg7QAAAABklEQVQDAGn4+o02wQclAAAAAElFTkSuQmCC";
+    var PokeIcon = pixelIcon(ICON_POKEMON);
     // 签筒图标：竹筒 + 三支露出筒口的签（红头）。比木鱼高一点、筒身加宽，视觉上才不显小。
         // 塔罗 22 张大阿卡那：牌名 / 英文 / 正位解读 / 逆位解读
     // 解读为本次自撰的白话（不抄任何现有塔罗译本），语气与卦辞白话一致。
@@ -4132,6 +4231,1348 @@ window.__ModuleLoader__.load({
       );
     }
 
+    // ---------------- 宝可梦属性查询 ----------------
+    // 18 属性（下标与 POKE_CHART 行列、POKE_DEX 属性号一致）
+    var POKE_TYPES = ['一般', '火', '水', '草', '电', '冰', '格斗', '毒', '地面', '飞行', '超能', '虫', '岩石', '幽灵', '龙', '恶', '钢', '妖精'];
+    // 官方属性配色（Gen VI 起官方公开色）
+    var POKE_COLOR = ['#9099A1', '#F08030', '#6890F0', '#7AC74C', '#F8D030', '#98D8D8', '#C03028', '#A040A0', '#E0C068', '#A890F0', '#F85888', '#A6B91A', '#B6A136', '#705898', '#7038F8', '#705746', '#B7B7CE', '#EE99AC'];
+    // 18 属性自绘符号（不抄任天堂纹章，风格统一：白色单色，f=1 填充 / f=0 描边）
+    var POKE_ICON = [
+      [{ d: 'M3.5 8 A4.5 4.5 0 1 0 12.5 8 A4.5 4.5 0 1 0 3.5 8 Z', f: 0 }],
+      [{ d: 'M8 1.8 C9 3.8 11.5 5.2 11.5 8.6 A3.7 3.7 0 0 1 4.3 8.6 C4.3 6.8 5.4 5.4 6.2 4.6 C6.4 5.6 6.9 6.3 7.7 6.7 C7.2 5.2 7.5 3.4 8 1.8 Z', f: 1 }],
+      [{ d: 'M8 1.5 C9.8 4.2 11.8 6.4 11.8 9.2 A3.8 3.8 0 0 1 4.2 9.2 C4.2 6.4 6.2 4.2 8 1.5 Z', f: 1 }],
+      [{ d: 'M12.8 3.2 C13.6 8 10.5 12.4 4.5 12.6 C3.6 7.6 6.8 3.4 12.8 3.2 Z', f: 1 }, { d: 'M4.5 12.6 L2.4 14.6', f: 0 }],
+      [{ d: 'M9.5 1 L4 9 H7.4 L6.4 15 L12 6.6 H8.6 Z', f: 1 }],
+      [{ d: 'M8 2 V14 M2.8 5 L13.2 11 M13.2 5 L2.8 11', f: 0 }],
+      [{ d: 'M3.2 11.2 L11.6 2.8 M5.8 13.2 L14.2 4.8', f: 0 }],
+      [{ d: 'M2.4 9.8 A2.6 2.6 0 1 0 7.6 9.8 A2.6 2.6 0 1 0 2.4 9.8 Z', f: 0 }, { d: 'M7.8 10.2 A2.2 2.2 0 1 0 12.2 10.2 A2.2 2.2 0 1 0 7.8 10.2 Z', f: 0 }, { d: 'M5.6 5 A2.4 2.4 0 1 0 10.4 5 A2.4 2.4 0 1 0 5.6 5 Z', f: 0 }],
+      [{ d: 'M1.8 13 L6 5.5 L8.5 9 L10.8 6 L14.2 13 Z', f: 1 }],
+      [{ d: 'M2 9.2 C4.6 4.4 11 3.4 14 7.4 C11.6 6.8 9.6 7.4 8.6 9.6 C7.4 7.6 4.8 8.4 2 9.2 Z', f: 1 }],
+      [{ d: 'M2 8 C4.5 4.4 11.5 4.4 14 8 C11.5 11.6 4.5 11.6 2 8 Z', f: 0 }, { d: 'M6.2 8 A1.8 1.8 0 0 0 9.8 8 A1.8 1.8 0 0 0 6.2 8 Z', f: 1 }],
+      [{ d: 'M6.8 5 C5.6 3 4.2 2.4 3 2.6 M9.2 5 C10.4 3 11.8 2.4 13 2.6', f: 0 }, { d: 'M4.4 9 A3.6 3.6 0 0 0 11.6 9 A3.6 3.6 0 0 0 4.4 9 Z', f: 0 }],
+      [{ d: 'M4.2 2.8 L10.8 1.8 L14 6.5 L12.4 12.8 L5.2 14 L2 8.2 Z', f: 1 }],
+      [{ d: 'M4 8 A4 4 0 0 1 12 8 V13.4 L10.3 12 L8.6 13.4 L7 12 L5.4 13.4 L4 13.4 Z', f: 1 }],
+      [{ d: 'M3 13.2 L5.6 4.4 L8 8.4 L10.6 2.4 L13.2 13.2 Z', f: 1 }],
+      [{ d: 'M10.6 1.6 A6.4 6.4 0 1 0 14.3 8.7 A5 5 0 1 1 10.6 1.6 Z', f: 1 }],
+      [{ d: 'M8 2 L12.6 4.7 V11.3 L8 14 L3.4 11.3 V4.7 Z', f: 1 }, { d: 'M6 8 A2 2 0 0 0 10 8 A2 2 0 0 0 6 8 Z', f: 0 }],
+      [{ d: 'M8 1.5 L9.6 6.4 L14.5 8 L9.6 9.6 L8 14.5 L6.4 9.6 L1.5 8 L6.4 6.4 Z', f: 1 }],
+    ];
+    // 属性符号 → svg 元素（白色单色，铺在属性底色上）
+    function pokeTypeIcon(idx) {
+      return h('svg', { viewBox: '0 0 16 16', className: 'wcd-poke-tico' },
+        POKE_ICON[idx].map(function (s) {
+          return h('path', {
+            d: s.d,
+            fill: s.f ? '#fff' : 'none',
+            stroke: s.f ? 'none' : '#fff',
+            strokeWidth: 1.4,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+          });
+        }));
+    }
+    // POKE_CHART[攻方][守方]：0 无效 / 0.5 效果不佳 / 1 普通 / 2 效果绝佳（tools/gen-poke-bank.mjs 生成内联，勿手改）
+    var POKE_CHART = [[1,1,1,1,1,1,1,1,1,1,1,1,0.5,0,1,1,0.5,1], [1,0.5,0.5,2,1,2,1,1,1,1,1,2,0.5,1,0.5,1,2,1], [1,2,0.5,0.5,1,1,1,1,2,1,1,1,2,1,0.5,1,1,1], [1,0.5,2,0.5,1,1,1,0.5,2,0.5,1,0.5,2,1,0.5,1,0.5,1], [1,1,2,0.5,0.5,1,1,1,0,2,1,1,1,1,0.5,1,1,1], [1,0.5,0.5,2,1,0.5,1,1,2,2,1,1,1,1,2,1,0.5,1], [2,1,1,1,1,2,1,0.5,1,0.5,0.5,0.5,2,0,1,2,2,0.5], [1,1,1,2,1,1,1,0.5,0.5,1,1,1,0.5,0.5,1,1,0,2], [1,2,1,0.5,2,1,1,2,1,0,1,0.5,2,1,1,1,2,1], [1,1,1,2,0.5,1,2,1,1,1,1,2,0.5,1,1,1,0.5,1], [1,1,1,1,1,1,2,2,1,1,0.5,1,1,1,1,0,0.5,1], [1,0.5,1,2,1,1,0.5,0.5,1,0.5,2,1,1,0.5,1,2,0.5,0.5], [1,2,1,1,1,2,0.5,1,0.5,2,1,2,1,1,1,1,0.5,1], [0,1,1,1,1,1,1,1,1,1,2,1,1,2,1,0.5,1,1], [1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,0.5,0], [1,1,1,1,1,1,0.5,1,1,1,2,1,1,2,1,0.5,1,0.5], [1,0.5,0.5,1,0.5,2,1,1,1,1,1,1,2,1,1,1,0.5,2], [1,0.5,1,1,1,1,2,0.5,1,1,1,1,1,1,2,2,0.5,1]];
+    // POKE_DEX 条目编码：种|全拼|首字母|形态名|属性号,属性号|形态名|属性号…
+    // 形态名不含竖线，解析时从第 4 段起每两段一组（名、属性串）。（tools/gen-poke-bank.mjs 生成内联，勿手改）
+    var POKE_DEX = [
+      '1|妙蛙种子|Bulbasaur|miaowazhongzi|mwzz|妙蛙种子|3,7',
+      '2|妙蛙草|Ivysaur|miaowacao|mwc|妙蛙草|3,7',
+      '3|妙蛙花|Venusaur|miaowahua|mwh|妙蛙花|3,7|超级妙蛙花|3,7|妙蛙花（超极巨化的样子）|3,7',
+      '4|小火龙|Charmander|xiaohuolong|xhl|小火龙|1',
+      '5|火恐龙|Charmeleon|huokonglong|hkl|火恐龙|1',
+      '6|喷火龙|Charizard|penhuolong|phl|喷火龙|1,9|超级喷火龙X|1,14|超级喷火龙Y|1,9|喷火龙（超极巨化的样子）|1,9',
+      '7|杰尼龟|Squirtle|jienigui|jng|杰尼龟|2',
+      '8|卡咪龟|Wartortle|kamigui|kmg|卡咪龟|2',
+      '9|水箭龟|Blastoise|shuijiangui|sjg|水箭龟|2|超级水箭龟|2|水箭龟（超极巨化的样子）|2',
+      '10|绿毛虫|Caterpie|lvmaochong|lmc|绿毛虫|11',
+      '11|铁甲蛹|Metapod|tiejiayong|tjy|铁甲蛹|11',
+      '12|巴大蝶|Butterfree|badadie|bdd|巴大蝶|11,9|巴大蝶（超极巨化的样子）|11,9',
+      '13|独角虫|Weedle|dujiaochong|djc|独角虫|11,7',
+      '14|铁壳蛹|Kakuna|tiekeyong|tky|铁壳蛹|11,7',
+      '15|大针蜂|Beedrill|dazhenfeng|dzf|大针蜂|11,7|超级大针蜂|11,7',
+      '16|波波|Pidgey|bobo|bb|波波|0,9',
+      '17|比比鸟|Pidgeotto|bibiniao|bbn|比比鸟|0,9',
+      '18|大比鸟|Pidgeot|dabiniao|dbn|大比鸟|0,9|超级大比鸟|0,9',
+      '19|小拉达|Rattata|xiaolada|xld|小拉达|0|小拉达（阿罗拉的样子）|15,0',
+      '20|拉达|Raticate|lada|ld|拉达|0|拉达（阿罗拉的样子）|15,0|拉达（阿罗拉的样子）|15,0',
+      '21|烈雀|Spearow|lieque|lq|烈雀|0,9',
+      '22|大嘴雀|Fearow|dazuique|dzq|大嘴雀|0,9',
+      '23|阿柏蛇|Ekans|abaishe|abs|阿柏蛇|7',
+      '24|阿柏怪|Arbok|abaiguai|abg|阿柏怪|7',
+      '25|皮卡丘|Pikachu|pikaqiu|pkq|皮卡丘|4|皮卡丘（超极巨化的样子）|4',
+      '26|雷丘|Raichu|leiqiu|lq|雷丘|4|雷丘（阿罗拉的样子）|4,10|超级雷丘X|4|超级雷丘Y|4',
+      '27|穿山鼠|Sandshrew|chuanshanshu|css|穿山鼠|8|穿山鼠（阿罗拉的样子）|5,16',
+      '28|穿山王|Sandslash|chuanshanwang|csw|穿山王|8|穿山王（阿罗拉的样子）|5,16',
+      '29|尼多兰|Nidoran♀|niduolan|ndl|尼多兰|7',
+      '30|尼多娜|Nidorina|niduona|ndn|尼多娜|7',
+      '31|尼多后|Nidoqueen|niduohou|ndh|尼多后|7,8',
+      '32|尼多朗|Nidoran♂|niduolang|ndl|尼多朗|7',
+      '33|尼多力诺|Nidorino|niduolinuo|ndln|尼多力诺|7',
+      '34|尼多王|Nidoking|niduowang|ndw|尼多王|7,8',
+      '35|皮皮|Clefairy|pipi|pp|皮皮|17',
+      '36|皮可西|Clefable|pikexi|pkx|皮可西|17|超级皮可西|17,9',
+      '37|六尾|Vulpix|liuwei|lw|六尾|1|六尾（阿罗拉的样子）|5',
+      '38|九尾|Ninetales|jiuwei|jw|九尾|1|九尾（阿罗拉的样子）|5,17',
+      '39|胖丁|Jigglypuff|pangding|pd|胖丁|0,17',
+      '40|胖可丁|Wigglytuff|pangkeding|pkd|胖可丁|0,17',
+      '41|超音蝠|Zubat|chaoyinfu|cyf|超音蝠|7,9',
+      '42|大嘴蝠|Golbat|dazuifu|dzf|大嘴蝠|7,9',
+      '43|走路草|Oddish|zoulucao|zlc|走路草|3,7',
+      '44|臭臭花|Gloom|chouchouhua|cch|臭臭花|3,7',
+      '45|霸王花|Vileplume|bawanghua|bwh|霸王花|3,7',
+      '46|派拉斯|Paras|pailasi|pls|派拉斯|11,3',
+      '47|派拉斯特|Parasect|pailasite|plst|派拉斯特|11,3',
+      '48|毛球|Venonat|maoqiu|mq|毛球|11,7',
+      '49|摩鲁蛾|Venomoth|molue|mle|摩鲁蛾|11,7',
+      '50|地鼠|Diglett|dishu|ds|地鼠|8|地鼠（阿罗拉的样子）|8,16',
+      '51|三地鼠|Dugtrio|sandishu|sds|三地鼠|8|三地鼠（阿罗拉的样子）|8,16',
+      '52|喵喵|Meowth|miaomiao|mm|喵喵|0|喵喵（阿罗拉的样子）|15|喵喵（伽勒尔的样子）|16|喵喵（超极巨化的样子）|0',
+      '53|猫老大|Persian|maolaoda|mld|猫老大|0|猫老大（阿罗拉的样子）|15',
+      '54|可达鸭|Psyduck|kedaya|kdy|可达鸭|2',
+      '55|哥达鸭|Golduck|gedaya|gdy|哥达鸭|2',
+      '56|猴怪|Mankey|houguai|hg|猴怪|6',
+      '57|火暴猴|Primeape|huobaohou|hbh|火暴猴|6',
+      '58|卡蒂狗|Growlithe|kadigou|kdg|卡蒂狗|1|卡蒂狗（洗翠的样子）|1,12',
+      '59|风速狗|Arcanine|fengsugou|fsg|风速狗|1|风速狗（洗翠的样子）|1,12',
+      '60|蚊香蝌蚪|Poliwag|wenxiangkedou|wxkd|蚊香蝌蚪|2',
+      '61|蚊香君|Poliwhirl|wenxiangjun|wxj|蚊香君|2',
+      '62|蚊香泳士|Poliwrath|wenxiangyongshi|wxys|蚊香泳士|2,6',
+      '63|凯西|Abra|kaixi|kx|凯西|10',
+      '64|勇基拉|Kadabra|yongjila|yjl|勇基拉|10',
+      '65|胡地|Alakazam|hudi|hd|胡地|10|超级胡地|10',
+      '66|腕力|Machop|wanli|wl|腕力|6',
+      '67|豪力|Machoke|haoli|hl|豪力|6',
+      '68|怪力|Machamp|guaili|gl|怪力|6|怪力（超极巨化的样子）|6',
+      '69|喇叭芽|Bellsprout|labaya|lby|喇叭芽|3,7',
+      '70|口呆花|Weepinbell|koudaihua|kdh|口呆花|3,7',
+      '71|大食花|Victreebel|dashihua|dsh|大食花|3,7|超级大食花|3,7',
+      '72|玛瑙水母|Tentacool|manaoshuimu|mnsm|玛瑙水母|2,7',
+      '73|毒刺水母|Tentacruel|ducishuimu|dcsm|毒刺水母|2,7',
+      '74|小拳石|Geodude|xiaoquanshi|xqs|小拳石|12,8|小拳石（阿罗拉的样子）|12,4',
+      '75|隆隆石|Graveler|longlongshi|lls|隆隆石|12,8|隆隆石（阿罗拉的样子）|12,4',
+      '76|隆隆岩|Golem|longlongyan|lly|隆隆岩|12,8|隆隆岩（阿罗拉的样子）|12,4',
+      '77|小火马|Ponyta|xiaohuoma|xhm|小火马|1|小火马（伽勒尔的样子）|10',
+      '78|烈焰马|Rapidash|lieyanma|lym|烈焰马|1|烈焰马（伽勒尔的样子）|10,17',
+      '79|呆呆兽|Slowpoke|daidaishou|dds|呆呆兽|2,10|呆呆兽（伽勒尔的样子）|10',
+      '80|呆壳兽|Slowbro|daikeshou|dks|呆壳兽|2,10|超级呆壳兽|2,10|呆壳兽（伽勒尔的样子）|7,10',
+      '81|小磁怪|Magnemite|xiaociguai|xcg|小磁怪|4,16',
+      '82|三合一磁怪|Magneton|sanheyiciguai|shycg|三合一磁怪|4,16',
+      '83|大葱鸭|Farfetch’d|dacongya|dcy|大葱鸭|0,9|大葱鸭（伽勒尔的样子）|6',
+      '84|嘟嘟|Doduo|dudu|dd|嘟嘟|0,9',
+      '85|嘟嘟利|Dodrio|duduli|ddl|嘟嘟利|0,9',
+      '86|小海狮|Seel|xiaohaishi|xhs|小海狮|2',
+      '87|白海狮|Dewgong|baihaishi|bhs|白海狮|2,5',
+      '88|臭泥|Grimer|chouni|cn|臭泥|7|臭泥（阿罗拉的样子）|7,15',
+      '89|臭臭泥|Muk|chouchouni|ccn|臭臭泥|7|臭臭泥（阿罗拉的样子）|7,15',
+      '90|大舌贝|Shellder|dashebei|dsb|大舌贝|2',
+      '91|刺甲贝|Cloyster|cijiabei|cjb|刺甲贝|2,5',
+      '92|鬼斯|Gastly|guisi|gs|鬼斯|13,7',
+      '93|鬼斯通|Haunter|guisitong|gst|鬼斯通|13,7',
+      '94|耿鬼|Gengar|genggui|gg|耿鬼|13,7|超级耿鬼|13,7|耿鬼（超极巨化的样子）|13,7',
+      '95|大岩蛇|Onix|dayanshe|dys|大岩蛇|12,8',
+      '96|催眠貘|Drowzee|cuimianmo|cmm|催眠貘|10',
+      '97|引梦貘人|Hypno|yinmengmoren|ymmr|引梦貘人|10',
+      '98|大钳蟹|Krabby|daqianxie|dqx|大钳蟹|2',
+      '99|巨钳蟹|Kingler|juqianxie|jqx|巨钳蟹|2|巨钳蟹（超极巨化的样子）|2',
+      '100|霹雳电球|Voltorb|pilidianqiu|pldq|霹雳电球|4|霹雳电球（洗翠的样子）|4,3',
+      '101|顽皮雷弹|Electrode|wanpileidan|wpld|顽皮雷弹|4|顽皮雷弹（洗翠的样子）|4,3',
+      '102|蛋蛋|Exeggcute|dandan|dd|蛋蛋|3,10',
+      '103|椰蛋树|Exeggutor|yedanshu|yds|椰蛋树|3,10|椰蛋树（阿罗拉的样子）|3,14',
+      '104|卡拉卡拉|Cubone|kalakala|klkl|卡拉卡拉|8',
+      '105|嘎啦嘎啦|Marowak|galagala|glgl|嘎啦嘎啦|8|嘎啦嘎啦（阿罗拉的样子）|1,13|嘎啦嘎啦（霸主）|1,13',
+      '106|飞腿郎|Hitmonlee|feituilang|ftl|飞腿郎|6',
+      '107|快拳郎|Hitmonchan|kuaiquanlang|kql|快拳郎|6',
+      '108|大舌头|Lickitung|dashetou|dst|大舌头|0',
+      '109|瓦斯弹|Koffing|wasidan|wstd|瓦斯弹|7',
+      '110|双弹瓦斯|Weezing|shuangdanwasi|sdws|双弹瓦斯|7|双弹瓦斯（伽勒尔的样子）|7,17',
+      '111|独角犀牛|Rhyhorn|dujiaoxiniu|djxn|独角犀牛|8,12',
+      '112|钻角犀兽|Rhydon|zuanjiaoxishou|zjxs|钻角犀兽|8,12',
+      '113|吉利蛋|Chansey|jilidan|jld|吉利蛋|0',
+      '114|蔓藤怪|Tangela|mantengguai|mtg|蔓藤怪|3',
+      '115|袋兽|Kangaskhan|daishou|ds|袋兽|0|超级袋兽|0',
+      '116|墨海马|Horsea|mohaima|mhm|墨海马|2',
+      '117|海刺龙|Seadra|haicilong|hcl|海刺龙|2',
+      '118|角金鱼|Goldeen|jiaojinyu|jjy|角金鱼|2',
+      '119|金鱼王|Seaking|jinyuwang|jyw|金鱼王|2',
+      '120|海星星|Staryu|haixingxing|hxx|海星星|2',
+      '121|宝石海星|Starmie|baoshihaixing|bshx|宝石海星|2,10|超级宝石海星|2,10',
+      '122|魔墙人偶|Mr. Mime|moqiangrenou|mqro|魔墙人偶|10,17|魔墙人偶（伽勒尔的样子）|5,10',
+      '123|飞天螳螂|Scyther|feitiantanglang|fttl|飞天螳螂|11,9',
+      '124|迷唇姐|Jynx|michunjie|mcj|迷唇姐|5,10',
+      '125|电击兽|Electabuzz|dianjishou|djs|电击兽|4',
+      '126|鸭嘴火兽|Magmar|yazuihuoshou|yzhs|鸭嘴火兽|1',
+      '127|凯罗斯|Pinsir|kailuosi|kls|凯罗斯|11|超级凯罗斯|11,9',
+      '128|肯泰罗|Tauros|kentailuo|ktl|肯泰罗|0|肯泰罗（帕底亚的样子·战斗种）|6|肯泰罗（帕底亚的样子·火焰种）|6,1|肯泰罗（帕底亚的样子·水波种）|6,2',
+      '129|鲤鱼王|Magikarp|liyuwang|lyw|鲤鱼王|2',
+      '130|暴鲤龙|Gyarados|baolilong|bll|暴鲤龙|2,9|超级暴鲤龙|2,15',
+      '131|拉普拉斯|Lapras|lapulasi|lpls|拉普拉斯|2,5|拉普拉斯（超极巨化的样子）|2,5',
+      '132|百变怪|Ditto|baibianguai|bbg|百变怪|0',
+      '133|伊布|Eevee|yibu|yb|伊布|0|伊布（超极巨化的样子）|0',
+      '134|水伊布|Vaporeon|shuiyibu|syb|水伊布|2',
+      '135|雷伊布|Jolteon|leiyibu|lyb|雷伊布|4',
+      '136|火伊布|Flareon|huoyibu|hyb|火伊布|1',
+      '137|多边兽|Porygon|duobianshou|dbs|多边兽|0',
+      '138|菊石兽|Omanyte|jushishou|jss|菊石兽|12,2',
+      '139|多刺菊石兽|Omastar|duocijushishou|dcjss|多刺菊石兽|12,2',
+      '140|化石盔|Kabuto|huashikui|hsk|化石盔|12,2',
+      '141|镰刀盔|Kabutops|liandaokui|ldk|镰刀盔|12,2',
+      '142|化石翼龙|Aerodactyl|huashiyilong|hsyl|化石翼龙|12,9|超级化石翼龙|12,9',
+      '143|卡比兽|Snorlax|kabishou|kbs|卡比兽|0|卡比兽（超极巨化的样子）|0',
+      '144|急冻鸟|Articuno|jidongniao|jdn|急冻鸟|5,9|急冻鸟（伽勒尔的样子）|10,9',
+      '145|闪电鸟|Zapdos|shandianniao|sdn|闪电鸟|4,9|闪电鸟（伽勒尔的样子）|6,9',
+      '146|火焰鸟|Moltres|huoyanniao|hyn|火焰鸟|1,9|火焰鸟（伽勒尔的样子）|15,9',
+      '147|迷你龙|Dratini|minilong|mnl|迷你龙|14',
+      '148|哈克龙|Dragonair|hakelong|hkl|哈克龙|14',
+      '149|快龙|Dragonite|kuailong|kl|快龙|14,9|超级快龙|14,9',
+      '150|超梦|Mewtwo|chaomeng|cm|超梦|10|超级超梦X|10,6|超级超梦Y|10',
+      '151|梦幻|Mew|menghuan|mh|梦幻|10',
+      '152|菊草叶|Chikorita|jucaoye|jcy|菊草叶|3',
+      '153|月桂叶|Bayleef|yueguiye|ygy|月桂叶|3',
+      '154|大竺葵|Meganium|dazhukui|dzk|大竺葵|3|超级大竺葵|3,17',
+      '155|火球鼠|Cyndaquil|huoqiushu|hqs|火球鼠|1',
+      '156|火岩鼠|Quilava|huoyanshu|hys|火岩鼠|1',
+      '157|火暴兽|Typhlosion|huobaoshou|hbs|火暴兽|1|火暴兽（洗翠的样子）|1,13',
+      '158|小锯鳄|Totodile|xiaojue|xje|小锯鳄|2',
+      '159|蓝鳄|Croconaw|lane|le|蓝鳄|2',
+      '160|大力鳄|Feraligatr|dalie|dle|大力鳄|2|超级大力鳄|2,14',
+      '161|尾立|Sentret|weili|wl|尾立|0',
+      '162|大尾立|Furret|daweili|dwl|大尾立|0',
+      '163|咕咕|Hoothoot|gugu|gg|咕咕|0,9',
+      '164|猫头夜鹰|Noctowl|maotouyeying|mtyy|猫头夜鹰|0,9',
+      '165|芭瓢虫|Ledyba|bapiaochong|bpc|芭瓢虫|11,9',
+      '166|安瓢虫|Ledian|anpiaochong|apc|安瓢虫|11,9',
+      '167|圆丝蛛|Spinarak|yuansizhu|ysz|圆丝蛛|11,7',
+      '168|阿利多斯|Ariados|aliduosi|alds|阿利多斯|11,7',
+      '169|叉字蝠|Crobat|chazifu|czf|叉字蝠|7,9',
+      '170|灯笼鱼|Chinchou|denglongyu|dly|灯笼鱼|2,4',
+      '171|电灯怪|Lanturn|diandengguai|ddg|电灯怪|2,4',
+      '172|皮丘|Pichu|piqiu|pq|皮丘|4',
+      '173|皮宝宝|Cleffa|pibaobao|pbb|皮宝宝|17',
+      '174|宝宝丁|Igglybuff|baobaoding|bbd|宝宝丁|0,17',
+      '175|波克比|Togepi|bokebi|bkb|波克比|17',
+      '176|波克基古|Togetic|bokejigu|bkjg|波克基古|17,9',
+      '177|天然雀|Natu|tianranque|trq|天然雀|10,9',
+      '178|天然鸟|Xatu|tianranniao|trn|天然鸟|10,9',
+      '179|咩利羊|Mareep|mieliyang|mly|咩利羊|4',
+      '180|茸茸羊|Flaaffy|rongrongyang|rry|茸茸羊|4',
+      '181|电龙|Ampharos|dianlong|dl|电龙|4|超级电龙|4,14',
+      '182|美丽花|Bellossom|meilihua|mlh|美丽花|3',
+      '183|玛力露|Marill|malilu|mll|玛力露|2,17',
+      '184|玛力露丽|Azumarill|maliluli|mlll|玛力露丽|2,17',
+      '185|树才怪|Sudowoodo|shucaiguai|scg|树才怪|12',
+      '186|蚊香蛙皇|Politoed|wenxiangwahuang|wxwh|蚊香蛙皇|2',
+      '187|毽子草|Hoppip|jianzicao|jzc|毽子草|3,9',
+      '188|毽子花|Skiploom|jianzihua|jzh|毽子花|3,9',
+      '189|毽子棉|Jumpluff|jianzimian|jzm|毽子棉|3,9',
+      '190|长尾怪手|Aipom|changweiguaishou|cwgs|长尾怪手|0',
+      '191|向日种子|Sunkern|xiangrizhongzi|xrzz|向日种子|3',
+      '192|向日花怪|Sunflora|xiangrihuaguai|xrhg|向日花怪|3',
+      '193|蜻蜻蜓|Yanma|qingqingting|qqt|蜻蜻蜓|11,9',
+      '194|乌波|Wooper|wubo|wb|乌波|2,8|乌波（帕底亚的样子）|7,8',
+      '195|沼王|Quagsire|zhaowang|zw|沼王|2,8',
+      '196|太阳伊布|Espeon|taiyangyibu|tyyb|太阳伊布|10',
+      '197|月亮伊布|Umbreon|yueliangyibu|ylyb|月亮伊布|15',
+      '198|黑暗鸦|Murkrow|heianya|hay|黑暗鸦|15,9',
+      '199|呆呆王|Slowking|daidaiwang|ddw|呆呆王|2,10|呆呆王（伽勒尔的样子）|7,10',
+      '200|梦妖|Misdreavus|mengyao|my|梦妖|13',
+      '201|未知图腾|Unown|weizhituteng|wztt|未知图腾|10',
+      '202|果然翁|Wobbuffet|guoranweng|grw|果然翁|10',
+      '203|麒麟奇|Girafarig|qilinqi|qlq|麒麟奇|0,10',
+      '204|榛果球|Pineco|zhenguoqiu|zgq|榛果球|11',
+      '205|佛烈托斯|Forretress|folietuosi|flts|佛烈托斯|11,16',
+      '206|土龙弟弟|Dunsparce|tulongdidi|tldd|土龙弟弟|0',
+      '207|天蝎|Gligar|tianxie|tx|天蝎|8,9',
+      '208|大钢蛇|Steelix|dagangshe|dgs|大钢蛇|16,8|超级大钢蛇|16,8',
+      '209|布鲁|Snubbull|bulu|bl|布鲁|17',
+      '210|布鲁皇|Granbull|buluhuang|blh|布鲁皇|17',
+      '211|千针鱼|Qwilfish|qianzhenyu|qzy|千针鱼|2,7|千针鱼（洗翠的样子）|15,7',
+      '212|巨钳螳螂|Scizor|juqiantanglang|jqtl|巨钳螳螂|11,16|超级巨钳螳螂|11,16',
+      '213|壶壶|Shuckle|huhu|hh|壶壶|11,12',
+      '214|赫拉克罗斯|Heracross|helakeluosi|hlkls|赫拉克罗斯|11,6|超级赫拉克罗斯|11,6',
+      '215|狃拉|Sneasel|niula|nl|狃拉|15,5|狃拉（洗翠的样子）|6,7',
+      '216|熊宝宝|Teddiursa|xiongbaobao|xbb|熊宝宝|0',
+      '217|圈圈熊|Ursaring|quanquanxiong|qqx|圈圈熊|0',
+      '218|熔岩虫|Slugma|rongyanchong|ryc|熔岩虫|1',
+      '219|熔岩蜗牛|Magcargo|rongyanwoniu|rywn|熔岩蜗牛|1,12',
+      '220|小山猪|Swinub|xiaoshanzhu|xsz|小山猪|5,8',
+      '221|长毛猪|Piloswine|changmaozhu|cmz|长毛猪|5,8',
+      '222|太阳珊瑚|Corsola|taiyangshanhu|tysh|太阳珊瑚|2,12|太阳珊瑚（伽勒尔的样子）|13',
+      '223|铁炮鱼|Remoraid|tiepaoyu|tpy|铁炮鱼|2',
+      '224|章鱼桶|Octillery|zhangyutong|zyt|章鱼桶|2',
+      '225|信使鸟|Delibird|xinshiniao|xsn|信使鸟|5,9',
+      '226|巨翅飞鱼|Mantine|juchifeiyu|jcfy|巨翅飞鱼|2,9',
+      '227|盔甲鸟|Skarmory|kuijianiao|kjn|盔甲鸟|16,9|超级盔甲鸟|16,9',
+      '228|戴鲁比|Houndour|dailubi|dlb|戴鲁比|15,1',
+      '229|黑鲁加|Houndoom|heilujia|hlj|黑鲁加|15,1|超级黑鲁加|15,1',
+      '230|刺龙王|Kingdra|cilongwang|clw|刺龙王|2,14',
+      '231|小小象|Phanpy|xiaoxiaoxiang|xxx|小小象|8',
+      '232|顿甲|Donphan|dunjia|dj|顿甲|8',
+      '233|多边兽２型|Porygon2|duobianshouxing|dbsx|多边兽２型|0',
+      '234|惊角鹿|Stantler|jingjiaolu|jjl|惊角鹿|0',
+      '235|图图犬|Smeargle|tutuquan|ttq|图图犬|0',
+      '236|无畏小子|Tyrogue|wuweixiaozi|wwxz|无畏小子|6',
+      '237|战舞郎|Hitmontop|zhanwulang|zwl|战舞郎|6',
+      '238|迷唇娃|Smoochum|michunwa|mcw|迷唇娃|5,10',
+      '239|电击怪|Elekid|dianjiguai|djg|电击怪|4',
+      '240|鸭嘴宝宝|Magby|yazuibaobao|yzbb|鸭嘴宝宝|1',
+      '241|大奶罐|Miltank|danaiguan|dng|大奶罐|0',
+      '242|幸福蛋|Blissey|xingfudan|xfd|幸福蛋|0',
+      '243|雷公|Raikou|leigong|lg|雷公|4',
+      '244|炎帝|Entei|yandi|yd|炎帝|1',
+      '245|水君|Suicune|shuijun|sj|水君|2',
+      '246|幼基拉斯|Larvitar|youjilasi|yjls|幼基拉斯|12,8',
+      '247|沙基拉斯|Pupitar|shajilasi|sjls|沙基拉斯|12,8',
+      '248|班基拉斯|Tyranitar|banjilasi|bjls|班基拉斯|12,15|超级班基拉斯|12,15',
+      '249|洛奇亚|Lugia|luoqiya|lqy|洛奇亚|10,9',
+      '250|凤王|Ho-Oh|fengwang|fw|凤王|1,9',
+      '251|时拉比|Celebi|shilabi|slb|时拉比|10,3',
+      '252|木守宫|Treecko|mushougong|msg|木守宫|3',
+      '253|森林蜥蜴|Grovyle|senlinxiyi|slxy|森林蜥蜴|3',
+      '254|蜥蜴王|Sceptile|xiyiwang|xyw|蜥蜴王|3|超级蜥蜴王|3,14',
+      '255|火稚鸡|Torchic|huozhiji|hzj|火稚鸡|1',
+      '256|力壮鸡|Combusken|lizhuangji|lzj|力壮鸡|1,6',
+      '257|火焰鸡|Blaziken|huoyanji|hyj|火焰鸡|1,6|超级火焰鸡|1,6',
+      '258|水跃鱼|Mudkip|shuiyueyu|syy|水跃鱼|2',
+      '259|沼跃鱼|Marshtomp|zhaoyueyu|zyy|沼跃鱼|2,8',
+      '260|巨沼怪|Swampert|juzhaoguai|jzg|巨沼怪|2,8|超级巨沼怪|2,8',
+      '261|土狼犬|Poochyena|tulangquan|tlq|土狼犬|15',
+      '262|大狼犬|Mightyena|dalangquan|dlq|大狼犬|15',
+      '263|蛇纹熊|Zigzagoon|shewenxiong|swx|蛇纹熊|0|蛇纹熊（伽勒尔的样子）|15,0',
+      '264|直冲熊|Linoone|zhichongxiong|zcx|直冲熊|0|直冲熊（伽勒尔的样子）|15,0',
+      '265|刺尾虫|Wurmple|ciweichong|cwc|刺尾虫|11',
+      '266|甲壳茧|Silcoon|jiaqiaojian|jqj|甲壳茧|11',
+      '267|狩猎凤蝶|Beautifly|shouliefengdie|slfd|狩猎凤蝶|11,9',
+      '268|盾甲茧|Cascoon|dunjiajian|djj|盾甲茧|11',
+      '269|毒粉蛾|Dustox|dufene|dfe|毒粉蛾|11,7',
+      '270|莲叶童子|Lotad|lianyetongzi|lytz|莲叶童子|2,3',
+      '271|莲帽小童|Lombre|lianmaoxiaotong|lmxt|莲帽小童|2,3',
+      '272|乐天河童|Ludicolo|letianhetong|ltht|乐天河童|2,3',
+      '273|橡实果|Seedot|xiangshiguo|xsg|橡实果|3',
+      '274|长鼻叶|Nuzleaf|changbiye|cby|长鼻叶|3,15',
+      '275|狡猾天狗|Shiftry|jiaohuatiangou|jhtg|狡猾天狗|3,15',
+      '276|傲骨燕|Taillow|aoguyan|agy|傲骨燕|0,9',
+      '277|大王燕|Swellow|dawangyan|dwy|大王燕|0,9',
+      '278|长翅鸥|Wingull|changchiou|cco|长翅鸥|2,9',
+      '279|大嘴鸥|Pelipper|dazuiou|dzo|大嘴鸥|2,9',
+      '280|拉鲁拉丝|Ralts|lalulasi|llls|拉鲁拉丝|10,17',
+      '281|奇鲁莉安|Kirlia|qilulian|qlla|奇鲁莉安|10,17',
+      '282|沙奈朵|Gardevoir|shanaiduo|snd|沙奈朵|10,17|超级沙奈朵|10,17',
+      '283|溜溜糖球|Surskit|liuliutangqiu|lltq|溜溜糖球|11,2',
+      '284|雨翅蛾|Masquerain|yuchie|yce|雨翅蛾|11,9',
+      '285|蘑蘑菇|Shroomish|momogu|mmg|蘑蘑菇|3',
+      '286|斗笠菇|Breloom|douligu|dlg|斗笠菇|3,6',
+      '287|懒人獭|Slakoth|lanrenta|lrt|懒人獭|0',
+      '288|过动猿|Vigoroth|guodongyuan|gdy|过动猿|0',
+      '289|请假王|Slaking|qingjiawang|qjw|请假王|0',
+      '290|土居忍士|Nincada|tujurenshi|tjrs|土居忍士|11,8',
+      '291|铁面忍者|Ninjask|tiemianrenzhe|tmrz|铁面忍者|11,9',
+      '292|脱壳忍者|Shedinja|tuokerenzhe|tkrz|脱壳忍者|11,13',
+      '293|咕妞妞|Whismur|guniuniu|gnn|咕妞妞|0',
+      '294|吼爆弹|Loudred|houbaodan|hbd|吼爆弹|0',
+      '295|爆音怪|Exploud|baoyinguai|byg|爆音怪|0',
+      '296|幕下力士|Makuhita|muxialishi|mxls|幕下力士|6',
+      '297|铁掌力士|Hariyama|tiezhanglishi|tzls|铁掌力士|6',
+      '298|露力丽|Azurill|lulili|lll|露力丽|0,17',
+      '299|朝北鼻|Nosepass|chaobeibi|cbb|朝北鼻|12',
+      '300|向尾喵|Skitty|xiangweimiao|xwm|向尾喵|0',
+      '301|优雅猫|Delcatty|youyamao|yym|优雅猫|0',
+      '302|勾魂眼|Sableye|gouhunyan|ghy|勾魂眼|15,13|超级勾魂眼|15,13',
+      '303|大嘴娃|Mawile|dazuiwa|dzw|大嘴娃|16,17|超级大嘴娃|16,17',
+      '304|可可多拉|Aron|kekeduola|kkdl|可可多拉|16,12',
+      '305|可多拉|Lairon|keduola|kdl|可多拉|16,12',
+      '306|波士可多拉|Aggron|boshikeduola|bskdl|波士可多拉|16,12|超级波士可多拉|16',
+      '307|玛沙那|Meditite|mashana|msn|玛沙那|6,10',
+      '308|恰雷姆|Medicham|qialeimu|qlm|恰雷姆|6,10|超级恰雷姆|6,10',
+      '309|落雷兽|Electrike|luoleishou|lls|落雷兽|4',
+      '310|雷电兽|Manectric|leidianshou|lds|雷电兽|4|超级雷电兽|4',
+      '311|正电拍拍|Plusle|zhengdianpaipai|zdpp|正电拍拍|4',
+      '312|负电拍拍|Minun|fudianpaipai|fdpp|负电拍拍|4',
+      '313|电萤虫|Volbeat|dianyingchong|dyc|电萤虫|11',
+      '314|甜甜萤|Illumise|tiantianying|tty|甜甜萤|11',
+      '315|毒蔷薇|Roselia|duqiangwei|dqw|毒蔷薇|3,7',
+      '316|溶食兽|Gulpin|rongshishou|rss|溶食兽|7',
+      '317|吞食兽|Swalot|tunshishou|tss|吞食兽|7',
+      '318|利牙鱼|Carvanha|liyayu|lyy|利牙鱼|2,15',
+      '319|巨牙鲨|Sharpedo|juyasha|jys|巨牙鲨|2,15|超级巨牙鲨|2,15',
+      '320|吼吼鲸|Wailmer|houhoujing|hhj|吼吼鲸|2',
+      '321|吼鲸王|Wailord|houjingwang|hjw|吼鲸王|2',
+      '322|呆火驼|Numel|daihuotuo|dht|呆火驼|1,8',
+      '323|喷火驼|Camerupt|penhuotuo|pht|喷火驼|1,8|超级喷火驼|1,8',
+      '324|煤炭龟|Torkoal|meitangui|mtg|煤炭龟|1',
+      '325|跳跳猪|Spoink|tiaotiaozhu|ttz|跳跳猪|10',
+      '326|噗噗猪|Grumpig|pupuzhu|ppz|噗噗猪|10',
+      '327|晃晃斑|Spinda|huanghuangban|hhb|晃晃斑|0',
+      '328|大颚蚁|Trapinch|daeyi|dey|大颚蚁|8',
+      '329|超音波幼虫|Vibrava|chaoyinboyouchong|cybyc|超音波幼虫|8,14',
+      '330|沙漠蜻蜓|Flygon|shamoqingting|smqt|沙漠蜻蜓|8,14',
+      '331|刺球仙人掌|Cacnea|ciqiuxianrenzhang|cqxrz|刺球仙人掌|3',
+      '332|梦歌仙人掌|Cacturne|menggexianrenzhang|mgxrz|梦歌仙人掌|3,15',
+      '333|青绵鸟|Swablu|qingmianniao|qmn|青绵鸟|0,9',
+      '334|七夕青鸟|Altaria|qixiqingniao|qxqn|七夕青鸟|14,9|超级七夕青鸟|14,17',
+      '335|猫鼬斩|Zangoose|maoyouzhan|myz|猫鼬斩|0',
+      '336|饭匙蛇|Seviper|fanchishe|fcs|饭匙蛇|7',
+      '337|月石|Lunatone|yueshi|ys|月石|12,10',
+      '338|太阳岩|Solrock|taiyangyan|tyy|太阳岩|12,10',
+      '339|泥泥鳅|Barboach|niniqiu|nnq|泥泥鳅|2,8',
+      '340|鲶鱼王|Whiscash|nianyuwang|nyw|鲶鱼王|2,8',
+      '341|龙虾小兵|Corphish|longxiaxiaobing|lxxb|龙虾小兵|2',
+      '342|铁螯龙虾|Crawdaunt|tieaolongxia|talx|铁螯龙虾|2,15',
+      '343|天秤偶|Baltoy|tianchengou|tco|天秤偶|8,10',
+      '344|念力土偶|Claydol|nianlituou|nlto|念力土偶|8,10',
+      '345|触手百合|Lileep|chushoubaihe|csbh|触手百合|12,3',
+      '346|摇篮百合|Cradily|yaolanbaihe|ylbh|摇篮百合|12,3',
+      '347|太古羽虫|Anorith|taiguyuchong|tgyc|太古羽虫|12,11',
+      '348|太古盔甲|Armaldo|taigukuijia|tgkj|太古盔甲|12,11',
+      '349|丑丑鱼|Feebas|chouchouyu|ccy|丑丑鱼|2',
+      '350|美纳斯|Milotic|meinasi|mns|美纳斯|2',
+      '351|飘浮泡泡|Castform|piaofupaopao|pfpp|飘浮泡泡|0|飘浮泡泡（太阳的样子）|1|飘浮泡泡（雨水的样子）|2|飘浮泡泡（雪云的样子）|5',
+      '352|变隐龙|Kecleon|bianyinlong|byl|变隐龙|0',
+      '353|怨影娃娃|Shuppet|yuanyingwawa|yyww|怨影娃娃|13',
+      '354|诅咒娃娃|Banette|zuzhouwawa|zzww|诅咒娃娃|13|超级诅咒娃娃|13',
+      '355|夜巡灵|Duskull|yexunling|yxl|夜巡灵|13',
+      '356|彷徨夜灵|Dusclops|panghuangyeling|phyl|彷徨夜灵|13',
+      '357|热带龙|Tropius|redailong|rdl|热带龙|3,9',
+      '358|风铃铃|Chimecho|fenglingling|fll|风铃铃|10|超级风铃铃|10,16',
+      '359|阿勃梭鲁|Absol|abosuolu|absl|阿勃梭鲁|15|超级阿勃梭鲁|15|超级阿勃梭鲁Z|15,13',
+      '360|小果然|Wynaut|xiaoguoran|xgr|小果然|10',
+      '361|雪童子|Snorunt|xuetongzi|xtz|雪童子|5',
+      '362|冰鬼护|Glalie|bingguihu|bgh|冰鬼护|5|超级冰鬼护|5',
+      '363|海豹球|Spheal|haibaoqiu|hbq|海豹球|5,2',
+      '364|海魔狮|Sealeo|haimoshi|hms|海魔狮|5,2',
+      '365|帝牙海狮|Walrein|diyahaishi|dyhs|帝牙海狮|5,2',
+      '366|珍珠贝|Clamperl|zhenzhubei|zzb|珍珠贝|2',
+      '367|猎斑鱼|Huntail|liebanyu|lby|猎斑鱼|2',
+      '368|樱花鱼|Gorebyss|yinghuayu|yhy|樱花鱼|2',
+      '369|古空棘鱼|Relicanth|gukongjiyu|gkjy|古空棘鱼|2,12',
+      '370|爱心鱼|Luvdisc|aixinyu|axy|爱心鱼|2',
+      '371|宝贝龙|Bagon|baobeilong|bbl|宝贝龙|14',
+      '372|甲壳龙|Shelgon|jiaqiaolong|jql|甲壳龙|14',
+      '373|暴飞龙|Salamence|baofeilong|bfl|暴飞龙|14,9|超级暴飞龙|14,9',
+      '374|铁哑铃|Beldum|tieyaling|tyl|铁哑铃|16,10',
+      '375|金属怪|Metang|jinshuguai|jsg|金属怪|16,10',
+      '376|巨金怪|Metagross|jujinguai|jjg|巨金怪|16,10|超级巨金怪|16,10',
+      '377|雷吉洛克|Regirock|leijiluoke|ljlk|雷吉洛克|12',
+      '378|雷吉艾斯|Regice|leijiaisi|ljas|雷吉艾斯|5',
+      '379|雷吉斯奇鲁|Registeel|leijisiqilu|ljsql|雷吉斯奇鲁|16',
+      '380|拉帝亚斯|Latias|ladiyasi|ldys|拉帝亚斯|14,10|超级拉帝亚斯|14,10',
+      '381|拉帝欧斯|Latios|ladiousi|ldos|拉帝欧斯|14,10|超级拉帝欧斯|14,10',
+      '382|盖欧卡|Kyogre|gaiouka|gok|盖欧卡|2|原始盖欧卡|2',
+      '383|固拉多|Groudon|guladuo|gld|固拉多|8|原始固拉多|8,1',
+      '384|烈空坐|Rayquaza|liekongzuo|lkz|烈空坐|14,9|超级烈空坐|14,9',
+      '385|基拉祈|Jirachi|jilaqi|jlq|基拉祈|16,10',
+      '386|代欧奇希斯|Deoxys|daiouqixisi|doqxs|代欧奇希斯|10|代欧奇希斯（攻击形态）|10|代欧奇希斯（防御形态）|10|代欧奇希斯（速度形态）|10',
+      '387|草苗龟|Turtwig|caomiaogui|cmg|草苗龟|3',
+      '388|树林龟|Grotle|shulingui|slg|树林龟|3',
+      '389|土台龟|Torterra|tutaigui|ttg|土台龟|3,8',
+      '390|小火焰猴|Chimchar|xiaohuoyanhou|xhyh|小火焰猴|1',
+      '391|猛火猴|Monferno|menghuohou|mhh|猛火猴|1,6',
+      '392|烈焰猴|Infernape|lieyanhou|lyh|烈焰猴|1,6',
+      '393|波加曼|Piplup|bojiaman|bjm|波加曼|2',
+      '394|波皇子|Prinplup|bohuangzi|bhz|波皇子|2',
+      '395|帝王拿波|Empoleon|diwangnabo|dwnb|帝王拿波|2,16',
+      '396|姆克儿|Starly|mukeer|mke|姆克儿|0,9',
+      '397|姆克鸟|Staravia|mukeniao|mkn|姆克鸟|0,9',
+      '398|姆克鹰|Staraptor|mukeying|mky|姆克鹰|0,9|超级姆克鹰|6,9',
+      '399|大牙狸|Bidoof|dayali|dyl|大牙狸|0',
+      '400|大尾狸|Bibarel|daweili|dwl|大尾狸|0,2',
+      '401|圆法师|Kricketot|yuanfashi|yfs|圆法师|11',
+      '402|音箱蟀|Kricketune|yinxiangshuai|yxs|音箱蟀|11',
+      '403|小猫怪|Shinx|xiaomaoguai|xmg|小猫怪|4',
+      '404|勒克猫|Luxio|lekemao|lkm|勒克猫|4',
+      '405|伦琴猫|Luxray|lunqinmao|lqm|伦琴猫|4',
+      '406|含羞苞|Budew|hanxiubao|hxb|含羞苞|3,7',
+      '407|罗丝雷朵|Roserade|luosileiduo|lsld|罗丝雷朵|3,7',
+      '408|头盖龙|Cranidos|tougailong|tgl|头盖龙|12',
+      '409|战槌龙|Rampardos|zhanchuilong|zcl|战槌龙|12',
+      '410|盾甲龙|Shieldon|dunjialong|djl|盾甲龙|12,16',
+      '411|护城龙|Bastiodon|huchenglong|hcl|护城龙|12,16',
+      '412|结草儿|Burmy|jiecaoer|jce|结草儿|11',
+      '413|结草贵妇|Wormadam|jiecaoguifu|jcgf|结草贵妇|11,3|结草贵妇（沙土外衣）|11,8|结草贵妇（垃圾外衣）|11,16',
+      '414|绅士蛾|Mothim|shenshie|sse|绅士蛾|11,9',
+      '415|三蜜蜂|Combee|sanmifeng|smf|三蜜蜂|11,9',
+      '416|蜂女王|Vespiquen|fengnwang|fnw|蜂女王|11,9',
+      '417|帕奇利兹|Pachirisu|paqilizi|pqlz|帕奇利兹|4',
+      '418|泳圈鼬|Buizel|yongquanyou|yqy|泳圈鼬|2',
+      '419|浮潜鼬|Floatzel|fuqianyou|fqy|浮潜鼬|2',
+      '420|樱花宝|Cherubi|yinghuabao|yhb|樱花宝|3',
+      '421|樱花儿|Cherrim|yinghuaer|yhe|樱花儿|3',
+      '422|无壳海兔|Shellos|wukehaitu|wkht|无壳海兔|2',
+      '423|海兔兽|Gastrodon|haitushou|hts|海兔兽|2,8',
+      '424|双尾怪手|Ambipom|shuangweiguaishou|swgs|双尾怪手|0',
+      '425|飘飘球|Drifloon|piaopiaoqiu|ppq|飘飘球|13,9',
+      '426|随风球|Drifblim|suifengqiu|sfq|随风球|13,9',
+      '427|卷卷耳|Buneary|juanjuaner|jje|卷卷耳|0',
+      '428|长耳兔|Lopunny|changertu|cet|长耳兔|0|超级长耳兔|0,6',
+      '429|梦妖魔|Mismagius|mengyaomo|mym|梦妖魔|13',
+      '430|乌鸦头头|Honchkrow|wuyatoutou|wytt|乌鸦头头|15,9',
+      '431|魅力喵|Glameow|meilimiao|mlm|魅力喵|0',
+      '432|东施喵|Purugly|dongshimiao|dsm|东施喵|0',
+      '433|铃铛响|Chingling|lingdangxiang|ldx|铃铛响|10',
+      '434|臭鼬噗|Stunky|chouyoupu|cyp|臭鼬噗|7,15',
+      '435|坦克臭鼬|Skuntank|tankechouyou|tkcy|坦克臭鼬|7,15',
+      '436|铜镜怪|Bronzor|tongjingguai|tjg|铜镜怪|16,10',
+      '437|青铜钟|Bronzong|qingtongzhong|qtz|青铜钟|16,10',
+      '438|盆才怪|Bonsly|pencaiguai|pcg|盆才怪|12',
+      '439|魔尼尼|Mime Jr.|monini|mnn|魔尼尼|10,17',
+      '440|小福蛋|Happiny|xiaofudan|xfd|小福蛋|0',
+      '441|聒噪鸟|Chatot|guozaoniao|gzn|聒噪鸟|0,9',
+      '442|花岩怪|Spiritomb|huayanguai|hyg|花岩怪|13,15',
+      '443|圆陆鲨|Gible|yuanlusha|yls|圆陆鲨|14,8',
+      '444|尖牙陆鲨|Gabite|jianyalusha|jyls|尖牙陆鲨|14,8',
+      '445|烈咬陆鲨|Garchomp|lieyaolusha|lyls|烈咬陆鲨|14,8|超级烈咬陆鲨|14,8|超级烈咬陆鲨Z|14',
+      '446|小卡比兽|Munchlax|xiaokabishou|xkbs|小卡比兽|0',
+      '447|利欧路|Riolu|lioulu|lol|利欧路|6',
+      '448|路卡利欧|Lucario|lukaliou|lklo|路卡利欧|6,16|超级路卡利欧|6,16',
+      '449|沙河马|Hippopotas|shahema|shm|沙河马|8',
+      '450|河马兽|Hippowdon|hemashou|hms|河马兽|8',
+      '451|钳尾蝎|Skorupi|qianweixie|qwx|钳尾蝎|7,11',
+      '452|龙王蝎|Drapion|longwangxie|lwx|龙王蝎|7,15',
+      '453|不良蛙|Croagunk|buliangwa|blw|不良蛙|7,6',
+      '454|毒骷蛙|Toxicroak|dukuwa|dkw|毒骷蛙|7,6',
+      '455|尖牙笼|Carnivine|jianyalong|jyl|尖牙笼|3',
+      '456|荧光鱼|Finneon|yingguangyu|ygy|荧光鱼|2',
+      '457|霓虹鱼|Lumineon|nihongyu|nhy|霓虹鱼|2',
+      '458|小球飞鱼|Mantyke|xiaoqiufeiyu|xqfy|小球飞鱼|2,9',
+      '459|雪笠怪|Snover|xueliguai|xlg|雪笠怪|3,5',
+      '460|暴雪王|Abomasnow|baoxuewang|bxw|暴雪王|3,5|超级暴雪王|3,5',
+      '461|玛狃拉|Weavile|maniula|mnl|玛狃拉|15,5',
+      '462|自爆磁怪|Magnezone|zibaociguai|zbcg|自爆磁怪|4,16',
+      '463|大舌舔|Lickilicky|dashetian|dst|大舌舔|0',
+      '464|超甲狂犀|Rhyperior|chaojiakuangxi|cjkx|超甲狂犀|8,12',
+      '465|巨蔓藤|Tangrowth|jumanteng|jmt|巨蔓藤|3',
+      '466|电击魔兽|Electivire|dianjimoshou|djms|电击魔兽|4',
+      '467|鸭嘴炎兽|Magmortar|yazuiyanshou|yzys|鸭嘴炎兽|1',
+      '468|波克基斯|Togekiss|bokejisi|bkjs|波克基斯|17,9',
+      '469|远古巨蜓|Yanmega|yuangujuting|ygjt|远古巨蜓|11,9',
+      '470|叶伊布|Leafeon|yeyibu|yyb|叶伊布|3',
+      '471|冰伊布|Glaceon|bingyibu|byb|冰伊布|5',
+      '472|天蝎王|Gliscor|tianxiewang|txw|天蝎王|8,9',
+      '473|象牙猪|Mamoswine|xiangyazhu|xyz|象牙猪|5,8',
+      '474|多边兽乙型|Porygon-Z|duobianshouyixing|dbsyx|多边兽乙型|0',
+      '475|艾路雷朵|Gallade|ailuleiduo|alld|艾路雷朵|10,6|超级艾路雷朵|10,6',
+      '476|大朝北鼻|Probopass|dachaobeibi|dcbb|大朝北鼻|12,16',
+      '477|黑夜魔灵|Dusknoir|heiyemoling|hyml|黑夜魔灵|13',
+      '478|雪妖女|Froslass|xueyaon|xyn|雪妖女|5,13|超级雪妖女|5,13',
+      '479|洛托姆|Rotom|luotuomu|ltm|洛托姆|4,13|洛托姆（加热的样子）|4,1|洛托姆（清洗的样子）|4,2|洛托姆（结冰的样子）|4,5|洛托姆（旋转的样子）|4,9|洛托姆（切割的样子）|4,3',
+      '480|由克希|Uxie|youkexi|ykx|由克希|10',
+      '481|艾姆利多|Mesprit|aimuliduo|amld|艾姆利多|10',
+      '482|亚克诺姆|Azelf|yakenuomu|yknm|亚克诺姆|10',
+      '483|帝牙卢卡|Dialga|diyaluka|dylk|帝牙卢卡|16,14|帝牙卢卡（起源形态）|16,14',
+      '484|帕路奇亚|Palkia|paluqiya|plqy|帕路奇亚|2,14|帕路奇亚（起源形态）|2,14',
+      '485|席多蓝恩|Heatran|xiduolanen|xdle|席多蓝恩|1,16|超级席多蓝恩|1,16',
+      '486|雷吉奇卡斯|Regigigas|leijiqikasi|ljqks|雷吉奇卡斯|0',
+      '487|骑拉帝纳|Giratina|qiladina|qldn|骑拉帝纳|13,14|骑拉帝纳（起源形态）|13,14',
+      '488|克雷色利亚|Cresselia|keleiseliya|klsly|克雷色利亚|10',
+      '489|霏欧纳|Phione|feiouna|fon|霏欧纳|2',
+      '490|玛纳霏|Manaphy|manafei|mnf|玛纳霏|2',
+      '491|达克莱伊|Darkrai|dakelaiyi|dkly|达克莱伊|15|超级达克莱伊|15',
+      '492|谢米|Shaymin|xiemi|xm|谢米|3|谢米（天空形态）|3,9',
+      '493|阿尔宙斯|Arceus|aerzhousi|aezs|阿尔宙斯|0',
+      '494|比克提尼|Victini|biketini|bktn|比克提尼|10,1',
+      '495|藤藤蛇|Snivy|tengtengshe|tts|藤藤蛇|3',
+      '496|青藤蛇|Servine|qingtengshe|qts|青藤蛇|3',
+      '497|君主蛇|Serperior|junzhushe|jzs|君主蛇|3',
+      '498|暖暖猪|Tepig|nuannuanzhu|nnz|暖暖猪|1',
+      '499|炒炒猪|Pignite|chaochaozhu|ccz|炒炒猪|1,6',
+      '500|炎武王|Emboar|yanwuwang|yww|炎武王|1,6|超级炎武王|1,6',
+      '501|水水獭|Oshawott|shuishuita|sst|水水獭|2',
+      '502|双刃丸|Dewott|shuangrenwan|srw|双刃丸|2',
+      '503|大剑鬼|Samurott|dajiangui|djg|大剑鬼|2|大剑鬼（洗翠的样子）|2,15',
+      '504|探探鼠|Patrat|tantanshu|tts|探探鼠|0',
+      '505|步哨鼠|Watchog|bushaoshu|bss|步哨鼠|0',
+      '506|小约克|Lillipup|xiaoyueke|xyk|小约克|0',
+      '507|哈约克|Herdier|hayueke|hyk|哈约克|0',
+      '508|长毛狗|Stoutland|changmaogou|cmg|长毛狗|0',
+      '509|扒手猫|Purrloin|pashoumao|psm|扒手猫|15',
+      '510|酷豹|Liepard|kubao|kb|酷豹|15',
+      '511|花椰猴|Pansage|huayehou|hyh|花椰猴|3',
+      '512|花椰猿|Simisage|huayeyuan|hyy|花椰猿|3',
+      '513|爆香猴|Pansear|baoxianghou|bxh|爆香猴|1',
+      '514|爆香猿|Simisear|baoxiangyuan|bxy|爆香猿|1',
+      '515|冷水猴|Panpour|lengshuihou|lsh|冷水猴|2',
+      '516|冷水猿|Simipour|lengshuiyuan|lsy|冷水猿|2',
+      '517|食梦梦|Munna|shimengmeng|smm|食梦梦|10',
+      '518|梦梦蚀|Musharna|mengmengshi|mms|梦梦蚀|10',
+      '519|豆豆鸽|Pidove|doudouge|ddg|豆豆鸽|0,9',
+      '520|咕咕鸽|Tranquill|guguge|ggg|咕咕鸽|0,9',
+      '521|高傲雉鸡|Unfezant|gaoaozhiji|gazj|高傲雉鸡|0,9',
+      '522|斑斑马|Blitzle|banbanma|bbm|斑斑马|4',
+      '523|雷电斑马|Zebstrika|leidianbanma|ldbm|雷电斑马|4',
+      '524|石丸子|Roggenrola|shiwanzi|swz|石丸子|12',
+      '525|地幔岩|Boldore|dimanyan|dmy|地幔岩|12',
+      '526|庞岩怪|Gigalith|pangyanguai|pyg|庞岩怪|12',
+      '527|滚滚蝙蝠|Woobat|gungunbianfu|ggbf|滚滚蝙蝠|10,9',
+      '528|心蝙蝠|Swoobat|xinbianfu|xbf|心蝙蝠|10,9',
+      '529|螺钉地鼠|Drilbur|luodingdishu|ldds|螺钉地鼠|8',
+      '530|龙头地鼠|Excadrill|longtoudishu|ltds|龙头地鼠|8,16|超级龙头地鼠|8,16',
+      '531|差不多娃娃|Audino|chabuduowawa|cbdww|差不多娃娃|0|超级差不多娃娃|0,17',
+      '532|搬运小匠|Timburr|banyunxiaojiang|byxj|搬运小匠|6',
+      '533|铁骨土人|Gurdurr|tieguturen|tgtr|铁骨土人|6',
+      '534|修建老匠|Conkeldurr|xiujianlaojiang|xjlj|修建老匠|6',
+      '535|圆蝌蚪|Tympole|yuankedou|ykd|圆蝌蚪|2',
+      '536|蓝蟾蜍|Palpitoad|lanchanchu|lcc|蓝蟾蜍|2,8',
+      '537|蟾蜍王|Seismitoad|chanchuwang|ccw|蟾蜍王|2,8',
+      '538|投摔鬼|Throh|toushuaigui|tsg|投摔鬼|6',
+      '539|打击鬼|Sawk|dajigui|djg|打击鬼|6',
+      '540|虫宝包|Sewaddle|chongbaobao|cbb|虫宝包|11,3',
+      '541|宝包茧|Swadloon|baobaojian|bbj|宝包茧|11,3',
+      '542|保姆虫|Leavanny|baomuchong|bmc|保姆虫|11,3',
+      '543|百足蜈蚣|Venipede|baizuwugong|bzwg|百足蜈蚣|11,7',
+      '544|车轮球|Whirlipede|chelunqiu|clq|车轮球|11,7',
+      '545|蜈蚣王|Scolipede|wugongwang|wgw|蜈蚣王|11,7|超级蜈蚣王|11,7',
+      '546|木棉球|Cottonee|mumianqiu|mmq|木棉球|3,17',
+      '547|风妖精|Whimsicott|fengyaojing|fyj|风妖精|3,17',
+      '548|百合根娃娃|Petilil|baihegenwawa|bhgww|百合根娃娃|3',
+      '549|裙儿小姐|Lilligant|qunerxiaojie|qexj|裙儿小姐|3|裙儿小姐（洗翠的样子）|3,6',
+      '550|野蛮鲈鱼|Basculin|yemanluyu|ymly|野蛮鲈鱼|2|野蛮鲈鱼（蓝条纹的样子）|2|野蛮鲈鱼（白条纹的样子）|2',
+      '551|黑眼鳄|Sandile|heiyane|hye|黑眼鳄|8,15',
+      '552|混混鳄|Krokorok|hunhune|hhe|混混鳄|8,15',
+      '553|流氓鳄|Krookodile|liumange|lme|流氓鳄|8,15',
+      '554|火红不倒翁|Darumaka|huohongbudaoweng|hhbdw|火红不倒翁|1|火红不倒翁（伽勒尔的样子）|5',
+      '555|达摩狒狒|Darmanitan|damofeifei|dmff|达摩狒狒|1|达摩狒狒（达摩模式）|1,10|达摩狒狒（普通模式）|5|达摩狒狒（达摩模式）|5,1',
+      '556|沙铃仙人掌|Maractus|shalingxianrenzhang|slxrz|沙铃仙人掌|3',
+      '557|石居蟹|Dwebble|shijuxie|sjx|石居蟹|11,12',
+      '558|岩殿居蟹|Crustle|yandianjuxie|ydjx|岩殿居蟹|11,12',
+      '559|滑滑小子|Scraggy|huahuaxiaozi|hhxz|滑滑小子|15,6',
+      '560|头巾混混|Scrafty|toujinhunhun|tjhh|头巾混混|15,6|超级头巾混混|15,6',
+      '561|象征鸟|Sigilyph|xiangzhengniao|xzn|象征鸟|10,9',
+      '562|哭哭面具|Yamask|kukumianju|kkmj|哭哭面具|13|哭哭面具（伽勒尔的样子）|8,13',
+      '563|迭失棺|Cofagrigus|dieshiguan|dsg|迭失棺|13',
+      '564|原盖海龟|Tirtouga|yuangaihaigui|yghg|原盖海龟|2,12',
+      '565|肋骨海龟|Carracosta|leiguhaigui|lghg|肋骨海龟|2,12',
+      '566|始祖小鸟|Archen|shizuxiaoniao|szxn|始祖小鸟|12,9',
+      '567|始祖大鸟|Archeops|shizudaniao|szdn|始祖大鸟|12,9',
+      '568|破破袋|Trubbish|popodai|ppd|破破袋|7',
+      '569|灰尘山|Garbodor|huichenshan|hcs|灰尘山|7|灰尘山（超极巨化的样子）|7',
+      '570|索罗亚|Zorua|suoluoya|sly|索罗亚|15|索罗亚（洗翠的样子）|0,13',
+      '571|索罗亚克|Zoroark|suoluoyake|slyk|索罗亚克|15|索罗亚克（洗翠的样子）|0,13',
+      '572|泡沫栗鼠|Minccino|paomolishu|pmls|泡沫栗鼠|0',
+      '573|奇诺栗鼠|Cinccino|qinuolishu|qnls|奇诺栗鼠|0',
+      '574|哥德宝宝|Gothita|gedebaobao|gdbb|哥德宝宝|10',
+      '575|哥德小童|Gothorita|gedexiaotong|gdxt|哥德小童|10',
+      '576|哥德小姐|Gothitelle|gedexiaojie|gdxj|哥德小姐|10',
+      '577|单卵细胞球|Solosis|danluanxibaoqiu|dlxbq|单卵细胞球|10',
+      '578|双卵细胞球|Duosion|shuangluanxibaoqiu|slxbq|双卵细胞球|10',
+      '579|人造细胞卵|Reuniclus|renzaoxibaoluan|rzxbl|人造细胞卵|10',
+      '580|鸭宝宝|Ducklett|yabaobao|ybb|鸭宝宝|2,9',
+      '581|舞天鹅|Swanna|wutiane|wte|舞天鹅|2,9',
+      '582|迷你冰|Vanillite|minibing|mnb|迷你冰|5',
+      '583|多多冰|Vanillish|duoduobing|ddb|多多冰|5',
+      '584|双倍多多冰|Vanilluxe|shuangbeiduoduobing|sbddb|双倍多多冰|5',
+      '585|四季鹿|Deerling|sijilu|sjl|四季鹿|0,3',
+      '586|萌芽鹿|Sawsbuck|mengyalu|myl|萌芽鹿|0,3',
+      '587|电飞鼠|Emolga|dianfeishu|dfs|电飞鼠|4,9',
+      '588|盖盖虫|Karrablast|gaigaichong|ggc|盖盖虫|11',
+      '589|骑士蜗牛|Escavalier|qishiwoniu|qswn|骑士蜗牛|11,16',
+      '590|哎呀球菇|Foongus|aiyaqiugu|ayqg|哎呀球菇|3,7',
+      '591|败露球菇|Amoonguss|bailuqiugu|blqg|败露球菇|3,7',
+      '592|轻飘飘|Frillish|qingpiaopiao|qpp|轻飘飘|2,13',
+      '593|胖嘟嘟|Jellicent|pangdudu|pdd|胖嘟嘟|2,13',
+      '594|保姆曼波|Alomomola|baomumanbo|bmmb|保姆曼波|2',
+      '595|电电虫|Joltik|diandianchong|ddc|电电虫|11,4',
+      '596|电蜘蛛|Galvantula|dianzhizhu|dzz|电蜘蛛|11,4',
+      '597|种子铁球|Ferroseed|zhongzitieqiu|zztq|种子铁球|3,16',
+      '598|坚果哑铃|Ferrothorn|jianguoyaling|jgyl|坚果哑铃|3,16',
+      '599|齿轮儿|Klink|chiluner|cle|齿轮儿|16',
+      '600|齿轮组|Klang|chilunzu|clz|齿轮组|16',
+      '601|齿轮怪|Klinklang|chilunguai|clg|齿轮怪|16',
+      '602|麻麻小鱼|Tynamo|mamaxiaoyu|mmxy|麻麻小鱼|4',
+      '603|麻麻鳗|Eelektrik|mamaman|mmm|麻麻鳗|4',
+      '604|麻麻鳗鱼王|Eelektross|mamamanyuwang|mmmyw|麻麻鳗鱼王|4|超级麻麻鳗鱼王|4',
+      '605|小灰怪|Elgyem|xiaohuiguai|xhg|小灰怪|10',
+      '606|大宇怪|Beheeyem|dayuguai|dyg|大宇怪|10',
+      '607|烛光灵|Litwick|zhuguangling|zgl|烛光灵|13,1',
+      '608|灯火幽灵|Lampent|denghuoyouling|dhyl|灯火幽灵|13,1',
+      '609|水晶灯火灵|Chandelure|shuijingdenghuoling|sjdhl|水晶灯火灵|13,1|超级水晶灯火灵|13,1',
+      '610|牙牙|Axew|yaya|yy|牙牙|14',
+      '611|斧牙龙|Fraxure|fuyalong|fyl|斧牙龙|14',
+      '612|双斧战龙|Haxorus|shuangfuzhanlong|sfzl|双斧战龙|14',
+      '613|喷嚏熊|Cubchoo|pentixiong|ptx|喷嚏熊|5',
+      '614|冻原熊|Beartic|dongyuanxiong|dyx|冻原熊|5',
+      '615|几何雪花|Cryogonal|jihexuehua|jhxh|几何雪花|5',
+      '616|小嘴蜗|Shelmet|xiaozuiwo|xzw|小嘴蜗|11',
+      '617|敏捷虫|Accelgor|minjiechong|mjc|敏捷虫|11',
+      '618|泥巴鱼|Stunfisk|nibayu|nby|泥巴鱼|8,4|泥巴鱼（伽勒尔的样子）|8,16',
+      '619|功夫鼬|Mienfoo|gongfuyou|gfy|功夫鼬|6',
+      '620|师父鼬|Mienshao|shifuyou|sfy|师父鼬|6',
+      '621|赤面龙|Druddigon|chimianlong|cml|赤面龙|14',
+      '622|泥偶小人|Golett|niouxiaoren|noxr|泥偶小人|8,13',
+      '623|泥偶巨人|Golurk|nioujuren|nojr|泥偶巨人|8,13|超级泥偶巨人|8,13',
+      '624|驹刀小兵|Pawniard|judaoxiaobing|jdxb|驹刀小兵|15,16',
+      '625|劈斩司令|Bisharp|pizhansiling|pzsl|劈斩司令|15,16',
+      '626|爆炸头水牛|Bouffalant|baozhatoushuiniu|bztsn|爆炸头水牛|0',
+      '627|毛头小鹰|Rufflet|maotouxiaoying|mtxy|毛头小鹰|0,9',
+      '628|勇士雄鹰|Braviary|yongshixiongying|ysxy|勇士雄鹰|0,9|勇士雄鹰（洗翠的样子）|10,9',
+      '629|秃鹰丫头|Vullaby|tuyingyatou|tyyt|秃鹰丫头|15,9',
+      '630|秃鹰娜|Mandibuzz|tuyingna|tyn|秃鹰娜|15,9',
+      '631|熔蚁兽|Heatmor|rongyishou|rys|熔蚁兽|1',
+      '632|铁蚁|Durant|tieyi|ty|铁蚁|11,16',
+      '633|单首龙|Deino|danshoulong|dsl|单首龙|15,14',
+      '634|双首暴龙|Zweilous|shuangshoubaolong|ssbl|双首暴龙|15,14',
+      '635|三首恶龙|Hydreigon|sanshouelong|ssel|三首恶龙|15,14',
+      '636|燃烧虫|Larvesta|ranshaochong|rsc|燃烧虫|11,1',
+      '637|火神蛾|Volcarona|huoshene|hse|火神蛾|11,1',
+      '638|勾帕路翁|Cobalion|goupaluweng|gplw|勾帕路翁|16,6',
+      '639|代拉基翁|Terrakion|dailajiweng|dljw|代拉基翁|12,6',
+      '640|毕力吉翁|Virizion|bilijiweng|bljw|毕力吉翁|3,6',
+      '641|龙卷云|Tornadus|longjuanyun|ljy|龙卷云|9|龙卷云（灵兽形态）|9',
+      '642|雷电云|Thundurus|leidianyun|ldy|雷电云|4,9|雷电云（灵兽形态）|4,9',
+      '643|莱希拉姆|Reshiram|laixilamu|lxlm|莱希拉姆|14,1',
+      '644|捷克罗姆|Zekrom|jiekeluomu|jklm|捷克罗姆|14,4',
+      '645|土地云|Landorus|tudiyun|tdy|土地云|8,9|土地云（灵兽形态）|8,9',
+      '646|酋雷姆|Kyurem|qiuleimu|qlm|酋雷姆|14,5|黑酋雷姆|14,5|白酋雷姆|14,5',
+      '647|凯路迪欧|Keldeo|kailudiou|kldo|凯路迪欧|2,6|凯路迪欧（觉悟的样子）|2,6',
+      '648|美洛耶塔|Meloetta|meiluoyeta|mlyt|美洛耶塔|0,10|美洛耶塔（步舞形态）|0,6',
+      '649|盖诺赛克特|Genesect|gainuosaikete|gnskt|盖诺赛克特|11,16',
+      '650|哈力栗|Chespin|halili|hll|哈力栗|3',
+      '651|胖胖哈力|Quilladin|pangpanghali|pphl|胖胖哈力|3',
+      '652|布里卡隆|Chesnaught|bulikalong|blkl|布里卡隆|3,6|超级布里卡隆|3,6',
+      '653|火狐狸|Fennekin|huohuli|hhl|火狐狸|1',
+      '654|长尾火狐|Braixen|changweihuohu|cwhh|长尾火狐|1',
+      '655|妖火红狐|Delphox|yaohuohonghu|yhhh|妖火红狐|1,10|超级妖火红狐|1,10',
+      '656|呱呱泡蛙|Froakie|guaguapaowa|ggpw|呱呱泡蛙|2',
+      '657|呱头蛙|Frogadier|guatouwa|gtw|呱头蛙|2',
+      '658|甲贺忍蛙|Greninja|jiaherenwa|jhrw|甲贺忍蛙|2,15|甲贺忍蛙（羁绊的样子）|2,15|超级甲贺忍蛙|2,15',
+      '659|掘掘兔|Bunnelby|juejuetu|jjt|掘掘兔|0',
+      '660|掘地兔|Diggersby|jueditu|jdt|掘地兔|0,8',
+      '661|小箭雀|Fletchling|xiaojianque|xjq|小箭雀|0,9',
+      '662|火箭雀|Fletchinder|huojianque|hjq|火箭雀|1,9',
+      '663|烈箭鹰|Talonflame|liejianying|ljy|烈箭鹰|1,9',
+      '664|粉蝶虫|Scatterbug|fendiechong|fdc|粉蝶虫|11',
+      '665|粉蝶蛹|Spewpa|fendieyong|fdy|粉蝶蛹|11',
+      '666|彩粉蝶|Vivillon|caifendie|cfd|彩粉蝶|11,9',
+      '667|小狮狮|Litleo|xiaoshishi|xss|小狮狮|1,0',
+      '668|火炎狮|Pyroar|huoyanshi|hys|火炎狮|1,0|超级火炎狮|1,0',
+      '669|花蓓蓓|Flabébé|huabeibei|hbb|花蓓蓓|17',
+      '670|花叶蒂|Floette|huayedi|hyd|花叶蒂|17|花叶蒂（永恒之花）|17|超级花叶蒂|17',
+      '671|花洁夫人|Florges|huajiefuren|hjfr|花洁夫人|17',
+      '672|坐骑小羊|Skiddo|zuoqixiaoyang|zqxy|坐骑小羊|3',
+      '673|坐骑山羊|Gogoat|zuoqishanyang|zqsy|坐骑山羊|3',
+      '674|顽皮熊猫|Pancham|wanpixiongmao|wpxm|顽皮熊猫|6',
+      '675|霸道熊猫|Pangoro|badaoxiongmao|bdxm|霸道熊猫|6,15',
+      '676|多丽米亚|Furfrou|duolimiya|dlmy|多丽米亚|0',
+      '677|妙喵|Espurr|miaomiao|mm|妙喵|10',
+      '678|超能妙喵|Meowstic|chaonengmiaomiao|cnmm|超能妙喵|10|超能妙喵（雌性的样子）|10|超级超能妙喵|10|超级超能妙喵|10',
+      '679|独剑鞘|Honedge|dujianqiao|djq|独剑鞘|16,13',
+      '680|双剑鞘|Doublade|shuangjianqiao|sjq|双剑鞘|16,13',
+      '681|坚盾剑怪|Aegislash|jiandunjianguai|jdjg|坚盾剑怪|16,13|坚盾剑怪（刀剑形态）|16,13',
+      '682|粉香香|Spritzee|fenxiangxiang|fxx|粉香香|17',
+      '683|芳香精|Aromatisse|fangxiangjing|fxj|芳香精|17',
+      '684|绵绵泡芙|Swirlix|mianmianpaofu|mmpf|绵绵泡芙|17',
+      '685|胖甜妮|Slurpuff|pangtianni|ptn|胖甜妮|17',
+      '686|好啦鱿|Inkay|haolayou|hly|好啦鱿|15,10',
+      '687|乌贼王|Malamar|wuzeiwang|wzw|乌贼王|15,10|超级乌贼王|15,10',
+      '688|龟脚脚|Binacle|guijiaojiao|gjj|龟脚脚|12,2',
+      '689|龟足巨铠|Barbaracle|guizujukai|gzjk|龟足巨铠|12,2|超级龟足巨铠|12,6',
+      '690|垃垃藻|Skrelp|lalazao|llz|垃垃藻|7,2',
+      '691|毒藻龙|Dragalge|duzaolong|dzl|毒藻龙|7,14|超级毒藻龙|7,14',
+      '692|铁臂枪虾|Clauncher|tiebiqiangxia|tbqx|铁臂枪虾|2',
+      '693|钢炮臂虾|Clawitzer|gangpaobixia|gpbx|钢炮臂虾|2',
+      '694|伞电蜥|Helioptile|sandianxi|sdx|伞电蜥|4,0',
+      '695|光电伞蜥|Heliolisk|guangdiansanxi|gdsx|光电伞蜥|4,0',
+      '696|宝宝暴龙|Tyrunt|baobaobaolong|bbbl|宝宝暴龙|12,14',
+      '697|怪颚龙|Tyrantrum|guaielong|gel|怪颚龙|12,14',
+      '698|冰雪龙|Amaura|bingxuelong|bxl|冰雪龙|12,5',
+      '699|冰雪巨龙|Aurorus|bingxuejulong|bxjl|冰雪巨龙|12,5',
+      '700|仙子伊布|Sylveon|xianziyibu|xzyb|仙子伊布|17',
+      '701|摔角鹰人|Hawlucha|shuaijiaoyingren|sjyr|摔角鹰人|6,9|超级摔角鹰人|6,9',
+      '702|咚咚鼠|Dedenne|dongdongshu|dds|咚咚鼠|4,17',
+      '703|小碎钻|Carbink|xiaosuizuan|xsz|小碎钻|12,17',
+      '704|黏黏宝|Goomy|niannianbao|nnb|黏黏宝|14',
+      '705|黏美儿|Sliggoo|nianmeier|nme|黏美儿|14|黏美儿（洗翠的样子）|16,14',
+      '706|黏美龙|Goodra|nianmeilong|nml|黏美龙|14|黏美龙（洗翠的样子）|16,14',
+      '707|钥圈儿|Klefki|yaoquaner|yqe|钥圈儿|16,17',
+      '708|小木灵|Phantump|xiaomuling|xml|小木灵|13,3',
+      '709|朽木妖|Trevenant|xiumuyao|xmy|朽木妖|13,3',
+      '710|南瓜精|Pumpkaboo|nanguajing|ngj|南瓜精|13,3|南瓜精（小尺寸）|13,3|南瓜精（大尺寸）|13,3|南瓜精（特大尺寸）|13,3',
+      '711|南瓜怪人|Gourgeist|nanguaguairen|nggr|南瓜怪人|13,3|南瓜怪人（小尺寸）|13,3|南瓜怪人（大尺寸）|13,3|南瓜怪人（特大尺寸）|13,3',
+      '712|冰宝|Bergmite|bingbao|bb|冰宝|5',
+      '713|冰岩怪|Avalugg|bingyanguai|byg|冰岩怪|5|冰岩怪（洗翠的样子）|5,12',
+      '714|嗡蝠|Noibat|wengfu|wf|嗡蝠|9,14',
+      '715|音波龙|Noivern|yinbolong|ybl|音波龙|9,14',
+      '716|哲尔尼亚斯|Xerneas|zheerniyasi|zenys|哲尔尼亚斯|17',
+      '717|伊裴尔塔尔|Yveltal|yipeiertaer|ypete|伊裴尔塔尔|15,9',
+      '718|基格尔德|Zygarde|jigeerde|jged|基格尔德|14,8|基格尔德（完全体形态）|14,8|基格尔德（10%形态）|14,8|超级基格尔德|14,8',
+      '719|蒂安希|Diancie|dianxi|dax|蒂安希|12,17|超级蒂安希|12,17',
+      '720|胡帕|Hoopa|hupa|hp|胡帕|10,13|胡帕（解放形态）|10,15',
+      '721|波尔凯尼恩|Volcanion|boerkainien|bekne|波尔凯尼恩|1,2',
+      '722|木木枭|Rowlet|mumuxiao|mmx|木木枭|3,9',
+      '723|投羽枭|Dartrix|touyuxiao|tyx|投羽枭|3,9',
+      '724|狙射树枭|Decidueye|jusheshuxiao|jssx|狙射树枭|3,13|狙射树枭（洗翠的样子）|3,6',
+      '725|火斑喵|Litten|huobanmiao|hbm|火斑喵|1',
+      '726|炎热喵|Torracat|yanremiao|yrm|炎热喵|1',
+      '727|炽焰咆哮虎|Incineroar|chiyanpaoxiaohu|cypxh|炽焰咆哮虎|1,15',
+      '728|球球海狮|Popplio|qiuqiuhaishi|qqhs|球球海狮|2',
+      '729|花漾海狮|Brionne|huayanghaishi|hyhs|花漾海狮|2',
+      '730|西狮海壬|Primarina|xishihairen|xshr|西狮海壬|2,17',
+      '731|小笃儿|Pikipek|xiaoduer|xde|小笃儿|0,9',
+      '732|喇叭啄鸟|Trumbeak|labazhuoniao|lbzn|喇叭啄鸟|0,9',
+      '733|铳嘴大鸟|Toucannon|chongzuidaniao|czdn|铳嘴大鸟|0,9',
+      '734|猫鼬少|Yungoos|maoyoushao|mys|猫鼬少|0',
+      '735|猫鼬探长|Gumshoos|maoyoutanchang|mytc|猫鼬探长|0',
+      '736|强颚鸡母虫|Grubbin|qiangejimuchong|qejmc|强颚鸡母虫|11',
+      '737|虫电宝|Charjabug|chongdianbao|cdb|虫电宝|11,4',
+      '738|锹农炮虫|Vikavolt|qiaonongpaochong|qnpc|锹农炮虫|11,4',
+      '739|好胜蟹|Crabrawler|haoshengxie|hsx|好胜蟹|6',
+      '740|好胜毛蟹|Crabominable|haoshengmaoxie|hsmx|好胜毛蟹|6,5|超级好胜毛蟹|6,5',
+      '741|花舞鸟|Oricorio|huawuniao|hwn|花舞鸟|1,9|花舞鸟（啦啦队风格）|4,9|花舞鸟（呼啦风格）|10,9|花舞鸟（宅宅风格）|13,9',
+      '742|萌虻|Cutiefly|mengmeng|mm|萌虻|11,17',
+      '743|蝶结萌虻|Ribombee|diejiemengmeng|djmm|蝶结萌虻|11,17',
+      '744|岩狗狗|Rockruff|yangougou|ygg|岩狗狗|12',
+      '745|鬃岩狼人|Lycanroc|zongyanlangren|zylr|鬃岩狼人|12|鬃岩狼人（黑夜的样子）|12|鬃岩狼人（黄昏的样子）|12',
+      '746|弱丁鱼|Wishiwashi|ruodingyu|rdy|弱丁鱼|2|弱丁鱼（鱼群的样子）|2',
+      '747|好坏星|Mareanie|haohuaixing|hhx|好坏星|7,2',
+      '748|超坏星|Toxapex|chaohuaixing|chx|超坏星|7,2',
+      '749|泥驴仔|Mudbray|nilzai|nlz|泥驴仔|8',
+      '750|重泥挽马|Mudsdale|zhongniwanma|znwm|重泥挽马|8',
+      '751|滴蛛|Dewpider|dizhu|dz|滴蛛|2,11',
+      '752|滴蛛霸|Araquanid|dizhuba|dzb|滴蛛霸|2,11',
+      '753|伪螳草|Fomantis|weitangcao|wtc|伪螳草|3',
+      '754|兰螳花|Lurantis|lantanghua|lth|兰螳花|3',
+      '755|睡睡菇|Morelull|shuishuigu|ssg|睡睡菇|3,17',
+      '756|灯罩夜菇|Shiinotic|dengzhaoyegu|dzyg|灯罩夜菇|3,17',
+      '757|夜盗火蜥|Salandit|yedaohuoxi|ydhx|夜盗火蜥|7,1',
+      '758|焰后蜥|Salazzle|yanhouxi|yhx|焰后蜥|7,1',
+      '759|童偶熊|Stufful|tongouxiong|tox|童偶熊|0,6',
+      '760|穿着熊|Bewear|chuanzhexiong|czx|穿着熊|0,6',
+      '761|甜竹竹|Bounsweet|tianzhuzhu|tzz|甜竹竹|3',
+      '762|甜舞妮|Steenee|tianwuni|twn|甜舞妮|3',
+      '763|甜冷美后|Tsareena|tianlengmeihou|tlmh|甜冷美后|3',
+      '764|花疗环环|Comfey|hualiaohuanhuan|hlhh|花疗环环|17',
+      '765|智挥猩|Oranguru|zhihuixing|zhx|智挥猩|0,10',
+      '766|投掷猴|Passimian|touzhihou|tzh|投掷猴|6',
+      '767|胆小虫|Wimpod|danxiaochong|dxc|胆小虫|11,2',
+      '768|具甲武者|Golisopod|jujiawuzhe|jjwz|具甲武者|11,2|超级具甲武者|11,16',
+      '769|沙丘娃|Sandygast|shaqiuwa|sqw|沙丘娃|13,8',
+      '770|噬沙堡爷|Palossand|shishabaoye|ssby|噬沙堡爷|13,8',
+      '771|拳海参|Pyukumuku|quanhaishen|qhs|拳海参|2',
+      '772|属性：空|Type: Null|shuxingkong|sxk|属性：空|0',
+      '773|银伴战兽|Silvally|yinbanzhanshou|ybzs|银伴战兽|0',
+      '774|小陨星|Minior|xiaoyunxing|xyx|小陨星|12,9',
+      '775|树枕尾熊|Komala|shuzhenweixiong|szwx|树枕尾熊|0',
+      '776|爆焰龟兽|Turtonator|baoyanguishou|bygs|爆焰龟兽|1,14',
+      '777|托戈德玛尔|Togedemaru|tuogedemaer|tgdme|托戈德玛尔|4,16',
+      '778|谜拟丘|Mimikyu|miniqiu|mnq|谜拟丘|13,17',
+      '779|磨牙彩皮鱼|Bruxish|moyacaipiyu|mycpy|磨牙彩皮鱼|2,10',
+      '780|老翁龙|Drampa|laowenglong|lwl|老翁龙|0,14|超级老翁龙|0,14',
+      '781|破破舵轮|Dhelmise|popoduolun|ppdl|破破舵轮|13,3',
+      '782|心鳞宝|Jangmo-o|xinlinbao|xlb|心鳞宝|14',
+      '783|鳞甲龙|Hakamo-o|linjialong|ljl|鳞甲龙|14,6',
+      '784|杖尾鳞甲龙|Kommo-o|zhangweilinjialong|zwljl|杖尾鳞甲龙|14,6',
+      '785|卡璞・鸣鸣|Tapu Koko|kapumingming|kpmm|卡璞・鸣鸣|4,17',
+      '786|卡璞・蝶蝶|Tapu Lele|kapudiedie|kpdd|卡璞・蝶蝶|10,17',
+      '787|卡璞・哞哞|Tapu Bulu|kapumoumou|kpmm|卡璞・哞哞|3,17',
+      '788|卡璞・鳍鳍|Tapu Fini|kapuqiqi|kpqq|卡璞・鳍鳍|2,17',
+      '789|科斯莫古|Cosmog|kesimogu|ksmg|科斯莫古|10',
+      '790|科斯莫姆|Cosmoem|kesimomu|ksmm|科斯莫姆|10',
+      '791|索尔迦雷欧|Solgaleo|suoerjialeiou|sejlo|索尔迦雷欧|10,16',
+      '792|露奈雅拉|Lunala|lunaiyala|lnyl|露奈雅拉|10,13',
+      '793|虚吾伊德|Nihilego|xuwuyide|xwyd|虚吾伊德|12,7',
+      '794|爆肌蚊|Buzzwole|baojiwen|bjw|爆肌蚊|11,6',
+      '795|费洛美螂|Pheromosa|feiluomeilang|flml|费洛美螂|11,6',
+      '796|电束木|Xurkitree|dianshumu|dsm|电束木|4',
+      '797|铁火辉夜|Celesteela|tiehuohuiye|thhy|铁火辉夜|16,9',
+      '798|纸御剑|Kartana|zhiyujian|zyj|纸御剑|3,16',
+      '799|恶食大王|Guzzlord|eshidawang|esdw|恶食大王|15,14',
+      '800|奈克洛兹玛|Necrozma|naikeluozima|nklzm|奈克洛兹玛|10|奈克洛兹玛（黄昏之鬃）|10,16|奈克洛兹玛（拂晓之鬃）|10,13|奈克洛兹玛（究极的样子）|10,14',
+      '801|玛机雅娜|Magearna|majiyana|mjyn|玛机雅娜|16,17|超级玛机雅娜|16,17|超级玛机雅娜|16,17',
+      '802|玛夏多|Marshadow|maxiaduo|mxd|玛夏多|6,13',
+      '803|毒贝比|Poipole|dubeibi|dbb|毒贝比|7',
+      '804|四颚针龙|Naganadel|siezhenlong|sezl|四颚针龙|7,14',
+      '805|垒磊石|Stakataka|leileishi|lls|垒磊石|12,16',
+      '806|砰头小丑|Blacephalon|pengtouxiaochou|ptxc|砰头小丑|1,13',
+      '807|捷拉奥拉|Zeraora|jielaaola|jlal|捷拉奥拉|4|超级捷拉奥拉|4',
+      '808|美录坦|Meltan|meilutan|mlt|美录坦|16',
+      '809|美录梅塔|Melmetal|meilumeita|mlmt|美录梅塔|16|美录梅塔（超极巨化的样子）|16',
+      '810|敲音猴|Grookey|qiaoyinhou|qyh|敲音猴|3',
+      '811|啪咚猴|Thwackey|padonghou|pdh|啪咚猴|3',
+      '812|轰擂金刚猩|Rillaboom|hongleijingangxing|hljgx|轰擂金刚猩|3|轰擂金刚猩（超极巨化的样子）|3',
+      '813|炎兔儿|Scorbunny|yantuer|yte|炎兔儿|1',
+      '814|腾蹴小将|Raboot|tengcuxiaojiang|tcxj|腾蹴小将|1',
+      '815|闪焰王牌|Cinderace|shanyanwangpai|sywp|闪焰王牌|1|闪焰王牌（超极巨化的样子）|1',
+      '816|泪眼蜥|Sobble|leiyanxi|lyx|泪眼蜥|2',
+      '817|变涩蜥|Drizzile|biansexi|bsx|变涩蜥|2',
+      '818|千面避役|Inteleon|qianmianbiyi|qmby|千面避役|2|千面避役（超极巨化的样子）|2',
+      '819|贪心栗鼠|Skwovet|tanxinlishu|txls|贪心栗鼠|0',
+      '820|藏饱栗鼠|Greedent|cangbaolishu|cbls|藏饱栗鼠|0',
+      '821|稚山雀|Rookidee|zhishanque|zsq|稚山雀|9',
+      '822|蓝鸦|Corvisquire|lanya|ly|蓝鸦|9',
+      '823|钢铠鸦|Corviknight|gangkaiya|gky|钢铠鸦|9,16|钢铠鸦（超极巨化的样子）|9,16',
+      '824|索侦虫|Blipbug|suozhenchong|szc|索侦虫|11',
+      '825|天罩虫|Dottler|tianzhaochong|tzc|天罩虫|11,10',
+      '826|以欧路普|Orbeetle|yioulupu|yolp|以欧路普|11,10|以欧路普（超极巨化的样子）|11,10',
+      '827|狡小狐|Nickit|jiaoxiaohu|jxh|狡小狐|15',
+      '828|猾大狐|Thievul|huadahu|hdh|猾大狐|15',
+      '829|幼棉棉|Gossifleur|youmianmian|ymm|幼棉棉|3',
+      '830|白蓬蓬|Eldegoss|baipengpeng|bpp|白蓬蓬|3',
+      '831|毛辫羊|Wooloo|maobianyang|mby|毛辫羊|0',
+      '832|毛毛角羊|Dubwool|maomaojiaoyang|mmjy|毛毛角羊|0',
+      '833|咬咬龟|Chewtle|yaoyaogui|yyg|咬咬龟|2',
+      '834|暴噬龟|Drednaw|baoshigui|bsg|暴噬龟|2,12|暴噬龟（超极巨化的样子）|2,12',
+      '835|来电汪|Yamper|laidianwang|ldw|来电汪|4',
+      '836|逐电犬|Boltund|zhudianquan|zdq|逐电犬|4',
+      '837|小炭仔|Rolycoly|xiaotanzai|xtz|小炭仔|12',
+      '838|大炭车|Carkol|datanche|dtc|大炭车|12,1',
+      '839|巨炭山|Coalossal|jutanshan|jts|巨炭山|12,1|巨炭山（超极巨化的样子）|12,1',
+      '840|啃果虫|Applin|kenguochong|kgc|啃果虫|3,14',
+      '841|苹裹龙|Flapple|pingguolong|pgl|苹裹龙|3,14|苹裹龙（超极巨化的样子）|3,14',
+      '842|丰蜜龙|Appletun|fengmilong|fml|丰蜜龙|3,14|丰蜜龙（超极巨化的样子）|3,14',
+      '843|沙包蛇|Silicobra|shabaoshe|sbs|沙包蛇|8',
+      '844|沙螺蟒|Sandaconda|shaluomang|slm|沙螺蟒|8|沙螺蟒（超极巨化的样子）|8',
+      '845|古月鸟|Cramorant|guyueniao|gyn|古月鸟|9,2',
+      '846|刺梭鱼|Arrokuda|cisuoyu|csy|刺梭鱼|2',
+      '847|戽斗尖梭|Barraskewda|hudoujiansuo|hdjs|戽斗尖梭|2',
+      '848|电音婴|Toxel|dianyinying|dyy|电音婴|4,7',
+      '849|颤弦蝾螈|Toxtricity|chanxianrongyuan|cxry|颤弦蝾螈|4,7|颤弦蝾螈（低调的样子）|4,7|颤弦蝾螈（超极巨化的样子）|4,7|颤弦蝾螈（超极巨化的样子）|4,7',
+      '850|烧火蚣|Sizzlipede|shaohuogong|shg|烧火蚣|1,11',
+      '851|焚焰蚣|Centiskorch|fenyangong|fyg|焚焰蚣|1,11|焚焰蚣（超极巨化的样子）|1,11',
+      '852|拳拳蛸|Clobbopus|quanquanxiao|qqs|拳拳蛸|6',
+      '853|八爪武师|Grapploct|bazhuawushi|bzws|八爪武师|6',
+      '854|来悲茶|Sinistea|laibeicha|lbc|来悲茶|13',
+      '855|怖思壶|Polteageist|busihu|bsh|怖思壶|13',
+      '856|迷布莉姆|Hatenna|mibulimu|mblm|迷布莉姆|10',
+      '857|提布莉姆|Hattrem|tibulimu|tblm|提布莉姆|10',
+      '858|布莉姆温|Hatterene|bulimuwen|blmw|布莉姆温|10,17|布莉姆温（超极巨化的样子）|10,17',
+      '859|捣蛋小妖|Impidimp|daodanxiaoyao|ddxy|捣蛋小妖|15,17',
+      '860|诈唬魔|Morgrem|zhahumo|zhm|诈唬魔|15,17',
+      '861|长毛巨魔|Grimmsnarl|changmaojumo|cmjm|长毛巨魔|15,17|长毛巨魔（超极巨化的样子）|15,17',
+      '862|堵拦熊|Obstagoon|dulanxiong|dlx|堵拦熊|15,0',
+      '863|喵头目|Perrserker|miaotoumu|mtm|喵头目|16',
+      '864|魔灵珊瑚|Cursola|molingshanhu|mlsh|魔灵珊瑚|13',
+      '865|葱游兵|Sirfetch’d|congyoubing|cyb|葱游兵|6',
+      '866|踏冰人偶|Mr. Rime|tabingrenou|tbro|踏冰人偶|5,10',
+      '867|迭失板|Runerigus|dieshiban|dsb|迭失板|8,13',
+      '868|小仙奶|Milcery|xiaoxiannai|xxn|小仙奶|17',
+      '869|霜奶仙|Alcremie|shuangnaixian|snx|霜奶仙|17|霜奶仙（超极巨化的样子）|17',
+      '870|列阵兵|Falinks|liezhenbing|lzb|列阵兵|6|超级列阵兵|6',
+      '871|啪嚓海胆|Pincurchin|pachahaidan|pchd|啪嚓海胆|4',
+      '872|雪吞虫|Snom|xuetunchong|xtc|雪吞虫|5,11',
+      '873|雪绒蛾|Frosmoth|xueronge|xre|雪绒蛾|5,11',
+      '874|巨石丁|Stonjourner|jushiding|jsd|巨石丁|12',
+      '875|冰砌鹅|Eiscue|bingqie|bqe|冰砌鹅|5|冰砌鹅（解冻的样子）|5',
+      '876|爱管侍|Indeedee|aiguanshi|ags|爱管侍|10,0|爱管侍（雌性的样子）|10,0',
+      '877|莫鲁贝可|Morpeko|molubeike|mlbk|莫鲁贝可|4,15|莫鲁贝可（空腹的样子）|4,15',
+      '878|铜象|Cufant|tongxiang|tx|铜象|16',
+      '879|大王铜象|Copperajah|dawangtongxiang|dwtx|大王铜象|16|大王铜象（超极巨化的样子）|16',
+      '880|雷鸟龙|Dracozolt|leiniaolong|lnl|雷鸟龙|4,14',
+      '881|雷鸟海兽|Arctozolt|leiniaohaishou|lnhs|雷鸟海兽|4,5',
+      '882|鳃鱼龙|Dracovish|saiyulong|syl|鳃鱼龙|2,14',
+      '883|鳃鱼海兽|Arctovish|saiyuhaishou|syhs|鳃鱼海兽|2,5',
+      '884|铝钢龙|Duraludon|lvganglong|lgl|铝钢龙|16,14|铝钢龙（超极巨化的样子）|16,14',
+      '885|多龙梅西亚|Dreepy|duolongmeixiya|dlmxy|多龙梅西亚|14,13',
+      '886|多龙奇|Drakloak|duolongqi|dlq|多龙奇|14,13',
+      '887|多龙巴鲁托|Dragapult|duolongbalutuo|dlblt|多龙巴鲁托|14,13',
+      '888|苍响|Zacian|cangxiang|cx|苍响|17|苍响（剑之王）|17,16',
+      '889|藏玛然特|Zamazenta|cangmarante|cmrt|藏玛然特|6|藏玛然特（盾之王）|6,16',
+      '890|无极汰那|Eternatus|wujitaina|wjtn|无极汰那|7,14|无极汰那（无极巨化的样子）|7,14',
+      '891|熊徒弟|Kubfu|xiongtudi|xtd|熊徒弟|6',
+      '892|武道熊师|Urshifu|wudaoxiongshi|wdxs|武道熊师|6,15|武道熊师（连击）|6,2|武道熊师（超极巨化的样子）|6,15|武道熊师（超极巨化的样子）|6,2',
+      '893|萨戮德|Zarude|salude|sld|萨戮德|15,3',
+      '894|雷吉艾勒奇|Regieleki|leijiaileqi|ljalq|雷吉艾勒奇|4',
+      '895|雷吉铎拉戈|Regidrago|leijiduolage|ljdlg|雷吉铎拉戈|14',
+      '896|雪暴马|Glastrier|xuebaoma|xbm|雪暴马|5',
+      '897|灵幽马|Spectrier|lingyouma|lym|灵幽马|13',
+      '898|蕾冠王|Calyrex|leiguanwang|lgw|蕾冠王|10,3|蕾冠王（骑雪暴马的样子）|10,5|蕾冠王（骑黑马王的样子）|10,13',
+      '899|诡角鹿|Wyrdeer|guijiaolu|gjl|诡角鹿|0,10',
+      '900|劈斧螳螂|Kleavor|pifutanglang|pftl|劈斧螳螂|11,12',
+      '901|月月熊|Ursaluna|yueyuexiong|yyx|月月熊|8,0|月月熊（血月的样子）|8,0',
+      '902|幽尾玄鱼|Basculegion|youweixuanyu|ywxy|幽尾玄鱼|2,13|幽尾玄鱼（雌性的样子）|2,13',
+      '903|大狃拉|Sneasler|daniula|dnl|大狃拉|6,7',
+      '904|万针鱼|Overqwil|wanzhenyu|wzy|万针鱼|15,7',
+      '905|眷恋云|Enamorus|juanlianyun|jly|眷恋云|17,9|眷恋云（灵兽形态）|17,9',
+      '906|新叶喵|Sprigatito|xinyemiao|xym|新叶喵|3',
+      '907|蒂蕾喵|Floragato|dileimiao|dlm|蒂蕾喵|3',
+      '908|魔幻假面喵|Meowscarada|mohuanjiamianmiao|mhjmm|魔幻假面喵|3,15',
+      '909|呆火鳄|Fuecoco|daihuoe|dhe|呆火鳄|1',
+      '910|炙烫鳄|Crocalor|zhitange|zte|炙烫鳄|1',
+      '911|骨纹巨声鳄|Skeledirge|guwenjushenge|gwjse|骨纹巨声鳄|1,13',
+      '912|润水鸭|Quaxly|runshuiya|rsy|润水鸭|2',
+      '913|涌跃鸭|Quaxwell|yongyueya|yyy|涌跃鸭|2',
+      '914|狂欢浪舞鸭|Quaquaval|kuanghuanlangwuya|khlwy|狂欢浪舞鸭|2,6',
+      '915|爱吃豚|Lechonk|aichitun|act|爱吃豚|0',
+      '916|飘香豚|Oinkologne|piaoxiangtun|pxt|飘香豚|0|飘香豚（雌性的样子）|0',
+      '917|团珠蛛|Tarountula|tuanzhuzhu|tzz|团珠蛛|11',
+      '918|操陷蛛|Spidops|caoxianzhu|cxz|操陷蛛|11',
+      '919|豆蟋蟀|Nymble|douxishuai|dxs|豆蟋蟀|11',
+      '920|烈腿蝗|Lokix|lietuihuang|lth|烈腿蝗|11,15',
+      '921|布拨|Pawmi|bubo|bb|布拨|4',
+      '922|布土拨|Pawmo|butubo|btb|布土拨|4,6',
+      '923|巴布土拨|Pawmot|babutubo|bbtb|巴布土拨|4,6',
+      '924|一对鼠|Tandemaus|yiduishu|yds|一对鼠|0',
+      '925|一家鼠|Maushold|yijiashu|yjs|一家鼠|0|一家鼠（三口之家）|0',
+      '926|狗仔包|Fidough|gouzaibao|gzb|狗仔包|17',
+      '927|麻花犬|Dachsbun|mahuaquan|mhq|麻花犬|17',
+      '928|迷你芙|Smoliv|minifu|mnf|迷你芙|3,0',
+      '929|奥利纽|Dolliv|aoliniu|aln|奥利纽|3,0',
+      '930|奥利瓦|Arboliva|aoliwa|alw|奥利瓦|3,0',
+      '931|怒鹦哥|Squawkabilly|nuyingge|nyg|怒鹦哥|0,9|怒鹦哥（蓝色的羽毛）|0,9|怒鹦哥（黄色的羽毛）|0,9|怒鹦哥（白色的羽毛）|0,9',
+      '932|盐石宝|Nacli|yanshibao|ysb|盐石宝|12',
+      '933|盐石垒|Naclstack|yanshilei|ysl|盐石垒|12',
+      '934|盐石巨灵|Garganacl|yanshijuling|ysjl|盐石巨灵|12',
+      '935|炭小侍|Charcadet|tanxiaoshi|txs|炭小侍|1',
+      '936|红莲铠骑|Armarouge|hongliankaiqi|hlkq|红莲铠骑|1,10',
+      '937|苍炎刃鬼|Ceruledge|cangyanrengui|cyrg|苍炎刃鬼|1,13',
+      '938|光蚪仔|Tadbulb|guangdouzai|gdz|光蚪仔|4',
+      '939|电肚蛙|Bellibolt|dianduwa|ddw|电肚蛙|4',
+      '940|电海燕|Wattrel|dianhaiyan|dhy|电海燕|4,9',
+      '941|大电海燕|Kilowattrel|dadianhaiyan|ddhy|大电海燕|4,9',
+      '942|偶叫獒|Maschiff|oujiaoao|oja|偶叫獒|15',
+      '943|獒教父|Mabosstiff|aojiaofu|ajf|獒教父|15',
+      '944|滋汁鼹|Shroodle|zizhiyan|zzy|滋汁鼹|7,0',
+      '945|涂标客|Grafaiai|tubiaoke|tbk|涂标客|7,0',
+      '946|纳噬草|Bramblin|nashicao|nsc|纳噬草|3,13',
+      '947|怖纳噬草|Brambleghast|bunashicao|bnsc|怖纳噬草|3,13',
+      '948|原野水母|Toedscool|yuanyeshuimu|yysm|原野水母|8,3',
+      '949|陆地水母|Toedscruel|ludishuimu|ldsm|陆地水母|8,3',
+      '950|毛崖蟹|Klawf|maoyaxie|myx|毛崖蟹|12',
+      '951|热辣娃|Capsakid|relawa|rlw|热辣娃|3',
+      '952|狠辣椒|Scovillain|henlajiao|hlj|狠辣椒|3,1|超级狠辣椒|3,1',
+      '953|虫滚泥|Rellor|chonggunni|cgn|虫滚泥|11',
+      '954|虫甲圣|Rabsca|chongjiasheng|cjs|虫甲圣|11,10',
+      '955|飘飘雏|Flittle|piaopiaochu|ppc|飘飘雏|10',
+      '956|超能艳鸵|Espathra|chaonengyantuo|cnyt|超能艳鸵|10',
+      '957|小锻匠|Tinkatink|xiaoduanjiang|xdj|小锻匠|17,16',
+      '958|巧锻匠|Tinkatuff|qiaoduanjiang|qdj|巧锻匠|17,16',
+      '959|巨锻匠|Tinkaton|juduanjiang|jdj|巨锻匠|17,16',
+      '960|海地鼠|Wiglett|haidishu|hds|海地鼠|2',
+      '961|三海地鼠|Wugtrio|sanhaidishu|shds|三海地鼠|2',
+      '962|下石鸟|Bombirdier|xiashiniao|xsn|下石鸟|9,15',
+      '963|波普海豚|Finizen|bopuhaitun|bpht|波普海豚|2',
+      '964|海豚侠|Palafin|haitunxia|htx|海豚侠|2|海豚侠（英雄的样子）|2',
+      '965|噗隆隆|Varoom|pulonglong|pll|噗隆隆|16,7',
+      '966|普隆隆姆|Revavroom|pulonglongmu|pllm|普隆隆姆|16,7',
+      '967|摩托蜥|Cyclizar|motuoxi|mtx|摩托蜥|14,0',
+      '968|拖拖蚓|Orthworm|tuotuoyin|tty|拖拖蚓|16',
+      '969|晶光芽|Glimmet|jingguangya|jgy|晶光芽|12,7',
+      '970|晶光花|Glimmora|jingguanghua|jgh|晶光花|12,7|超级晶光花|12,7',
+      '971|墓仔狗|Greavard|muzaigou|mzg|墓仔狗|13',
+      '972|墓扬犬|Houndstone|muyangquan|myq|墓扬犬|13',
+      '973|缠红鹤|Flamigo|chanhonghe|chh|缠红鹤|9,6',
+      '974|走鲸|Cetoddle|zoujing|zj|走鲸|5',
+      '975|浩大鲸|Cetitan|haodajing|hdj|浩大鲸|5',
+      '976|轻身鳕|Veluza|qingshenxue|qsx|轻身鳕|2,10',
+      '977|吃吼霸|Dondozo|chihouba|chb|吃吼霸|2',
+      '978|米立龙|Tatsugiri|mililong|mll|米立龙|14,2|米立龙（下垂的样子）|14,2|米立龙（伸展的样子）|14,2|超级米立龙|14,2|超级米立龙|14,2|超级米立龙|14,2',
+      '979|弃世猴|Annihilape|qishihou|qsh|弃世猴|6,13',
+      '980|土王|Clodsire|tuwang|tw|土王|7,8',
+      '981|奇麒麟|Farigiraf|qiqilin|qql|奇麒麟|0,10',
+      '982|土龙节节|Dudunsparce|tulongjiejie|tljj|土龙节节|0|土龙节节（三节的样子）|0',
+      '983|仆刀将军|Kingambit|pudaojiangjun|pdjj|仆刀将军|15,16',
+      '984|雄伟牙|Great Tusk|xiongweiya|xwy|雄伟牙|8,6',
+      '985|吼叫尾|Scream Tail|houjiaowei|hjw|吼叫尾|17,10',
+      '986|猛恶菇|Brute Bonnet|mengegu|meg|猛恶菇|3,15',
+      '987|振翼发|Flutter Mane|zhenyifa|zyf|振翼发|13,17',
+      '988|爬地翅|Slither Wing|padichi|pdc|爬地翅|11,6',
+      '989|沙铁皮|Sandy Shocks|shatiepi|stp|沙铁皮|4,8',
+      '990|铁辙迹|Iron Treads|tiezheji|tzj|铁辙迹|8,16',
+      '991|铁包袱|Iron Bundle|tiebaofu|tbf|铁包袱|5,2',
+      '992|铁臂膀|Iron Hands|tiebibang|tbb|铁臂膀|6,4',
+      '993|铁脖颈|Iron Jugulis|tiebogeng|tbg|铁脖颈|15,9',
+      '994|铁毒蛾|Iron Moth|tiedue|tde|铁毒蛾|1,7',
+      '995|铁荆棘|Iron Thorns|tiejingji|tjj|铁荆棘|12,4',
+      '996|凉脊龙|Frigibax|liangjilong|ljl|凉脊龙|14,5',
+      '997|冻脊龙|Arctibax|dongjilong|djl|冻脊龙|14,5',
+      '998|戟脊龙|Baxcalibur|jijilong|jjl|戟脊龙|14,5|超级戟脊龙|14,5',
+      '999|索财灵|Gimmighoul|suocailing|scl|索财灵|13|索财灵（漫游的样子）|13',
+      '1000|赛富豪|Gholdengo|saifuhao|sfh|赛富豪|16,13',
+      '1001|古简蜗|Wo-Chien|gujianwo|gjw|古简蜗|15,3',
+      '1002|古剑豹|Chien-Pao|gujianbao|gjb|古剑豹|15,5',
+      '1003|古鼎鹿|Ting-Lu|gudinglu|gdl|古鼎鹿|15,8',
+      '1004|古玉鱼|Chi-Yu|guyuyu|gyy|古玉鱼|15,1',
+      '1005|轰鸣月|Roaring Moon|hongmingyue|hmy|轰鸣月|14,15',
+      '1006|铁武者|Iron Valiant|tiewuzhe|twz|铁武者|17,6',
+      '1007|故勒顿|Koraidon|guledun|gld|故勒顿|6,14',
+      '1008|密勒顿|Miraidon|miledun|mld|密勒顿|4,14',
+      '1009|波荡水|Walking Wake|bodangshui|bds|波荡水|2,14',
+      '1010|铁斑叶|Iron Leaves|tiebanye|tby|铁斑叶|3,10',
+      '1011|裹蜜虫|Dipplin|guomichong|gmc|裹蜜虫|3,14',
+      '1012|斯魔茶|Poltchageist|simocha|smc|斯魔茶|3,13',
+      '1013|来悲粗茶|Sinistcha|laibeicucha|lbcc|来悲粗茶|3,13',
+      '1014|够赞狗|Okidogi|gouzangou|gzg|够赞狗|7,6',
+      '1015|愿增猿|Munkidori|yuanzengyuan|yzy|愿增猿|7,10',
+      '1016|吉雉鸡|Fezandipiti|jizhiji|jzj|吉雉鸡|7,17',
+      '1017|厄诡椪|Ogerpon|eguipeng|egp|厄诡椪|3|厄诡椪（碧水面具）|3,2|厄诡椪（火炉面具）|3,1|厄诡椪（础岩面具）|3,12',
+      '1018|铝钢桥龙|Archaludon|lvgangqiaolong|lgql|铝钢桥龙|16,14',
+      '1019|蜜集大蛇|Hydrapple|mijidashe|mjds|蜜集大蛇|3,14',
+      '1020|破空焰|Gouging Fire|pokongyan|pky|破空焰|1,14',
+      '1021|猛雷鼓|Raging Bolt|mengleigu|mlg|猛雷鼓|4,14',
+      '1022|铁磐岩|Iron Boulder|tiepanyan|tpy|铁磐岩|12,10',
+      '1023|铁头壳|Iron Crown|tietouke|ttk|铁头壳|16,10',
+      '1024|太乐巴戈斯|Terapagos|tailebagesi|tlbgs|太乐巴戈斯|0|太乐巴戈斯（太晶的样子）|0|太乐巴戈斯（星晶的样子）|0',
+      '1025|桃歹郎|Pecharunt|taodailang|tdl|桃歹郎|7,13'
+    ];
+
+    // 进化链：540 条树 [编号, 条件中文, [子…]]（生成器内联，脚本重建）
+    var POKE_CHAINS = [[1,"",[[2,"升级·Lv.16",[[3,"升级·Lv.32",[]]]]]],[4,"",[[5,"升级·Lv.16",[[6,"升级·Lv.36",[]]]]]],[7,"",[[8,"升级·Lv.16",[[9,"升级·Lv.36",[]]]]]],[10,"",[[11,"升级·Lv.7",[[12,"升级·Lv.10",[]]]]]],[13,"",[[14,"升级·Lv.7",[[15,"升级·Lv.10",[]]]]]],[16,"",[[17,"升级·Lv.18",[[18,"升级·Lv.36",[]]]]]],[19,"",[[20,"升级·Lv.20",[]]]],[21,"",[[22,"升级·Lv.20",[]]]],[23,"",[[24,"升级·Lv.22",[]]]],[172,"",[[25,"升级·亲密度220",[[26,"使用·雷之石",[]]]]]],[27,"",[[28,"升级·Lv.22",[]]]],[29,"",[[30,"升级·Lv.16",[[31,"使用·月之石",[]]]]]],[32,"",[[33,"升级·Lv.16",[[34,"使用·月之石",[]]]]]],[173,"",[[35,"升级·亲密度160",[[36,"使用·月之石",[]]]]]],[37,"",[[38,"使用·火之石",[]]]],[174,"",[[39,"升级·亲密度160",[[40,"使用·月之石",[]]]]]],[41,"",[[42,"升级·Lv.22",[[169,"升级·亲密度160",[]]]]]],[43,"",[[44,"升级·Lv.21",[[45,"使用·叶之石",[]],[182,"使用·日之石",[]]]]]],[46,"",[[47,"升级·Lv.24",[]]]],[48,"",[[49,"升级·Lv.31",[]]]],[50,"",[[51,"升级·Lv.26",[]]]],[52,"",[[53,"升级·Lv.28",[]],[863,"升级·Lv.28",[]]]],[54,"",[[55,"升级·Lv.33",[]]]],[56,"",[[57,"升级·Lv.28",[[979,"使用招式",[]]]]]],[58,"",[[59,"使用·火之石",[]]]],[60,"",[[61,"升级·Lv.25",[[62,"使用·水之石",[]],[186,"通信交换·携带王者之证",[]]]]]],[63,"",[[64,"升级·Lv.16",[[65,"通信交换",[]]]]]],[66,"",[[67,"升级·Lv.28",[[68,"通信交换",[]]]]]],[69,"",[[70,"升级·Lv.21",[[71,"使用·叶之石",[]]]]]],[72,"",[[73,"升级·Lv.30",[]]]],[74,"",[[75,"升级·Lv.25",[[76,"通信交换",[]]]]]],[77,"",[[78,"升级·Lv.40",[]]]],[79,"",[[80,"升级·Lv.37",[]],[199,"通信交换·携带王者之证",[]]]],[81,"",[[82,"升级·Lv.30",[[462,"升级·在天冠山",[]]]]]],[83,"",[[865,"三次会心",[]]]],[84,"",[[85,"升级·Lv.31",[]]]],[86,"",[[87,"升级·Lv.34",[]]]],[88,"",[[89,"升级·Lv.38",[]]]],[90,"",[[91,"使用·水之石",[]]]],[92,"",[[93,"升级·Lv.25",[[94,"通信交换",[]]]]]],[95,"",[[208,"通信交换·携带金属膜",[]]]],[96,"",[[97,"升级·Lv.26",[]]]],[98,"",[[99,"升级·Lv.28",[]]]],[100,"",[[101,"升级·Lv.30",[]]]],[102,"",[[103,"使用·叶之石",[]]]],[104,"",[[105,"升级·Lv.28",[]]]],[236,"",[[106,"升级·Lv.20",[]],[107,"升级·Lv.20",[]],[237,"升级·Lv.20",[]]]],[108,"",[[463,"升级·已知招式滚动",[]]]],[109,"",[[110,"升级·Lv.35",[]]]],[111,"",[[112,"升级·Lv.42",[[464,"通信交换·携带护具",[]]]]]],[440,"",[[113,"升级·携带圆形石头·白天",[[242,"升级·亲密度160",[]]]]]],[114,"",[[465,"升级·已知招式原始之力",[]]]],[115,"",[]],[116,"",[[117,"升级·Lv.32",[[230,"通信交换·携带龙之鳞片",[]]]]]],[118,"",[[119,"升级·Lv.33",[]]]],[120,"",[[121,"使用·水之石",[]]]],[439,"",[[122,"升级·已知招式模仿",[[866,"升级·Lv.42",[]]]]]],[123,"",[[212,"通信交换·携带金属膜",[]],[900,"使用·黑奇石",[]]]],[238,"",[[124,"升级·Lv.30",[]]]],[239,"",[[125,"升级·Lv.30",[[466,"通信交换·携带电力增强器",[]]]]]],[240,"",[[126,"升级·Lv.30",[[467,"通信交换·携带熔岩增强器",[]]]]]],[127,"",[]],[128,"",[]],[129,"",[[130,"升级·Lv.20",[]]]],[131,"",[]],[132,"",[]],[133,"",[[134,"使用·水之石",[]],[135,"使用·雷之石",[]],[136,"使用·火之石",[]],[196,"升级·亲密度160·白天",[]],[197,"升级·亲密度160·夜晚",[]],[470,"升级·在百代森林",[]],[471,"升级·在217号道路",[]],[700,"升级·招式属性妖精·亲密程度2",[]]]],[137,"",[[233,"通信交换·携带升级数据",[[474,"通信交换·携带可疑补丁",[]]]]]],[138,"",[[139,"升级·Lv.40",[]]]],[140,"",[[141,"升级·Lv.40",[]]]],[142,"",[]],[446,"",[[143,"升级·亲密度160",[]]]],[144,"",[]],[145,"",[]],[146,"",[]],[147,"",[[148,"升级·Lv.30",[[149,"升级·Lv.55",[]]]]]],[150,"",[]],[151,"",[]],[152,"",[[153,"升级·Lv.16",[[154,"升级·Lv.32",[]]]]]],[155,"",[[156,"升级·Lv.14",[[157,"升级·Lv.36",[]]]]]],[158,"",[[159,"升级·Lv.18",[[160,"升级·Lv.30",[]]]]]],[161,"",[[162,"升级·Lv.15",[]]]],[163,"",[[164,"升级·Lv.20",[]]]],[165,"",[[166,"升级·Lv.18",[]]]],[167,"",[[168,"升级·Lv.22",[]]]],[170,"",[[171,"升级·Lv.27",[]]]],[175,"",[[176,"升级·亲密度160",[[468,"使用·光之石",[]]]]]],[177,"",[[178,"升级·Lv.25",[]]]],[179,"",[[180,"升级·Lv.15",[[181,"升级·Lv.30",[]]]]]],[298,"",[[183,"升级·亲密度160",[[184,"升级·Lv.18",[]]]]]],[438,"",[[185,"升级·已知招式模仿",[]]]],[187,"",[[188,"升级·Lv.18",[[189,"升级·Lv.27",[]]]]]],[190,"",[[424,"升级·已知招式二连击",[]]]],[191,"",[[192,"使用·日之石",[]]]],[193,"",[[469,"升级·已知招式原始之力",[]]]],[194,"",[[195,"升级·Lv.20",[]],[980,"升级·Lv.20",[]]]],[198,"",[[430,"使用·暗之石",[]]]],[200,"",[[429,"使用·暗之石",[]]]],[201,"",[]],[360,"",[[202,"升级·Lv.15",[]]]],[203,"",[[981,"升级·已知招式双光束",[]]]],[204,"",[[205,"升级·Lv.31",[]]]],[206,"",[[982,"升级·已知招式强力钻",[]]]],[207,"",[[472,"升级·携带锐利之牙·夜晚",[]]]],[209,"",[[210,"升级·Lv.23",[]]]],[211,"",[[904,"刚强招式",[]]]],[213,"",[]],[214,"",[]],[215,"",[[461,"升级·携带锐利之爪·夜晚",[]],[903,"使用·锐利之爪·白天",[]]]],[216,"",[[217,"升级·Lv.30",[[901,"使用·泥炭块·满月",[]]]]]],[218,"",[[219,"升级·Lv.38",[]]]],[220,"",[[221,"升级·Lv.33",[[473,"升级·已知招式原始之力",[]]]]]],[222,"",[[864,"升级·Lv.38",[]]]],[223,"",[[224,"升级·Lv.25",[]]]],[225,"",[]],[458,"",[[226,"升级",[]]]],[227,"",[]],[228,"",[[229,"升级·Lv.24",[]]]],[231,"",[[232,"升级·Lv.25",[]]]],[234,"",[[899,"刚疾招式",[]]]],[235,"",[]],[241,"",[]],[243,"",[]],[244,"",[]],[245,"",[]],[246,"",[[247,"升级·Lv.30",[[248,"升级·Lv.55",[]]]]]],[249,"",[]],[250,"",[]],[251,"",[]],[252,"",[[253,"升级·Lv.16",[[254,"升级·Lv.36",[]]]]]],[255,"",[[256,"升级·Lv.16",[[257,"升级·Lv.36",[]]]]]],[258,"",[[259,"升级·Lv.16",[[260,"升级·Lv.36",[]]]]]],[261,"",[[262,"升级·Lv.18",[]]]],[263,"",[[264,"升级·Lv.20",[[862,"升级·Lv.35·夜晚",[]]]]]],[265,"",[[266,"升级·Lv.7",[[267,"升级·Lv.10",[]]]],[268,"升级·Lv.7",[[269,"升级·Lv.10",[]]]]]],[270,"",[[271,"升级·Lv.14",[[272,"使用·水之石",[]]]]]],[273,"",[[274,"升级·Lv.14",[[275,"使用·叶之石",[]]]]]],[276,"",[[277,"升级·Lv.22",[]]]],[278,"",[[279,"升级·Lv.25",[]]]],[280,"",[[281,"升级·Lv.20",[[282,"升级·Lv.30",[]],[475,"使用·觉醒石",[]]]]]],[283,"",[[284,"升级·Lv.22",[]]]],[285,"",[[286,"升级·Lv.23",[]]]],[287,"",[[288,"升级·Lv.18",[[289,"升级·Lv.36",[]]]]]],[290,"",[[291,"升级·Lv.20",[]],[292,"脱壳",[]]]],[293,"",[[294,"升级·Lv.20",[[295,"升级·Lv.40",[]]]]]],[296,"",[[297,"升级·Lv.24",[]]]],[299,"",[[476,"升级·在天冠山",[]]]],[300,"",[[301,"使用·月之石",[]]]],[302,"",[]],[303,"",[]],[304,"",[[305,"升级·Lv.32",[[306,"升级·Lv.42",[]]]]]],[307,"",[[308,"升级·Lv.37",[]]]],[309,"",[[310,"升级·Lv.26",[]]]],[311,"",[]],[312,"",[]],[313,"",[]],[314,"",[]],[406,"",[[315,"升级·亲密度160·白天",[[407,"使用·光之石",[]]]]]],[316,"",[[317,"升级·Lv.26",[]]]],[318,"",[[319,"升级·Lv.30",[]]]],[320,"",[[321,"升级·Lv.40",[]]]],[322,"",[[323,"升级·Lv.33",[]]]],[324,"",[]],[325,"",[[326,"升级·Lv.32",[]]]],[327,"",[]],[328,"",[[329,"升级·Lv.35",[[330,"升级·Lv.45",[]]]]]],[331,"",[[332,"升级·Lv.32",[]]]],[333,"",[[334,"升级·Lv.35",[]]]],[335,"",[]],[336,"",[]],[337,"",[]],[338,"",[]],[339,"",[[340,"升级·Lv.30",[]]]],[341,"",[[342,"升级·Lv.30",[]]]],[343,"",[[344,"升级·Lv.36",[]]]],[345,"",[[346,"升级·Lv.40",[]]]],[347,"",[[348,"升级·Lv.40",[]]]],[349,"",[[350,"升级",[]]]],[351,"",[]],[352,"",[]],[353,"",[[354,"升级·Lv.37",[]]]],[355,"",[[356,"升级·Lv.37",[[477,"通信交换·携带灵异手帕",[]]]]]],[357,"",[]],[433,"",[[358,"升级·亲密度220·夜晚",[]]]],[359,"",[]],[361,"",[[362,"升级·Lv.42",[]],[478,"使用·觉醒石",[]]]],[363,"",[[364,"升级·Lv.32",[[365,"升级·Lv.44",[]]]]]],[366,"",[[367,"通信交换·携带深海之牙",[]],[368,"通信交换·携带深海鳞片",[]]]],[369,"",[]],[370,"",[]],[371,"",[[372,"升级·Lv.30",[[373,"升级·Lv.50",[]]]]]],[374,"",[[375,"升级·Lv.20",[[376,"升级·Lv.45",[]]]]]],[377,"",[]],[378,"",[]],[379,"",[]],[380,"",[]],[381,"",[]],[382,"",[]],[383,"",[]],[384,"",[]],[385,"",[]],[386,"",[]],[387,"",[[388,"升级·Lv.18",[[389,"升级·Lv.32",[]]]]]],[390,"",[[391,"升级·Lv.14",[[392,"升级·Lv.36",[]]]]]],[393,"",[[394,"升级·Lv.16",[[395,"升级·Lv.36",[]]]]]],[396,"",[[397,"升级·Lv.14",[[398,"升级·Lv.34",[]]]]]],[399,"",[[400,"升级·Lv.15",[]]]],[401,"",[[402,"升级·Lv.10",[]]]],[403,"",[[404,"升级·Lv.15",[[405,"升级·Lv.30",[]]]]]],[408,"",[[409,"升级·Lv.30",[]]]],[410,"",[[411,"升级·Lv.30",[]]]],[412,"",[[413,"升级·Lv.20",[]],[414,"升级·Lv.20",[]]]],[415,"",[[416,"升级·Lv.21",[]]]],[417,"",[]],[418,"",[[419,"升级·Lv.26",[]]]],[420,"",[[421,"升级·Lv.25",[]]]],[422,"",[[423,"升级·Lv.30",[]]]],[425,"",[[426,"升级·Lv.28",[]]]],[427,"",[[428,"升级·亲密度160",[]]]],[431,"",[[432,"升级·Lv.38",[]]]],[434,"",[[435,"升级·Lv.34",[]]]],[436,"",[[437,"升级·Lv.33",[]]]],[441,"",[]],[442,"",[]],[443,"",[[444,"升级·Lv.24",[[445,"升级·Lv.48",[]]]]]],[447,"",[[448,"升级·亲密度160·白天",[]]]],[449,"",[[450,"升级·Lv.34",[]]]],[451,"",[[452,"升级·Lv.40",[]]]],[453,"",[[454,"升级·Lv.37",[]]]],[455,"",[]],[456,"",[[457,"升级·Lv.31",[]]]],[459,"",[[460,"升级·Lv.40",[]]]],[479,"",[]],[480,"",[]],[481,"",[]],[482,"",[]],[483,"",[]],[484,"",[]],[485,"",[]],[486,"",[]],[487,"",[]],[488,"",[]],[489,"",[[490,"",[]]]],[491,"",[]],[492,"",[]],[493,"",[]],[494,"",[]],[495,"",[[496,"升级·Lv.17",[[497,"升级·Lv.36",[]]]]]],[498,"",[[499,"升级·Lv.17",[[500,"升级·Lv.36",[]]]]]],[501,"",[[502,"升级·Lv.17",[[503,"升级·Lv.36",[]]]]]],[504,"",[[505,"升级·Lv.20",[]]]],[506,"",[[507,"升级·Lv.16",[[508,"升级·Lv.32",[]]]]]],[509,"",[[510,"升级·Lv.20",[]]]],[511,"",[[512,"使用·叶之石",[]]]],[513,"",[[514,"使用·火之石",[]]]],[515,"",[[516,"使用·水之石",[]]]],[517,"",[[518,"使用·月之石",[]]]],[519,"",[[520,"升级·Lv.21",[[521,"升级·Lv.32",[]]]]]],[522,"",[[523,"升级·Lv.27",[]]]],[524,"",[[525,"升级·Lv.25",[[526,"通信交换",[]]]]]],[527,"",[[528,"升级·亲密度160",[]]]],[529,"",[[530,"升级·Lv.31",[]]]],[531,"",[]],[532,"",[[533,"升级·Lv.25",[[534,"通信交换",[]]]]]],[535,"",[[536,"升级·Lv.25",[[537,"升级·Lv.36",[]]]]]],[538,"",[]],[539,"",[]],[540,"",[[541,"升级·Lv.20",[[542,"升级·亲密度220",[]]]]]],[543,"",[[544,"升级·Lv.22",[[545,"升级·Lv.30",[]]]]]],[546,"",[[547,"使用·日之石",[]]]],[548,"",[[549,"使用·日之石",[]]]],[550,"",[[902,"反伤累积",[]]]],[551,"",[[552,"升级·Lv.29",[[553,"升级·Lv.40",[]]]]]],[554,"",[[555,"升级·Lv.35",[]]]],[556,"",[]],[557,"",[[558,"升级·Lv.34",[]]]],[559,"",[[560,"升级·Lv.39",[]]]],[561,"",[]],[562,"",[[563,"升级·Lv.34",[]],[867,"受到伤害·在尘土盆地",[]]]],[564,"",[[565,"升级·Lv.37",[]]]],[566,"",[[567,"升级·Lv.37",[]]]],[568,"",[[569,"升级·Lv.36",[]]]],[570,"",[[571,"升级·Lv.30",[]]]],[572,"",[[573,"使用·光之石",[]]]],[574,"",[[575,"升级·Lv.32",[[576,"升级·Lv.41",[]]]]]],[577,"",[[578,"升级·Lv.32",[[579,"升级·Lv.41",[]]]]]],[580,"",[[581,"升级·Lv.35",[]]]],[582,"",[[583,"升级·Lv.35",[[584,"升级·Lv.47",[]]]]]],[585,"",[[586,"升级·Lv.34",[]]]],[587,"",[]],[588,"",[[589,"通信交换",[]]]],[590,"",[[591,"升级·Lv.39",[]]]],[592,"",[[593,"升级·Lv.40",[]]]],[594,"",[]],[595,"",[[596,"升级·Lv.36",[]]]],[597,"",[[598,"升级·Lv.40",[]]]],[599,"",[[600,"升级·Lv.38",[[601,"升级·Lv.49",[]]]]]],[602,"",[[603,"升级·Lv.39",[[604,"使用·雷之石",[]]]]]],[605,"",[[606,"升级·Lv.42",[]]]],[607,"",[[608,"升级·Lv.41",[[609,"使用·暗之石",[]]]]]],[610,"",[[611,"升级·Lv.38",[[612,"升级·Lv.48",[]]]]]],[613,"",[[614,"升级·Lv.37",[]]]],[615,"",[]],[616,"",[[617,"通信交换",[]]]],[618,"",[]],[619,"",[[620,"升级·Lv.50",[]]]],[621,"",[]],[622,"",[[623,"升级·Lv.43",[]]]],[624,"",[[625,"升级·Lv.52",[[983,"击败首领劈斧参谋",[]]]]]],[626,"",[]],[627,"",[[628,"升级·Lv.54",[]]]],[629,"",[[630,"升级·Lv.54",[]]]],[631,"",[]],[632,"",[]],[633,"",[[634,"升级·Lv.50",[[635,"升级·Lv.64",[]]]]]],[636,"",[[637,"升级·Lv.59",[]]]],[638,"",[]],[639,"",[]],[640,"",[]],[641,"",[]],[642,"",[]],[643,"",[]],[644,"",[]],[645,"",[]],[646,"",[]],[647,"",[]],[648,"",[]],[649,"",[]],[650,"",[[651,"升级·Lv.16",[[652,"升级·Lv.36",[]]]]]],[653,"",[[654,"升级·Lv.16",[[655,"升级·Lv.36",[]]]]]],[656,"",[[657,"升级·Lv.16",[[658,"升级·Lv.36",[]]]]]],[659,"",[[660,"升级·Lv.20",[]]]],[661,"",[[662,"升级·Lv.17",[[663,"升级·Lv.35",[]]]]]],[664,"",[[665,"升级·Lv.9",[[666,"升级·Lv.12",[]]]]]],[667,"",[[668,"升级·Lv.35",[]]]],[669,"",[[670,"升级·Lv.19",[[671,"使用·光之石",[]]]]]],[672,"",[[673,"升级·Lv.32",[]]]],[674,"",[[675,"升级·Lv.32",[]]]],[676,"",[]],[677,"",[[678,"升级·Lv.25",[]]]],[679,"",[[680,"升级·Lv.35",[[681,"使用·暗之石",[]]]]]],[682,"",[[683,"通信交换·携带芳香袋",[]]]],[684,"",[[685,"通信交换·携带泡沫奶油",[]]]],[686,"",[[687,"升级·Lv.30·倒置主机",[]]]],[688,"",[[689,"升级·Lv.39",[]]]],[690,"",[[691,"升级·Lv.48",[]]]],[692,"",[[693,"升级·Lv.37",[]]]],[694,"",[[695,"使用·日之石",[]]]],[696,"",[[697,"升级·Lv.39·白天",[]]]],[698,"",[[699,"升级·Lv.39·夜晚",[]]]],[701,"",[]],[702,"",[]],[703,"",[]],[704,"",[[705,"升级·Lv.40",[[706,"升级·Lv.50·雨天",[]]]]]],[707,"",[]],[708,"",[[709,"通信交换",[]]]],[710,"",[[711,"通信交换",[]]]],[712,"",[[713,"升级·Lv.37",[]]]],[714,"",[[715,"升级·Lv.48",[]]]],[716,"",[]],[717,"",[]],[718,"",[]],[719,"",[]],[720,"",[]],[721,"",[]],[722,"",[[723,"升级·Lv.17",[[724,"升级·Lv.34",[]]]]]],[725,"",[[726,"升级·Lv.17",[[727,"升级·Lv.34",[]]]]]],[728,"",[[729,"升级·Lv.17",[[730,"升级·Lv.34",[]]]]]],[731,"",[[732,"升级·Lv.14",[[733,"升级·Lv.28",[]]]]]],[734,"",[[735,"升级·Lv.20·白天",[]]]],[736,"",[[737,"升级·Lv.20",[[738,"升级·在波尼大峡谷",[]]]]]],[739,"",[[740,"升级·在拉纳基拉山",[]]]],[741,"",[]],[742,"",[[743,"升级·Lv.25",[]]]],[744,"",[[745,"升级·Lv.25·白天",[]]]],[746,"",[]],[747,"",[[748,"升级·Lv.38",[]]]],[749,"",[[750,"升级·Lv.30",[]]]],[751,"",[[752,"升级·Lv.22",[]]]],[753,"",[[754,"升级·Lv.34·白天",[]]]],[755,"",[[756,"升级·Lv.24",[]]]],[757,"",[[758,"升级·Lv.33",[]]]],[759,"",[[760,"升级·Lv.27",[]]]],[761,"",[[762,"升级·Lv.18",[[763,"升级·已知招式踩踏",[]]]]]],[764,"",[]],[765,"",[]],[766,"",[]],[767,"",[[768,"升级·Lv.30",[]]]],[769,"",[[770,"升级·Lv.42",[]]]],[771,"",[]],[772,"",[[773,"升级·亲密度160",[]]]],[774,"",[]],[775,"",[]],[776,"",[]],[777,"",[]],[778,"",[]],[779,"",[]],[780,"",[]],[781,"",[]],[782,"",[[783,"升级·Lv.35",[[784,"升级·Lv.45",[]]]]]],[785,"",[]],[786,"",[]],[787,"",[]],[788,"",[]],[789,"",[[790,"升级·Lv.43",[[791,"升级·Lv.53",[]],[792,"升级·Lv.53",[]]]]]],[793,"",[]],[794,"",[]],[795,"",[]],[796,"",[]],[797,"",[]],[798,"",[]],[799,"",[]],[800,"",[]],[801,"",[]],[802,"",[]],[803,"",[[804,"升级·已知招式龙之波动",[]]]],[805,"",[]],[806,"",[]],[807,"",[]],[808,"",[[809,"美录坦糖",[]]]],[810,"",[[811,"升级·Lv.16",[[812,"升级·Lv.35",[]]]]]],[813,"",[[814,"升级·Lv.16",[[815,"升级·Lv.35",[]]]]]],[816,"",[[817,"升级·Lv.16",[[818,"升级·Lv.35",[]]]]]],[819,"",[[820,"升级·Lv.24",[]]]],[821,"",[[822,"升级·Lv.18",[[823,"升级·Lv.38",[]]]]]],[824,"",[[825,"升级·Lv.10",[[826,"升级·Lv.30",[]]]]]],[827,"",[[828,"升级·Lv.18",[]]]],[829,"",[[830,"升级·Lv.20",[]]]],[831,"",[[832,"升级·Lv.24",[]]]],[833,"",[[834,"升级·Lv.22",[]]]],[835,"",[[836,"升级·Lv.25",[]]]],[837,"",[[838,"升级·Lv.18",[[839,"升级·Lv.34",[]]]]]],[840,"",[[841,"使用·酸酸苹果",[]],[842,"使用·甜甜苹果",[]],[1011,"使用·蜜蜜苹果",[[1019,"升级·已知招式龙声鼓舞",[]]]]]],[843,"",[[844,"升级·Lv.36",[]]]],[845,"",[]],[846,"",[[847,"升级·Lv.26",[]]]],[848,"",[[849,"升级·Lv.30",[]]]],[850,"",[[851,"升级·Lv.28",[]]]],[852,"",[[853,"升级·已知招式挑衅",[]]]],[854,"",[[855,"使用·破裂的茶壶",[]]]],[856,"",[[857,"升级·Lv.32",[[858,"升级·Lv.42",[]]]]]],[859,"",[[860,"升级·Lv.32",[[861,"升级·Lv.42",[]]]]]],[868,"",[[869,"旋转·携带草莓糖·白天",[]]]],[870,"",[]],[871,"",[]],[872,"",[[873,"升级·亲密度160·夜晚",[]]]],[874,"",[]],[875,"",[]],[876,"",[]],[877,"",[]],[878,"",[[879,"升级·Lv.34",[]]]],[880,"",[]],[881,"",[]],[882,"",[]],[883,"",[]],[884,"",[[1018,"使用·金属合金",[]]]],[885,"",[[886,"升级·Lv.50",[[887,"升级·Lv.60",[]]]]]],[888,"",[]],[889,"",[]],[890,"",[]],[891,"",[[892,"黑暗之塔挑战",[]]]],[893,"",[]],[894,"",[]],[895,"",[]],[896,"",[]],[897,"",[]],[898,"",[]],[905,"",[]],[906,"",[[907,"升级·Lv.16",[[908,"升级·Lv.36",[]]]]]],[909,"",[[910,"升级·Lv.16",[[911,"升级·Lv.36",[]]]]]],[912,"",[[913,"升级·Lv.16",[[914,"升级·Lv.36",[]]]]]],[915,"",[[916,"升级·Lv.18",[]]]],[917,"",[[918,"升级·Lv.15",[]]]],[919,"",[[920,"升级·Lv.24",[]]]],[921,"",[[922,"升级·Lv.18",[[923,"升级",[]]]]]],[924,"",[[925,"战斗中升级·Lv.25",[]]]],[926,"",[[927,"升级·Lv.26",[]]]],[928,"",[[929,"升级·Lv.25",[[930,"升级·Lv.35",[]]]]]],[931,"",[]],[932,"",[[933,"升级·Lv.24",[[934,"升级·Lv.38",[]]]]]],[935,"",[[936,"使用·庆祝之铠",[]],[937,"使用·咒术之铠",[]]]],[938,"",[[939,"使用·雷之石",[]]]],[940,"",[[941,"升级·Lv.25",[]]]],[942,"",[[943,"升级·Lv.30",[]]]],[944,"",[[945,"升级·Lv.28",[]]]],[946,"",[[947,"升级",[]]]],[948,"",[[949,"升级·Lv.30",[]]]],[950,"",[]],[951,"",[[952,"使用·火之石",[]]]],[953,"",[[954,"升级",[]]]],[955,"",[[956,"升级·Lv.35",[]]]],[957,"",[[958,"升级·Lv.24",[[959,"升级·Lv.38",[]]]]]],[960,"",[[961,"升级·Lv.26",[]]]],[962,"",[]],[963,"",[[964,"升级·Lv.38",[]]]],[965,"",[[966,"升级·Lv.40",[]]]],[967,"",[]],[968,"",[]],[969,"",[[970,"升级·Lv.35",[]]]],[971,"",[[972,"升级·Lv.30·夜晚",[]]]],[973,"",[]],[974,"",[[975,"使用·冰之石",[]]]],[976,"",[]],[977,"",[]],[978,"",[]],[984,"",[]],[985,"",[]],[986,"",[]],[987,"",[]],[988,"",[]],[989,"",[]],[990,"",[]],[991,"",[]],[992,"",[]],[993,"",[]],[994,"",[]],[995,"",[]],[996,"",[[997,"升级·Lv.35",[[998,"升级·Lv.54",[]]]]]],[999,"",[[1000,"收集 999 枚硬币",[]]]],[1001,"",[]],[1002,"",[]],[1003,"",[]],[1004,"",[]],[1005,"",[]],[1006,"",[]],[1007,"",[]],[1008,"",[]],[1009,"",[]],[1010,"",[]],[1012,"",[[1013,"使用·凡俗茶碗",[]]]],[1014,"",[]],[1015,"",[]],[1016,"",[]],[1017,"",[]],[1020,"",[]],[1021,"",[]],[1023,"",[]],[1022,"",[]],[1024,"",[]],[1025,"",[]]];
+
+    // 启动时解析为 [{ id, n, en, py, ab, forms: [{ n, t: [属性下标] }] }]
+    // 编码格式：编号|种名|英文名|拼音|首字母|形态名|属性下标串|形态名|…
+    var POKE_DB = [];
+    // 编号 → 图鉴条目（进化链节点点击跳转用）
+    var POKE_BY_ID = {};
+    for (var pi = 0; pi < POKE_DEX.length; pi++) {
+      var psegs = POKE_DEX[pi].split('|');
+      var pforms = [];
+      for (var fi = 5; fi + 1 < psegs.length; fi += 2) {
+        pforms.push({ n: psegs[fi], t: psegs[fi + 1].split(',').map(Number) });
+      }
+      var pd = { id: +psegs[0], n: psegs[1], en: psegs[2], py: psegs[3], ab: psegs[4], forms: pforms };
+      POKE_DB.push(pd);
+      POKE_BY_ID[pd.id] = pd;
+    }
+
+    // 进化链（生成器内联的 540 条树）：节点 = [编号, 进化条件中文, [子节点…]]
+    // 启动时铺一张 编号 → 所在链 的索引表，任一节点都能反查整条链
+    var POKE_CHAIN_OF = {};
+    function pokeChainIndexAll(ci, nd) {
+      POKE_CHAIN_OF[nd[0]] = ci;
+      for (var ni = 0; ni < nd[2].length; ni++) pokeChainIndexAll(ci, nd[2][ni]);
+    }
+    for (var ci = 0; ci < POKE_CHAINS.length; ci++) pokeChainIndexAll(ci, POKE_CHAINS[ci]);
+
+    // 链扁平化：每条 根→叶 路径一行（伊布这类分叉链会拆成多行）
+    // 返回 [[{id, cond}…], …]；单链宝可梦就是一行
+    function pokeChainPaths(chain) {
+      var paths = [];
+      (function walk(nd, pre) {
+        var cur = pre.concat([{ id: nd[0], cond: nd[1] }]);
+        if (!nd[2].length) { paths.push(cur); return; }
+        for (var wi = 0; wi < nd[2].length; wi++) walk(nd[2][wi], cur);
+      })(chain, []);
+      return paths;
+    }
+
+    // 搜索：中文包含 / 全拼包含 / 首字母包含 / 英文名包含（大小写不敏感），最多 8 条
+    // 纯数字走图鉴编号严格查询：1 / 01 / 001 都指 #1 妙蛙种子
+    function pokeSearch(q) {
+      q = String(q || '').trim().toLowerCase();
+      if (!q) return [];
+      if (/^\d{1,4}$/.test(q)) {
+        var numHit = POKE_BY_ID[+q];
+        return numHit ? [numHit] : [];
+      }
+      var out = [];
+      for (var si = 0; si < POKE_DB.length && out.length < 8; si++) {
+        var d = POKE_DB[si];
+        if (d.n.toLowerCase().indexOf(q) >= 0 || d.py.indexOf(q) >= 0 ||
+            d.ab.indexOf(q) >= 0 || d.en.toLowerCase().indexOf(q) >= 0) out.push(d);
+      }
+      return out;
+    }
+
+    // 防守相性：18 个攻方属性对 types 相乘（双属性倍率相乘），按六档分桶
+    // 倍率全是 2 的幂，IEEE754 精确，无浮点误差
+    function pokeDefChart(types) {
+      var b = { 4: [], 2: [], 1: [], 0.5: [], 0.25: [], 0: [] };
+      for (var a = 0; a < POKE_TYPES.length; a++) {
+        var m = 1;
+        for (var j = 0; j < types.length; j++) m *= POKE_CHART[a][types[j]];
+        b[m].push(a);
+      }
+      return b;
+    }
+
+    // 宝可梦属性查询弹窗：查宝可梦 / 手动组合属性 两个 Tab
+    function PokeModal(props) {
+      var t = props.t;
+      var dismiss = useModalDismiss(props.onClose);
+      var mask = useMaskClose(dismiss.requestClose);
+      var modeS = React.useState(0);
+      var mode = modeS[0];
+      var setMode = modeS[1];
+      var qS = React.useState('');
+      var q = qS[0];
+      var setQ = qS[1];
+      var pickS = React.useState(null);
+      var pick = pickS[0];
+      var setPick = pickS[1];
+      var formS = React.useState(0);
+      var form = formS[0];
+      var setForm = formS[1];
+      // 下拉键盘导航的高亮下标（输入变化时归零）
+      var hiS = React.useState(0);
+      var hi = hiS[0];
+      var setHi = hiS[1];
+      var m1S = React.useState(-1);
+      var m1 = m1S[0];
+      var setM1 = m1S[1];
+      var m2S = React.useState(-1);
+      var m2 = m2S[0];
+      var setM2 = m2S[1];
+      // Esc / 退格：清除当前选中的宝可梦。只在已选中时响应——
+      // 输入框聚焦时退格是正常删字，胶囊条态下按键才轮到清除
+      React.useEffect(function () {
+        function onKey(e) {
+          if (e.key !== 'Escape' && e.key !== 'Backspace') return;
+          if (!pick) return;
+          e.preventDefault();
+          setPick(null);
+          setForm(0);
+          setQ('');
+        }
+        document.addEventListener('keydown', onKey, true);
+        return function () {
+          document.removeEventListener('keydown', onKey, true);
+        };
+      }, [pick]);
+      // 手动 Tab：点主属性 → 点副属性 → 再点同格取消（点主属性时副属性顶上）
+      function pickCell(idx) {
+        if (m1 < 0) setM1(idx);
+        else if (m2 < 0 && idx !== m1) setM2(idx);
+        else if (idx === m1) { setM1(m2); setM2(-1); }
+        else if (idx === m2) setM2(-1);
+      }
+      // 属性徽章：官方配色底、统一白字 + 自绘符号
+      function badge(idx) {
+        return h('span', {
+          className: 'wcd-poke-badge',
+          style: { background: POKE_COLOR[idx], color: '#fff' },
+        }, [pokeTypeIcon(idx), POKE_TYPES[idx]]);
+      }
+      // 当前要展示相性的属性组：查询 Tab 取选中形态，手动 Tab 取 m1/m2
+      var showTypes = null;
+      if (mode === 0 && pick && pick.forms.length) showTypes = pick.forms[Math.min(form, pick.forms.length - 1)].t;
+      if (mode === 1 && m1 >= 0) showTypes = m2 >= 0 ? [m1, m2] : [m1];
+      var hits = pokeSearch(q);
+      var mults = [4, 2, 1, 0.5, 0.25, 0];
+      // 伤害越高越绿、越低越红（攻方视角：效果绝佳=好消息）
+      var multColor = { 4: '#15803d', 2: '#16a34a', 1: '#6b7280', 0.5: '#dc2626', 0.25: '#b91c1c', 0: '#1f2328' };
+      var multText = { 4: '×4', 2: '×2', 1: '×1', 0.5: '×0.5', 0.25: '×0.25', 0: '×0' };
+      // 六档相性行：只显示有属性的档位，空档整行不渲染
+      function rowsFn(b) {
+        return h('div', { className: 'wcd-poke-rows' },
+          mults.filter(function (m) { return b[m].length > 0; }).map(function (m) {
+            var list = b[m];
+            return h('div', { className: 'wcd-poke-row' },
+              h('span', { className: 'wcd-poke-mult', style: { background: multColor[m] } }, multText[m]),
+              h('div', { className: 'wcd-poke-cells' }, list.map(badge)),
+            );
+          }));
+      }
+      // 进化链：选中宝可梦的整条链扁平化，每条 根→叶 路径一行，节点点击跳转那只
+      function chainFn() {
+        if (mode !== 0 || !pick || !pick.id) return null;
+        var ci = POKE_CHAIN_OF[pick.id];
+        if (ci === undefined) return null;
+        var paths = pokeChainPaths(POKE_CHAINS[ci]);
+        if (!paths.length) return null;
+        // 单节点链 = 这只没有进化（PokeAPI 给无进化的也建链），不占位
+        if (paths.length === 1 && paths[0].length === 1) return null;
+        return h('div', { className: 'wcd-poke-chain' },
+          h('div', { className: 'wcd-poke-chain-t' }, t('poke.evo')),
+          paths.map(function (path) {
+            return h('div', { className: 'wcd-poke-crow' },
+              path.map(function (nd, i) {
+                var els = [];
+                if (i > 0) {
+                  els.push(h('span', { className: 'wcd-poke-carr' }, '→'));
+                  if (nd.cond) els.push(h('span', { className: 'wcd-poke-ccond' }, nd.cond));
+                }
+                els.push(h('button', {
+                  className: 'wcd-poke-cnode',
+                  'data-on': nd.id === pick.id ? 'true' : 'false',
+                  onClick: function () {
+                    var pd = POKE_BY_ID[nd.id];
+                    if (pd) { setPick(pd); setForm(0); setQ(''); }
+                  },
+                }, POKE_BY_ID[nd.id] ? POKE_BY_ID[nd.id].n : '#' + nd.id));
+                return els;
+              }));
+          }));
+      }
+      return h('div', Object.assign({ className: 'wcd-mask', 'data-closing': dismiss.closing ? 'true' : 'false' }, mask),
+        h('div', { className: 'wcd-card wcd-rgb wcd-poke' },
+          h('div', { className: 'wcd-rgb-head' },
+            h('span', { className: 'wcd-rgb-title' }, t('poke.title')),
+            h('button', { className: 'wcd-rgb-close', onClick: dismiss.requestClose }, '×'),
+          ),
+          h('div', { className: 'wcd-poke-tabs' },
+            h('button', { className: 'wcd-poke-tab', 'data-on': mode === 0 ? 'true' : 'false', onClick: function () { setMode(0); } }, t('poke.search')),
+            h('button', { className: 'wcd-poke-tab', 'data-on': mode === 1 ? 'true' : 'false', onClick: function () { setMode(1); } }, t('poke.manual')),
+          ),
+          h('div', { className: 'wcd-poke-body' },
+          mode === 0
+            ? h('div', { className: 'wcd-poke-drop' },
+                // 输入框位置常驻：未选 = 输入框；已选 = 胶囊条（名 + 当前形态属性 + × 清除）
+                pick
+                  ? h('div', { className: 'wcd-poke-in wcd-poke-inbar' },
+                      h('span', { className: 'wcd-poke-pill' },
+                        pick.n,
+                        pick.forms[Math.min(form, pick.forms.length - 1)].t.map(badge)),
+                      h('button', {
+                        className: 'wcd-poke-clear',
+                        title: t('poke.title'),
+                        onClick: function () { setPick(null); setForm(0); setQ(''); },
+                      }, '×'))
+                  : h('input', {
+                      className: 'wcd-poke-in',
+                      placeholder: t('poke.ph'),
+                      // 弹窗打开 / 从胶囊条清除回来时自动聚焦，直接开打
+                      autoFocus: true,
+                      value: q,
+                      onChange: function (e) { setQ(e.target.value); setHi(0); },
+                      onKeyDown: function (e) {
+                        if (!hits.length) return;
+                        if (e.key === 'ArrowDown') {
+                          e.preventDefault();
+                          setHi(Math.min(hi + 1, hits.length - 1));
+                        } else if (e.key === 'ArrowUp') {
+                          e.preventDefault();
+                          setHi(Math.max(hi - 1, 0));
+                        } else if (e.key === 'Enter') {
+                          setPick(hits[Math.min(hi, hits.length - 1)]);
+                          setForm(0);
+                        }
+                      },
+                    }),
+                // 下拉候选：上下键高亮、回车选中
+                !pick && hits.length && q
+                  ? h('div', { className: 'wcd-poke-list' },
+                      hits.map(function (d, i) {
+                        return h('div', {
+                          className: 'wcd-poke-item',
+                          'data-on': i === hi ? 'true' : 'false',
+                          onClick: function () { setPick(d); setForm(0); },
+                        },
+                          h('span', null,
+                            d.n,
+                            h('span', { style: { color: 'var(--wcd-muted)', marginLeft: '6px', fontSize: '11px' } }, d.py + (d.en ? ' · ' + d.en : ''))),
+                          h('span', null, d.forms.length ? d.forms[0].t.map(badge) : null));
+                      }))
+                  : null,
+                // 形态切换与六档相性
+                pick && pick.forms.length > 1
+                  ? h('div', { className: 'wcd-poke-forms' },
+                      pick.forms.map(function (pf, fi) {
+                        return h('button', {
+                          className: 'wcd-poke-form',
+                          'data-on': fi === form ? 'true' : 'false',
+                          onClick: function () { setForm(fi); },
+                        }, pf.n);
+                      }))
+                  : null,
+                pick && showTypes ? rowsFn(pokeDefChart(showTypes)) : null,
+                // 进化链：有链才渲染（无进化的单只不占位）
+                pick ? chainFn() : null,
+              )
+            : h('div', null,
+                h('div', { className: 'wcd-poke-grid' },
+                  POKE_TYPES.map(function (name, idx) {
+                    return h('button', {
+                      className: 'wcd-poke-cell',
+                      'data-s': idx === m1 ? '1' : idx === m2 ? '2' : '0',
+                      style: { background: POKE_COLOR[idx], color: '#fff' },
+                      onClick: function () { pickCell(idx); },
+                    }, [pokeTypeIcon(idx), name]);
+                  })),
+                h('div', { style: { margin: '8px 0 2px', fontSize: '11px', color: 'var(--wcd-muted)' } }, t('poke.hint')),
+                showTypes ? rowsFn(pokeDefChart(showTypes)) : null)),
+          h('div', { className: 'wcd-poke-note' }, t('poke.note')),
+        ),
+      );
+    }
+
     var RGB_LAST = '';
 
     function RgbModal(props) {
@@ -4154,6 +5595,16 @@ window.__ModuleLoader__.load({
       var hitState = React.useState('');
       var hitHex = hitState[0];
       var setHitHex = hitState[1];
+      // 屏幕取色中：蒙版要先藏掉（免得吸到的都是蒙罩后的颜色）；
+      // ref 是给 Esc 监听用的——那个 effect deps 是 []，闭包里的 state 永远是初值
+      var pickState = React.useState(false);
+      var picking = pickState[0];
+      var setPicking = pickState[1];
+      var pickingRef = React.useRef(false);
+      function enterPick(v) {
+        pickingRef.current = v;
+        setPicking(v);
+      }
 
       // 「已复制」两个字停一秒半自己退回去
       React.useEffect(
@@ -4172,6 +5623,8 @@ window.__ModuleLoader__.load({
       // Esc 关窗
       React.useEffect(function () {
         function onKey(e) {
+          // 滴管开着时 Esc 归它管（取消取色），别顺手把弹窗也关了
+          if (pickingRef.current) return;
           if (e.key === 'Escape') dismiss.requestClose();
         }
         document.addEventListener('keydown', onKey, true);
@@ -4218,6 +5671,31 @@ window.__ModuleLoader__.load({
         setDone('');
       }
 
+      // 屏幕取色：EyeDropper 打开时鼠标带原生放大镜取色；
+      // 必须由用户点击触发，Esc 取消走 reject，静默即可。
+      // 先把蒙版整个藏掉再开滴管（蒙罩会污染吸到的颜色），rAF 等浏览器画完「无蒙版」那帧
+      var canPick = typeof EyeDropper !== 'undefined';
+      function pickScreen() {
+        var dropper;
+        try {
+          dropper = new EyeDropper();
+        } catch (e) {
+          return;
+        }
+        enterPick(true);
+        requestAnimationFrame(function () {
+          dropper
+            .open()
+            .then(function (res) {
+              pickCustom(res && res.sRGBHex);
+            })
+            .catch(function () {})
+            .then(function () {
+              enterPick(false);
+            });
+        });
+      }
+
       function copyBtn(kind, value) {
         var hit = done === kind;
         return h(
@@ -4239,7 +5717,14 @@ window.__ModuleLoader__.load({
 
       return h(
         'div',
-        Object.assign({ className: 'wcd-mask', 'data-closing': dismiss.closing ? 'true' : 'false' }, mask),
+        Object.assign(
+          {
+            className: 'wcd-mask',
+            'data-closing': dismiss.closing ? 'true' : 'false',
+            'data-picking': picking ? 'true' : 'false',
+          },
+          mask,
+        ),
         h(
           'div',
           {
@@ -4285,6 +5770,22 @@ window.__ModuleLoader__.load({
               className: 'wcd-rgb-chip',
               style: { background: rgb ? 'rgb(' + rgb.join(',') + ')' : 'transparent' },
             }),
+            h('button', {
+              type: 'button',
+              className: 'wcd-rgb-drop',
+              title: t('rgb.pick'),
+              disabled: !canPick,
+              onClick: function (e) {
+                e.stopPropagation();
+                pickScreen();
+              },
+            },
+            // 14px 滴管：尖杆接方头底边中点 (8.3,7.1)，尾帽从头右上端沿轴伸出
+            h('svg', { className: 'wcd-rgb-drop-svg', viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+              h('path', { d: 'M2.9 12.5L8.3 7.1', fill: 'none', stroke: 'currentColor', strokeWidth: '1.5', strokeLinecap: 'round' }),
+              h('path', { d: 'M9.2 8L12.2 5L10.4 3.2L7.4 6.2Z', fill: 'currentColor' }),
+              h('path', { d: 'M11.3 3.7L12.4 2.6', fill: 'none', stroke: 'currentColor', strokeWidth: '1.5', strokeLinecap: 'round' }),
+            )),
           ),
           raw !== '' && !rgb ? h('div', { className: 'wcd-rgb-bad' }, t('rgb.bad')) : null,
           h(
@@ -4693,12 +6194,27 @@ window.__ModuleLoader__.load({
       return ENC_PUNCT.indexOf(ch) >= 0 || /\s/.test(ch);
     }
 
+    // 剥掉正文里泄底的外语括号：猫（英语：cat）、狮（学名：Panthera leo）。
+    // 两条规则：① 括号内以「英语：/学名：」这类语言标记词开头 → 整个括号删；
+    // ② 括号内一个汉字都没有、却有字母 → 也删（抓无标记词的（Felis catus））。
+    // 只动括号内的，正文句子里的正常英文（人名、术语）不碰。
+    var ENC_FOREIGN_LANG = /(?:英语|英文|学名|拉丁文|拉丁学名|日文|日语|韩语|朝鲜语|法语|德语|俄语|西班牙语|葡萄牙语|意大利语|阿拉伯语|希腊语|梵语|藏语|蒙古语|满语|希伯来语|波斯语|荷兰语|泰语|越南语|印尼语)[：:]/;
+    function encStripForeign(s) {
+      return String(s)
+        .replace(new RegExp('（' + ENC_FOREIGN_LANG.source + '[^（）]*）', 'g'), '')
+        .replace(/（[^（）]*）/g, function (m) {
+          // 无汉字但有字母 → 外语/缩写，删；纯数字括号（生卒年如（206－278））留着
+          return /[\u4e00-\u9fa5]/.test(m) || !/[A-Za-z]/.test(m) ? m : '';
+        });
+    }
+
     // 把整篇纯文本切成正文段：丢章节小标题，参考文献之后一律不要
     function encPickText(extract) {
       var lines = String(extract || '').split(/\r?\n/);
       var out = [];
       for (var i = 0; i < lines.length; i++) {
-        var s = lines[i].trim();
+        // 先剥外语括号再切段，标题字校验用的也是干净正文
+        var s = encStripForeign(lines[i].trim());
         if (!s) continue;
         if (ENC_REFS.test(s)) break;
         // 章节标题：很短且没有句读，正文里不该出现
@@ -4768,7 +6284,8 @@ window.__ModuleLoader__.load({
     // 预猜测词组：配置里英文逗号分隔的字符串拆成按钮数组；trim 去空组，长度不限（按钮行自动换行）
     function encPresetList(raw) {
       if (typeof raw !== 'string') return [];
-      return raw.split(',').map(function (s) { return s.trim(); })
+      // 词中间的空白也一并滤掉（\s 含全角空格 U+3000），按钮上不留「一 个」这种词
+      return raw.split(',').map(function (s) { return s.replace(/\s+/g, ''); })
         .filter(function (s) { return s.length > 0; });
     }
 
@@ -4889,7 +6406,8 @@ window.__ModuleLoader__.load({
       }
 
       function submit() {
-        var raw = String(input || '').trim();
+        // 中间空格一样滤掉：输入「一 个」等价「一个」，空格不算字也不显示
+        var raw = String(input || '').replace(/\s+/g, '');
         setInput('');
         if (!raw) return;
         guessMany(Array.from(raw));
@@ -5127,6 +6645,9 @@ window.__ModuleLoader__.load({
       });
       var drag = dragState[0];
       var setDrag = dragState[1];
+      // 一键收割的自增版本号：收获后立刻重渲染键盘（满级格子瞬间变荒地），不等父级的秒级 tick
+      var reapedState = React.useState(0);
+      var bumpReaped = reapedState[1];
       var startRef = React.useRef(null);
       var dragRef = React.useRef(drag);
       dragRef.current = drag;
@@ -5190,6 +6711,34 @@ window.__ModuleLoader__.load({
           },
         // 关闭按钮浮在小键盘第一行最右列，三横线把手在它左边一格
         h('button', { className: 'wcd-kbd-close', type: 'button', onClick: props.onClose }, '×'),
+        // 一键收割：把手左边一格；场上没有满级作物时置灰（ripe 由父级轮询传入）
+        h(
+          'button',
+          {
+            className: 'wcd-kbd-reap',
+            type: 'button',
+            title: props.t ? props.t('keymap.reap') : '',
+            disabled: props.ripe === false,
+            onClick: function () {
+              var got = harvestAll(props.ctx);
+              if (got > 0) bumpReaped(reapedState[0] + 1);
+              if (props.onReaped) props.onReaped();
+            },
+          },
+          h(
+            'svg',
+            { className: 'wcd-kbd-reap-svg', viewBox: '0 0 16 16', 'aria-hidden': 'true' },
+            // 镰刀：左边一弯月牙刃 + 一根斜杆
+            h('path', {
+              d: 'M5.6 3.9C3.4 2.2 1 3 .8 5.7',
+              fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round',
+            }),
+            h('path', {
+              d: 'M5.6 3.9L12 13.4',
+              fill: 'none', stroke: 'currentColor', 'stroke-width': '1.5', 'stroke-linecap': 'round',
+            }),
+          ),
+        ),
         h(
           'div',
           {
@@ -5547,6 +7096,10 @@ window.__ModuleLoader__.load({
       var drawOpenState = React.useState(false);
       var drawOpen = drawOpenState[0];
       var setDrawOpen = drawOpenState[1];
+      // 宝可梦属性小窗
+      var pokeOpenState = React.useState(false);
+      var pokeOpen = pokeOpenState[0];
+      var setPokeOpen = pokeOpenState[1];
       var setNoteVersion = noteVersion[1];
       React.useEffect(function () {
         var fn = function () { setNoteVersion(function (n) { return n + 1; }); };
@@ -6454,6 +8007,22 @@ window.__ModuleLoader__.load({
                 h('span', { className: 'wcd-tool wcd-draw-btn' }, h(DrawIcon)),
                 h('span', { className: 'wcd-tool-label' }, t('tool.draw')),
               ),
+              h(
+                'div',
+                {
+                  className: 'wcd-tool-card',
+                  role: 'button',
+                  title: t('poke.title'),
+                  onPointerDown: function (e) { e.stopPropagation(); },
+                  onPointerUp: function (e) { e.stopPropagation(); },
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    setPokeOpen(true);
+                  },
+                },
+                h('span', { className: 'wcd-tool wcd-poke-btn' }, h(PokeIcon)),
+                h('span', { className: 'wcd-tool-label' }, t('tool.poke')),
+              ),
             )
           : null,
       );
@@ -6537,6 +8106,14 @@ window.__ModuleLoader__.load({
               },
             })
           : null,
+        pokeOpen
+          ? h(PokeModal, {
+              t: t,
+              onClose: function () {
+                setPokeOpen(false);
+              },
+            })
+          : null,
         keyWin
           ? h(KbdPanel, {
               t: t,
@@ -6545,6 +8122,9 @@ window.__ModuleLoader__.load({
               size: cfg.keySize,
               initialX: cfg.keyPanelDX,
               initialY: cfg.keyPanelDY,
+              // 有没有可收获的作物（红点同款信号）；收割完立刻重查，按钮马上回灰
+              ripe: ripeOn,
+              onReaped: function () { setRipeOn(keyStatsHasRipe()); },
               onClose: function () { setKeyWin(false); },
               onDrop: function (dx, dy) { persistKeyPanel(ctx, dx, dy, false); },
             })

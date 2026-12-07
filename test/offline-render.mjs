@@ -180,6 +180,16 @@ check(!code.includes("placeholder: t('enc.ph')") && !code.includes("'enc.ph'"),
 check(code.includes("'enc.all'") && code.includes('wcd-enc-preset-all') &&
   code.includes('guessMany(chars)'),
   '快速猜词末尾有蓝色「全猜」按钮，合并所有词组的字一次猜完', '缺全猜');
+// 空格过滤：词组与输入框中间的空白都清掉，空格不算字也不上按钮
+check(code.includes("s.replace(/\\s+/g, '')") &&
+  code.includes("String(input || '').replace(/\\s+/g, '')") &&
+  code.includes('return ENC_PUNCT.indexOf(ch) >= 0 || /\\s/.test(ch)'),
+  '猜百科全链路滤空格（词组、输入框、单字判定）', '空格过滤缺失');
+// 正文剥外语括号：猫（英语：cat）这类泄底提示不上屏，正文句子里的正常英文不碰
+check(code.includes('function encStripForeign') &&
+  code.includes('var s = encStripForeign(lines[i].trim());') &&
+  code.includes('var ENC_FOREIGN_LANG ='),
+  '正文先剥外语括号再切段（语言标记词 + 纯外文括号两条规则）', '外语括号未过滤');
 
 // 默认头部模式：浮窗席位必须返回 null，不能多画一颗胶囊
 const floatEl = seatTree('shell.overlay', { ctx, t });
@@ -484,6 +494,11 @@ check(code.includes('function KbdPanel') && code.includes("className: 'wcd-kbd-w
   '键盘是独立浮窗，可单独开关', '缺独立浮窗');
 check(code.includes("className: 'wcd-kbd-grip'") && code.includes('.wcd-kbd-grip{position:absolute'),
   '键盘浮窗有三横线拖动把手', '缺把手');
+check(code.includes('function harvestAll(ctx)') &&
+  code.includes("className: 'wcd-kbd-reap'") && code.includes('.wcd-kbd-reap{position:absolute') &&
+  code.includes("'keymap.reap': '一键收割'") && code.includes("'keymap.reap': 'Harvest all'") &&
+  code.includes('ripe: ripeOn') && code.includes('onReaped: function () { setRipeOn(keyStatsHasRipe()); }'),
+  '把手左侧有一键收割按钮（满级全收、收完立刻回灰）', '缺一键收割');
 check(code.includes('setPointerCapture') && code.includes('onPointerMove: onMove'),
   '把手支持按住拖动', '缺拖动实现');
 check(code.includes('function resetKeyStats') && code.includes("'settings.keymap.reset'"), '设置页有重置按钮', '缺重置');
@@ -665,21 +680,21 @@ check(
   '工具排成一行 3 个的等宽网格，每个按钮单独圆角、图标与文字左右布局',
   '工具行不是 3 列等宽网格，或按钮没有单独的圆角/左右布局',
 );
-// 每个工具 = 圆角小卡：图标 + 中文标签，11 个都要有
-const TOOL_LABELS = ['tool.fish', 'tool.tube', 'tool.tarot', 'tool.note', 'tool.farm', 'tool.rgb', 'tool.ts', 'tool.b64', 'tool.encyclopedia', 'tool.sudoku', 'tool.draw'];
+// 每个工具 = 圆角小卡：图标 + 中文标签，12 个都要有
+const TOOL_LABELS = ['tool.fish', 'tool.tube', 'tool.tarot', 'tool.note', 'tool.farm', 'tool.rgb', 'tool.ts', 'tool.b64', 'tool.encyclopedia', 'tool.sudoku', 'tool.draw', 'tool.poke'];
 const toolCardCount = (code.match(/className: 'wcd-tool-card'/g) || []).length;
 const toolLabelCount = (code.match(/className: 'wcd-tool-label'/g) || []).length;
 check(
-  toolCardCount === 11 &&
-    toolLabelCount === 11 &&
+  toolCardCount === 12 &&
+    toolLabelCount === 12 &&
     TOOL_LABELS.every((k) => code.includes("'" + k + "'")),
-  '十一个工具都有「图标 + 中文」的圆角卡，标签齐全',
+  '十二个工具都有「图标 + 中文」的圆角卡，标签齐全',
   '工具卡或中文标签数量不对：卡 ' + toolCardCount + ' / 标签 ' + toolLabelCount,
 );
-// 顺序必须是木鱼 → 算卦 → 塔罗牌 → 便笺 → 农场 → 取色 → 时间戳 → Base64 → 猜百科 → 数独 → 像素画
+// 顺序必须是木鱼 → 算卦 → 塔罗牌 → 便笺 → 农场 → 取色 → 时间戳 → Base64 → 猜百科 → 数独 → 像素画 → 宝可梦
 check(
   TOOL_LABELS.every((k, i) => i === 0 || code.indexOf("'" + k + "'") > code.indexOf("'" + TOOL_LABELS[i - 1] + "'")),
-  '工具顺序与指定一致（木鱼→算卦→塔罗牌→便笺→农场→取色→时间戳→Base64→猜百科→数独→像素画）',
+  '工具顺序与指定一致（木鱼→算卦→塔罗牌→便笺→农场→取色→时间戳→Base64→猜百科→数独→像素画→宝可梦）',
   '工具顺序不对',
 );
 check(
@@ -702,6 +717,87 @@ check(
     (code.match(/className: 'wcd-pix-grid'/g) || []).length === 1,
   '像素画板齐全：24px 格、轨道居中、拖画、透明/背景导出落盘',
   '像素画板缺件',
+);
+// 宝可梦属性查询：18 属性官方配色 + 机器核对的相性矩阵内联 + 拼音三路检索 + 六档分桶
+check(
+  code.includes('function PokeModal') &&
+    code.includes("var POKE_TYPES = ['一般', '火', '水', '草', '电', '冰', '格斗', '毒', '地面', '飞行', '超能', '虫', '岩石', '幽灵', '龙', '恶', '钢', '妖精']") &&
+    // 18 属性徽章/色块统一固定宽度
+    code.includes('.wcd-poke-badge{display:inline-block;width:50px;') &&
+    code.includes('.wcd-poke-cell{width:62px;') &&
+    code.includes('var POKE_CHART = [[1,1,') &&
+    code.includes('var POKE_DEX = [') &&
+    // 编号|种名|英文名|拼音|首字母|形态… 新格式 + 编号索引 + 进化链
+    code.includes("{ id: +psegs[0], n: psegs[1], en: psegs[2], py: psegs[3], ab: psegs[4], forms: pforms }") &&
+    code.includes('var POKE_BY_ID = {};') &&
+    code.includes('var POKE_CHAINS = ') &&
+    code.includes('var POKE_CHAIN_OF = {};') &&
+    code.includes('function pokeChainPaths') &&
+    code.includes('function chainFn') &&
+    code.includes("h('div', { className: 'wcd-poke-chain-t' }, t('poke.evo'))") &&
+    code.includes("'poke.evo': '进化链'") &&
+    code.includes("'poke.evo': 'Evolution'") &&
+    code.includes('d.en.toLowerCase().indexOf(q) >= 0') &&
+    // 多音字人工修正：弹=炸弹 dàn、蛸=蟏蛸 xiāo，ü（绿/铝）转 v 不丢字；旧错拼清零
+    code.includes('wasidan') &&
+    code.includes('shuangdanwasi') &&
+    code.includes('wanpileidan') &&
+    code.includes('houbaodan') &&
+    code.includes('lvmaochong') &&
+    code.includes('lvganglong') &&
+    code.includes('quanquanxiao') &&
+    !code.includes('wasitan') &&
+    !code.includes('quanquanshao') &&
+    // 纯数字 = 图鉴编号严格查询（1 / 01 / 001 同指 #1）
+    code.includes("/^\\d{1,4}$/.test(q)") &&
+    code.includes('var numHit = POKE_BY_ID[+q];') &&
+    code.includes('paths.length === 1 && paths[0].length === 1') &&
+    code.includes('.wcd-poke-cnode[data-on="true"]') &&
+    code.includes("className: 'wcd-poke-cnode'") &&
+    code.includes('POKE_BY_ID[nd.id]') &&
+    code.includes('function pokeSearch') &&
+    code.includes('function pokeDefChart') &&
+    code.includes('b[m].push(a)') &&
+    code.includes("data-on': mode === 0 ? 'true' : 'false'") &&
+    code.includes("data-on': mode === 1 ? 'true' : 'false'") &&
+    code.includes("×0.25'") &&
+    (code.match(/className: 'wcd-poke-badge'/g) || []).length === 1 &&
+    code.includes('仅按属性计算，特性免疫（如飘浮免疫地面）不包含') &&
+    code.includes('Data up to Gen IX') &&
+    code.includes('var ICON_POKEMON') &&
+    code.includes('h(PokeIcon)') &&
+    code.includes('? h(PokeModal, {') &&
+    code.includes('filter(function (m) { return b[m].length > 0; })') &&
+    code.includes('.wcd-poke{width:480px;height:620px') &&
+    code.includes('.wcd-poke-body{flex:1;min-height:0;overflow-y:auto}') &&
+    !code.includes('overflow-x:hidden') &&
+    // 18 属性自绘小图标 + 胶囊条 + 上下键导航 + inset 选中描边（不溢出不裁剪）
+    code.includes('function pokeTypeIcon') &&
+    code.includes('.wcd-poke-tico{width:12px;height:12px') &&
+    code.includes('.wcd-poke-in.wcd-poke-inbar') &&
+    code.includes("className: 'wcd-poke-in wcd-poke-inbar'") &&
+    code.includes('.wcd-poke-pill{display:flex') &&
+    code.includes('.wcd-poke-clear{margin-left:auto') &&
+    code.includes("className: 'wcd-poke-clear'") &&
+    code.includes('.wcd-poke-item[data-on="true"]{background:var(--wcd-hover)}') &&
+    code.includes('setHi(Math.min(hi + 1, hits.length - 1))') &&
+    code.includes('setPick(hits[Math.min(hi, hits.length - 1)])') &&
+    // 清除宝可梦后输入框清空并自动聚焦
+    code.includes("onClick: function () { setPick(null); setForm(0); setQ(''); }") &&
+    code.includes('autoFocus: true') &&
+    // Esc / 退格清除当前选中（deps 跟随 pick，只在选中态响应）
+    code.includes("e.key !== 'Escape' && e.key !== 'Backspace'") &&
+    code.includes('}, [pick]);') &&
+    code.includes('.wcd-poke-cell[data-s="1"],.wcd-poke-cell[data-s="2"]{box-shadow:inset 0 0 0 2px #1f2328;opacity:1}') &&
+    !code.includes('outline:2px dashed') &&
+    !code.includes('outline-offset:1px') &&
+    code.includes("className: 'wcd-poke-cells'") &&
+    code.includes("4: '#15803d'") &&
+    !code.includes('POKE_DARK') &&
+    code.includes('wcd-poke-list{margin-top:4px') &&
+    !code.includes('dismiss.close'),
+  '宝可梦属性查询齐全：18 属性矩阵内联、拼音检索、双 Tab、六档分桶、免责标注',
+  '宝可梦属性查询缺件',
 );
 // 数独：三档难度（简单=singles 可解保证 / 中等=34 提示 / 困难=26 提示深挖）+ singles-only 评分器
 check(
@@ -776,12 +872,36 @@ check(
   '输入框 placeholder 不用具体数值',
   'placeholder 里还写着具体颜色值',
 );
+// 屏幕取色：原生 EyeDropper 吸全屏像素，宿主不支持时按钮整个隐藏
+check(
+  code.includes('typeof EyeDropper') &&
+    code.includes('pickCustom(res && res.sRGBHex)') &&
+    code.includes("className: 'wcd-rgb-drop'") &&
+    code.includes("className: 'wcd-rgb-drop-svg'") &&
+    !code.includes('⌖') &&
+    code.includes("'rgb.pick': '屏幕取色'") &&
+    code.includes("'rgb.pick': 'Pick from screen'") &&
+    code.includes('.wcd-rgb-drop:disabled{display:none}'),
+  '取色弹窗有屏幕取色按钮（内联 SVG 滴管），EyeDropper 缺失时隐藏',
+  '屏幕取色缺失',
+);
+// 取色前先藏蒙版（免得吸到的是蒙罩后的颜色），取完/取消自动回来；期间 Esc 不误关弹窗
+check(
+  code.includes('.wcd-mask[data-picking="true"]{visibility:hidden}') &&
+    code.includes("'data-picking': picking ? 'true' : 'false'") &&
+    code.includes('enterPick(true)') &&
+    code.includes('requestAnimationFrame(function () {') &&
+    code.includes('enterPick(false)') &&
+    code.includes('if (pickingRef.current) return;'),
+  '滴管打开前蒙版先隐身，Esc 归滴管管',
+  '取色期间蒙版隐藏缺失',
+);
 // 蒙版关闭：按下和松开都要在蒙版上；从窗口内按下拖到外面松开不许关
 check(
   code.includes('function useMaskClose(onClose)') &&
     code.includes('downRef.current = e.target === e.currentTarget') &&
     code.includes('var hit = downRef.current && e.target === e.currentTarget') &&
-    (code.match(/Object\.assign\(\{ className: ["']wcd-mask["'], ["']?data-closing/g) || []).length === 8 &&
+    (code.match(/["']data-closing["']: dismiss\.closing \? ["']true["'] : ["']false["']/g) || []).length === 9 &&
     !/className: ["']wcd-mask["'], onClick: props\.onClose/.test(code),
   '蒙版只有在外侧按下并在外侧松开才关闭',
   '蒙版还是靠 click 关闭，拖出去松开会误关',
@@ -792,7 +912,7 @@ check(
     code.includes('var MODAL_EXIT_MS = 160;') &&
     code.includes('animation:wcd-fade-out .16s ease-in forwards') &&
     code.includes('animation:wcd-pop-out .16s ease-in forwards') &&
-    (code.match(/useModalDismiss\(props\.onClose\)/g) || []).length === 8 &&
+    (code.match(/useModalDismiss\(props\.onClose\)/g) || []).length === 9 &&
     (code.match(/onClick: dismiss\.requestClose/g) || []).length >= 2,
   '弹窗关闭时有淡出动画（× 与点蒙版同一套）',
   '关闭还是直接卸载，没有淡出',
