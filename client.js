@@ -146,6 +146,7 @@ window.__ModuleLoader__.load({
         'sud.title': '数独',
         'sud.new': '新题',
         'sud.dered': '去红',
+        'sud.demark': '标记',
         'sud.clear': '清除',
         'sud.win': '填完了，全对',
         'sud.easy': '简单',
@@ -347,6 +348,7 @@ window.__ModuleLoader__.load({
         'sud.title': 'Sudoku',
         'sud.new': 'New',
         'sud.dered': 'Clear red',
+        'sud.demark': 'Mark all',
         'sud.clear': 'Clear',
         'sud.win': 'Solved, all correct',
         'sud.easy': 'Easy',
@@ -3701,6 +3703,23 @@ window.__ModuleLoader__.load({
         setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
       }
 
+      // 标记：给所有还没打草稿的空格自动写满候选（排除同行/列/宫已出现的数字，已手打的草稿不动）
+      function fillAllMarks() {
+        if (won) return;
+        var marksNext = marks.slice();
+        var changed = false;
+        for (var i = 0; i < 81; i++) {
+          if (marksNext[i] || game.givens[i] || values[i]) continue;
+          var cand = ~badMaskOf(i) & 0x1ff;
+          if (cand) {
+            marksNext[i] = cand;
+            changed = true;
+          }
+        }
+        if (!changed) return;
+        setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+      }
+
       // 键盘：1–9 填数，Delete/Backspace 清空，方向键或 WASD 挪格子，Esc 关窗
       React.useEffect(
         function () {
@@ -3915,6 +3934,18 @@ window.__ModuleLoader__.load({
                   },
                 },
                 t('sud.new'),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'wcd-sud-new',
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    fillAllMarks();
+                  },
+                },
+                t('sud.demark'),
               ),
               h(
                 'button',

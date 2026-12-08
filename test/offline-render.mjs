@@ -844,6 +844,16 @@ check(
   '数独有去红按钮、WASD 移动与统一选中配色',
   '数独去红/WASD/配色缺失',
 );
+// 数独标记：新题与去红之间的一键候选，未打草稿的空格写满 peers 排除后的候选
+check(
+  code.includes("'sud.demark'") &&
+    code.includes('function fillAllMarks') &&
+    code.includes('~badMaskOf(i) & 0x1ff') &&
+    code.indexOf("t('sud.demark')") > code.indexOf("t('sud.new')") &&
+    code.indexOf("t('sud.dered')") > code.indexOf("t('sud.demark')"),
+  '数独有一键候选标记按钮',
+  '数独标记按钮缺失',
+);
 // 颜色转换：色环图标 + 居中弹窗 + 输入 r,g,b 自动算两种格式 + 一键复制
 check(
   code.includes('var RgbIcon = pixelIcon(ICON_PALETTE)') && code.includes("'rgb.title'"),
