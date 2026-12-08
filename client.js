@@ -147,6 +147,8 @@ window.__ModuleLoader__.load({
         'sud.new': '新题',
         'sud.dered': '去红',
         'sud.demark': '标记',
+        'sud.undo': '撤销',
+        'sud.redo': '重做',
         'sud.clear': '清除',
         'sud.win': '填完了，全对',
         'sud.easy': '简单',
@@ -349,6 +351,8 @@ window.__ModuleLoader__.load({
         'sud.new': 'New',
         'sud.dered': 'Clear red',
         'sud.demark': 'Mark all',
+        'sud.undo': 'Undo',
+        'sud.redo': 'Redo',
         'sud.clear': 'Clear',
         'sud.win': 'Solved, all correct',
         'sud.easy': 'Easy',
@@ -801,6 +805,10 @@ window.__ModuleLoader__.load({
       'background:#fff;color:var(--wcd-fg);font-size:11.5px;cursor:pointer}',
       '.wcd-sud-new:hover{background:var(--wcd-hover)}',
       '.wcd-sud-acts{display:inline-flex;gap:6px;flex:none}',
+      '.wcd-sud-ud{flex:none;width:24px;height:24px;padding:0;border-radius:7px;border:1px solid var(--wcd-line);',
+      'background:#fff;color:var(--wcd-fg);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}',
+      '.wcd-sud-ud:disabled{opacity:.4;cursor:default}',
+      '.wcd-sud-ud:not(:disabled):hover{background:var(--wcd-hover);color:#4c8dff}',
       '.wcd-sud-grid{position:relative;display:grid;grid-template-columns:repeat(9,36px);grid-template-rows:repeat(9,36px);user-select:none;',
       'margin:10px auto 0;border:2px solid #1f2328;border-radius:8px;overflow:hidden;background:#fff}',
       '.wcd-sud-c{box-sizing:border-box;display:flex;align-items:center;justify-content:center;',
@@ -3290,6 +3298,24 @@ window.__ModuleLoader__.load({
 
     // —— 数独：先用基模式造一张合法终盘，再按「仍有唯一解」逐格挖空 ——
     var SUD_LAST = null;
+    // 撤销/重做历史（模块级，与 SUD_LAST 一致跨弹窗保留；新题清空）：一次 setGame 算一步，选择不入栈
+    var SUD_UNDO = [];
+    var SUD_REDO = [];
+
+    // 撤销/重做箭头：同一几何数据水平镜像（matrix(-1 0 0 1 16 0)），严格左右对称；16×16 正方形
+    function sudArrowIcon(flip) {
+      return h(
+        'svg',
+        { width: 16, height: 16, viewBox: '0 0 16 16', 'aria-hidden': true },
+        h(
+          'g',
+          flip ? { transform: 'matrix(-1 0 0 1 16 0)' } : null,
+          // 三角箭头指向左 + 从箭头根部向右再下弯的钩
+          h('path', { d: 'M8 4.5 1.5 8 8 11.5z', fill: 'currentColor' }),
+          h('path', { d: 'M8 8h3.2a4.3 4.3 0 0 1 4.3 4.3V15', fill: 'none', stroke: 'currentColor', strokeWidth: 2 }),
+        ),
+      );
+    }
 
     function sudPermute(n) {
       var a = [];
@@ -3649,7 +3675,7 @@ window.__ModuleLoader__.load({
           }
         }
         if (!changed) return;
-        setGame({ sol: game.sol, givens: game.givens, values: next, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+        commitGame({ sol: game.sol, givens: game.givens, values: next, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
       }
 
       // Ctrl+数字或草稿模式：翻转集合里每格的草稿位——位掩码天然按 1–9 有序，与输入顺序无关
@@ -3666,7 +3692,7 @@ window.__ModuleLoader__.load({
           changed = true;
         }
         if (!changed) return;
-        setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+        commitGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
       }
 
       function moveTo(idx) {
@@ -3700,7 +3726,7 @@ window.__ModuleLoader__.load({
           }
         }
         if (!changed) return;
-        setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+        commitGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
       }
 
       // 标记：给所有还没打草稿的空格自动写满候选（排除同行/列/宫已出现的数字，已手打的草稿不动）
@@ -3717,7 +3743,35 @@ window.__ModuleLoader__.load({
           }
         }
         if (!changed) return;
-        setGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+        commitGame({ sol: game.sol, givens: game.givens, values: values, sel: game.sel, multi: game.multi, marks: marksNext, diff: game.diff, draft: game.draft });
+      }
+
+      // 撤销/重做核心：一次 setGame 记一步（批量填数/草稿、标记、去红各一步），选择不入栈；恢复时保留当前选中格
+      function snapGame() {
+        return { values: values.slice(), marks: marks.slice() };
+      }
+      function commitGame(next) {
+        SUD_UNDO.push(snapGame());
+        SUD_REDO.length = 0;
+        setGame(next);
+      }
+      function undoSud() {
+        if (won || !SUD_UNDO.length) return;
+        SUD_REDO.push(snapGame());
+        var s = SUD_UNDO.pop();
+        setGame({ sol: game.sol, givens: game.givens, values: s.values, sel: game.sel, multi: game.multi, marks: s.marks, diff: game.diff, draft: game.draft });
+      }
+      function redoSud() {
+        if (won || !SUD_REDO.length) return;
+        SUD_UNDO.push(snapGame());
+        var s = SUD_REDO.pop();
+        setGame({ sol: game.sol, givens: game.givens, values: s.values, sel: game.sel, multi: game.multi, marks: s.marks, diff: game.diff, draft: game.draft });
+      }
+      // 新题/换难度：历史清空
+      function resetGame(next) {
+        SUD_UNDO.length = 0;
+        SUD_REDO.length = 0;
+        setGame(next);
       }
 
       // 键盘：1–9 填数，Delete/Backspace 清空，方向键或 WASD 挪格子，Esc 关窗
@@ -3726,6 +3780,13 @@ window.__ModuleLoader__.load({
           function onKey(e) {
             if (e.key === 'Escape') {
               dismiss.requestClose();
+              return;
+            }
+            // Ctrl+Z 撤销、Ctrl+Shift+Z 重做；无选中格也允许撤销
+            if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
+              e.preventDefault();
+              if (e.shiftKey) redoSud();
+              else undoSud();
               return;
             }
             if (game.sel < 0) return;
@@ -3907,6 +3968,37 @@ window.__ModuleLoader__.load({
             h(
               'span',
               { className: 'wcd-sud-acts' },
+              // 撤销/重做放最左侧：栈空或通关后禁用
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'wcd-sud-ud',
+                  title: t('sud.undo'),
+                  'aria-label': t('sud.undo'),
+                  disabled: won || !SUD_UNDO.length,
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    undoSud();
+                  },
+                },
+                sudArrowIcon(false),
+              ),
+              h(
+                'button',
+                {
+                  type: 'button',
+                  className: 'wcd-sud-ud',
+                  title: t('sud.redo'),
+                  'aria-label': t('sud.redo'),
+                  disabled: won || !SUD_REDO.length,
+                  onClick: function (e) {
+                    e.stopPropagation();
+                    redoSud();
+                  },
+                },
+                sudArrowIcon(true),
+              ),
               // 点击循环切换 简单 → 中等 → 困难，切换即按新难度开局
               h(
                 'button',
@@ -3918,7 +4010,7 @@ window.__ModuleLoader__.load({
                     e.stopPropagation();
                     var order = ['easy', 'mid', 'hard'];
                     var next = order[(order.indexOf(game.diff || 'mid') + 1) % 3];
-                    setGame(sudNewGame(next));
+                    resetGame(sudNewGame(next));
                   },
                 },
                 t('sud.diffNow').replace('{v}', t('sud.' + (game.diff || 'mid'))),
@@ -3930,7 +4022,7 @@ window.__ModuleLoader__.load({
                   className: 'wcd-sud-new',
                   onClick: function (e) {
                     e.stopPropagation();
-                    setGame(sudNewGame(game.diff));
+                    resetGame(sudNewGame(game.diff));
                   },
                 },
                 t('sud.new'),

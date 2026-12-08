@@ -854,6 +854,33 @@ check(
   '数独有一键候选标记按钮',
   '数独标记按钮缺失',
 );
+// 数独撤销/重做：一次 setGame 记一步、选择不入栈、新题清历史、恢复保留选中格
+check(
+  code.includes("'sud.undo'") &&
+    code.includes("'sud.redo'") &&
+    code.includes('function snapGame') &&
+    code.includes('function commitGame') &&
+    code.includes('function undoSud') &&
+    code.includes('function redoSud') &&
+    code.includes('resetGame(sudNewGame(') &&
+    code.includes('SUD_REDO.push(snapGame())') &&
+    code.includes("e.key === 'z' || e.key === 'Z'") &&
+    code.includes('if (e.shiftKey) redoSud()') &&
+    // undo/redo 恢复时保留当前选中与多选（快照恢复行在两个函数里各一处）
+    (code.match(/values: s\.values, sel: game\.sel/g) || []).length === 2,
+  '数独有撤销/重做（一步=一次 setGame，选择不算步数）',
+  '数独撤销/重做缺失',
+);
+// 撤销/重做图标：同一几何数据镜像，严格左右对称
+check(
+  code.includes('matrix(-1 0 0 1 16 0)') &&
+    code.includes("h('path', { d: 'M8 4.5 1.5 8 8 11.5z', fill: 'currentColor' })") &&
+    code.includes('sudArrowIcon(false)') &&
+    code.includes('sudArrowIcon(true)') &&
+    code.indexOf("t('sud.undo')") < code.indexOf("t('sud.diff')"),
+  '数独撤销/重做图标左右镜像且按钮在最左侧',
+  '数独撤销/重做图标或位置缺失',
+);
 // 颜色转换：色环图标 + 居中弹窗 + 输入 r,g,b 自动算两种格式 + 一键复制
 check(
   code.includes('var RgbIcon = pixelIcon(ICON_PALETTE)') && code.includes("'rgb.title'"),
