@@ -871,14 +871,17 @@ check(
   '数独有撤销/重做（一步=一次 setGame，选择不算步数）',
   '数独撤销/重做缺失',
 );
-// 撤销/重做图标：同一几何数据镜像，严格左右对称
+// 撤销/重做图标：同一几何数据镜像，严格左右对称；按钮靠左、其余靠右中间留空
 check(
   code.includes('matrix(-1 0 0 1 16 0)') &&
     code.includes("h('path', { d: 'M8 4.5 1.5 8 8 11.5z', fill: 'currentColor' })") &&
     code.includes('sudArrowIcon(false)') &&
     code.includes('sudArrowIcon(true)') &&
+    code.includes('.wcd-sud-gap{flex:1}') &&
+    // 撤销/重做在 wcd-sud-acts 容器之前（bar 直接子级，靠左）
+    code.indexOf("className: 'wcd-sud-ud'") < code.indexOf("'wcd-sud-acts'") &&
     code.indexOf("t('sud.undo')") < code.indexOf("t('sud.diff')"),
-  '数独撤销/重做图标左右镜像且按钮在最左侧',
+  '数独撤销/重做靠左、其余靠右中间留空，图标左右镜像',
   '数独撤销/重做图标或位置缺失',
 );
 // 颜色转换：色环图标 + 居中弹窗 + 输入 r,g,b 自动算两种格式 + 一键复制

@@ -799,8 +799,9 @@ window.__ModuleLoader__.load({
       '.wcd-enc-load[data-bad="true"]{color:#c33}',
       // 数独：9×9 方格，每 3 格一条粗线；给定数字深色，自己填的蓝色，重复冲突红底
       '.wcd-sud{width:372px;max-width:calc(100vw - 28px);padding:16px 18px 14px}',
-      '.wcd-sud-bar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:9px;',
+      '.wcd-sud-bar{display:flex;align-items:center;gap:8px;margin-top:9px;',
       'font-size:11.5px;line-height:16px;color:var(--wcd-muted)}',
+      '.wcd-sud-gap{flex:1}',
       '.wcd-sud-new{flex:none;height:24px;padding:0 9px;border-radius:7px;border:1px solid var(--wcd-line);',
       'background:#fff;color:var(--wcd-fg);font-size:11.5px;cursor:pointer}',
       '.wcd-sud-new:hover{background:var(--wcd-hover)}',
@@ -3965,40 +3966,41 @@ window.__ModuleLoader__.load({
           h(
             'div',
             { className: 'wcd-sud-bar' },
+            // 撤销/重做靠左，其余靠右，中间 flex 空隙撑开
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-sud-ud',
+                title: t('sud.undo'),
+                'aria-label': t('sud.undo'),
+                disabled: won || !SUD_UNDO.length,
+                onClick: function (e) {
+                  e.stopPropagation();
+                  undoSud();
+                },
+              },
+              sudArrowIcon(false),
+            ),
+            h(
+              'button',
+              {
+                type: 'button',
+                className: 'wcd-sud-ud',
+                title: t('sud.redo'),
+                'aria-label': t('sud.redo'),
+                disabled: won || !SUD_REDO.length,
+                onClick: function (e) {
+                  e.stopPropagation();
+                  redoSud();
+                },
+              },
+              sudArrowIcon(true),
+            ),
+            h('span', { className: 'wcd-sud-gap' }),
             h(
               'span',
               { className: 'wcd-sud-acts' },
-              // 撤销/重做放最左侧：栈空或通关后禁用
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'wcd-sud-ud',
-                  title: t('sud.undo'),
-                  'aria-label': t('sud.undo'),
-                  disabled: won || !SUD_UNDO.length,
-                  onClick: function (e) {
-                    e.stopPropagation();
-                    undoSud();
-                  },
-                },
-                sudArrowIcon(false),
-              ),
-              h(
-                'button',
-                {
-                  type: 'button',
-                  className: 'wcd-sud-ud',
-                  title: t('sud.redo'),
-                  'aria-label': t('sud.redo'),
-                  disabled: won || !SUD_REDO.length,
-                  onClick: function (e) {
-                    e.stopPropagation();
-                    redoSud();
-                  },
-                },
-                sudArrowIcon(true),
-              ),
               // 点击循环切换 简单 → 中等 → 困难，切换即按新难度开局
               h(
                 'button',
