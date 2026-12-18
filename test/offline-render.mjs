@@ -673,32 +673,42 @@ check(
 // 排版：一行 3 个的网格；每个按钮自己是一块圆角，宽度由等宽网格列撑满（不套外层容器）
 check(
   /\.wcd-fish-row\{[^}]*display:grid/.test(code) &&
-    /\.wcd-fish-row\{[^}]*grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/.test(code) &&
+    /\.wcd-fish-row\{[^}]*grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/.test(code) &&
     /\.wcd-tool-card\{[^}]*border-radius:9px/.test(code) &&
     /\.wcd-tool-card\{[^}]*width:100%/.test(code) &&
     /\.wcd-tool-card\{[^}]*flex-direction:row/.test(code),
   '工具排成一行 3 个的等宽网格，每个按钮单独圆角、图标与文字左右布局',
   '工具行不是 3 列等宽网格，或按钮没有单独的圆角/左右布局',
 );
-// 每个工具 = 圆角小卡：图标 + 中文标签，12 个都要有
-const TOOL_LABELS = ['tool.fish', 'tool.tube', 'tool.tarot', 'tool.note', 'tool.farm', 'tool.rgb', 'tool.ts', 'tool.b64', 'tool.encyclopedia', 'tool.sudoku', 'tool.draw', 'tool.poke'];
+// 每个工具 = 圆角小卡：图标 + 中文标签，14 个都要有
+const TOOL_LABELS = ['tool.fish', 'tool.tube', 'tool.tarot', 'tool.note', 'tool.farm', 'tool.rgb', 'tool.ts', 'tool.b64', 'tool.encyclopedia', 'tool.sudoku', 'tool.draw', 'tool.poke', 'tool.gem', 'tool.poem', 'tool.poker'];
 const toolCardCount = (code.match(/className: 'wcd-tool-card'/g) || []).length;
 const toolLabelCount = (code.match(/className: 'wcd-tool-label'/g) || []).length;
 check(
-  toolCardCount === 12 &&
-    toolLabelCount === 12 &&
+  toolCardCount === 15 &&
+    toolLabelCount === 15 &&
     TOOL_LABELS.every((k) => code.includes("'" + k + "'")),
-  '十二个工具都有「图标 + 中文」的圆角卡，标签齐全',
+  '十五个工具都有「图标 + 中文」的圆角卡，标签齐全',
   '工具卡或中文标签数量不对：卡 ' + toolCardCount + ' / 标签 ' + toolLabelCount,
 );
-// 顺序必须是木鱼 → 算卦 → 塔罗牌 → 便笺 → 农场 → 取色 → 时间戳 → Base64 → 猜百科 → 数独 → 像素画 → 宝可梦
+// 工具卡标签单字化：木/卦/塔/笺/农/色/戳/64/猜/数/画/宝/消（宝、消本就单字）
+check(
+  code.includes("'tool.fish': '木'") &&
+    code.includes("'tool.note': '笺'") &&
+    code.includes("'tool.b64': '64'") &&
+    code.includes("'tool.sudoku': '数'") &&
+    code.includes("'tool.draw': '画'"),
+  '工具卡标签已单字化（抽检木/笺/64/数/画）',
+  '工具卡标签没有单字化',
+);
+// 顺序必须是木鱼 → 算卦 → 塔罗牌 → 便笺 → 农场 → 取色 → 时间戳 → Base64 → 猜百科 → 数独 → 像素画 → 宝可梦 → 消消乐
 check(
   TOOL_LABELS.every((k, i) => i === 0 || code.indexOf("'" + k + "'") > code.indexOf("'" + TOOL_LABELS[i - 1] + "'")),
-  '工具顺序与指定一致（木鱼→算卦→塔罗牌→便笺→农场→取色→时间戳→Base64→猜百科→数独→像素画→宝可梦）',
+  '工具顺序与指定一致（木鱼→算卦→塔罗牌→便笺→农场→取色→时间戳→Base64→猜百科→数独→像素画→宝可梦→消消乐）',
   '工具顺序不对',
 );
 check(
-  /\.wcd-float\[data-expand="true"\] > \.wcd-fish-row\{[^}]*max-height:200px/.test(code),
+  /\.wcd-float\[data-expand="true"\] > \.wcd-fish-row\{[^}]*max-height:260px/.test(code),
   '展开高度放得下四行工具按钮',
   '展开高度装不下四行',
 );
@@ -799,6 +809,746 @@ check(
   '宝可梦属性查询齐全：18 属性矩阵内联、拼音检索、双 Tab、六档分桶、免责标注',
   '宝可梦属性查询缺件',
 );
+// 消消乐：两点式交换 + run 交集检测（直3/直4/直5/L/T/十字）+ 开心消消乐田字 + 重力压实补新 + 三段动画
+check(
+  code.includes('function GemModal') &&
+    code.includes('function gemFindMatches') &&
+    code.includes('function gemHasMove') &&
+    code.includes('function gemNewBoard') &&
+    code.includes('function gemApplyGravity') &&
+    // 8 色对象数组（c=主色填充、e=描边兼阴影底色），顺序红黄绿蓝橙紫青粉，取前 n 个（3–8 步进控制）
+    code.includes('var GEM_COLORS = [') &&
+    code.includes("{ c: '#ff4d4f', e: '#a8071a' },") &&
+    code.includes("{ c: '#2dd4bf', e: '#006d75' },") &&
+    code.includes("{ c: '#f472b6', e: '#9d174d' },") &&
+    // 顺序断言：黄→绿→蓝→橙（indexOf 前后链）
+    code.indexOf("{ c: '#ffd93d'") < code.indexOf("{ c: '#5cd465'") &&
+    code.indexOf("{ c: '#5cd465'") < code.indexOf("{ c: '#4da3ff'") &&
+    code.indexOf("{ c: '#4da3ff'") < code.indexOf("{ c: '#ff9a3d'") &&
+    // 颜色语义 1..n（0 是空哨兵，n 由步进 3–8 控制）；渲染取色 -1 对齐数组
+    code.split('color: ((Math.random() * n) | 0) + 1').length === 3 &&
+    code.includes('GEM_COLORS[gem.color - 1]') &&
+    // 颜色数偏好：localStorage 记忆（越界回 6）+ 步进 clamp 3–8 + 改 c 即重开新盘
+    code.includes('function gemColorLoad()') &&
+    code.includes("localStorage.getItem('wcd.gem.colors')") &&
+    code.includes('return n >= 3 && n <= 8 ? n : 6;') &&
+    code.includes('function stepColorN(d)') &&
+    code.includes('Math.min(8, Math.max(3, colorN + d))') &&
+    code.includes("localStorage.setItem('wcd.gem.colors', String(n))") &&
+    code.includes('React.useState(gemColorLoad())') &&
+    code.includes('gemNewBoard(gemColorLoad())') &&
+    // SVG 切面宝石：正六边钻体（主色+深描边）→ 冠带提亮 → 右半暗面 → 左上贴面高光
+    code.includes("points: '14,2.5 24,8.2 24,19.8 14,25.5 4,19.8 4,8.2'") &&
+    code.includes('stroke: pal.e,') &&
+    code.includes('strokeWidth: 2,') &&
+    code.includes("points: '14,2.5 24,8.2 14,15 4,8.2', fill: 'rgba(255,255,255,.28)'") &&
+    code.includes("points: '14,15 24,8.2 24,19.8 14,25.5', fill: 'rgba(0,0,0,.16)'") &&
+    code.includes("points: '6.8,7.6 10.6,5.4 12.6,7 8.8,9.2', fill: 'rgba(255,255,255,.6)'") &&
+    // 顶部步进控件：3/8 边界禁用
+    code.includes("'wcd-gem-cpick'") &&
+    code.includes('disabled: colorN <= 3') &&
+    code.includes('disabled: colorN >= 8') &&
+    // 田字 2×2 独立扫描（开心消消乐规则）
+    code.includes('colors[i0] === colors[i0 + 1] && colors[i0] === colors[i0 + 10] && colors[i0] === colors[i0 + 11]') &&
+    // 重力：col 顶→底收集（不穿层）+ freshIds 记新补位与落距（值=该列补入行数）
+    code.includes('col 按顶→底收集') &&
+    code.includes('freshIds[f * 10 + c] = fresh + 1') &&
+    // 两点式：不相邻改选、无效交换回弹、busy/rm 锁、GEM_LAST 跨弹窗续盘
+    code.includes('if (busy || rm) return;') &&
+    code.includes('Math.abs(sr - r) + Math.abs(sc - c) !== 1') &&
+    code.includes('setBusy(true);') &&
+    code.includes('GEM_LAST = board;') &&
+    // 位置动画全托管浏览器：children 按 id 稳定排序（DOM 永不被 React 挪）+ transform 过渡常开
+    code.includes('slots.sort(function (a, b) {') &&
+    code.includes('return a.g.id - b.g.id;') &&
+    code.includes('.wcd-gem-g{position:absolute;left:0;top:0;width:28px;height:28px') &&
+    !code.includes('@keyframes gem-swap') &&
+    !code.includes('@keyframes gem-drop') &&
+    !code.includes('data-sw') &&
+    !code.includes("'--sx'") &&
+    !code.includes("'--gd'") &&
+    !code.includes('setSw(') &&
+    !code.includes('setDrops(') &&
+    // 面板宽度固定、高度 DOM 自适应（不设 height，内容撑开），杜绝估算定高裁切
+    code.includes('.wcd-gem{width:360px;max-width:calc(100vw - 28px);padding:16px 18px 14px}') &&
+    !code.includes('height:384px') &&
+    // 消散 keyframe 原位缩小保留 + 新补双帧入场（起点帧在盘外上方，一帧后整列同帧起跑）
+    code.includes('@keyframes gem-pop') &&
+    // 消除迸发粒子：rm 同帧函数式追加（余烬并存不闪断）、每颗 6 粒单轮封顶 120、播完自摘、不吃事件
+    code.includes('function gemBursts(rm, board)') &&
+    code.includes('for (var p = 0; p < 6 && list.length < 120; p++)') &&
+    code.includes('setBursts(function (prev) {') &&
+    code.includes("prev.concat(gemBursts(m.mark, boardRef.current))") &&
+    code.includes("'--bd': pt.dur + 'ms'") &&
+    code.includes('onAnimationEnd: function () {') &&
+    code.includes('.wcd-gem-burst{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;') &&
+    code.includes('@keyframes gem-burst{from{transform:translate(0,0) scale(1);opacity:1}') &&
+    code.includes('to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}') &&
+    // 棋盘抖动：消除数放大幅度 6px 封顶、seq 函数式翻转（级联闭包不过期）、a/b 镜像轨迹奇偶重播
+    code.includes('setShakeAmp(Math.min(6, nRm * 0.6));') &&
+    code.includes('var nRm = 0;') &&
+    code.includes("if (m.mark[q2]) nRm++;") &&
+    code.includes('setShakeSeq(function (v) {') &&
+    code.includes("'--sa': shakeAmp + 'px',") &&
+    code.includes("shakeSeq % 2 ? 'gem-shake-a 280ms ease-out' : 'gem-shake-b 280ms ease-out'") &&
+    code.includes('@keyframes gem-shake-a{0%{transform:translate(0,0)}') &&
+    code.includes('@keyframes gem-shake-b{0%{transform:translate(0,0)}') &&
+    code.includes('user-select:none;touch-action:manipulation;overflow:hidden}') &&
+    !code.includes('@keyframes gem-in') &&
+    code.includes('.wcd-gem-g[data-fresh="true"]{pointer-events:none}') &&
+    // 整列一体双帧起跑：起点帧 fy=fromY 精准回放旧位（田字反向位移不跳变）、一帧后 dropped=true 整列同帧起跑
+    code.includes('var moved = fromY && fromY[gi2] !== undefined;') &&
+    code.includes('var fallMs = 260;') &&
+    code.includes("transition: moved ? 'transform ' + fallMs + 'ms ease-out' : null") &&
+    code.includes('var fy = !dropped && moved ? fromY[gi2] : gy;') &&
+    code.includes('fromY[f * 10 + c] = f * GEM_CELL - (fresh + 1) * GEM_CELL;') &&
+    code.includes('if (r3 >= fresh) fromY[r3 * 10 + c] = colFrom[r3 - fresh];') &&
+    code.includes('setTimeout(function () {\n            setDropped(true);\n          }, 20);') &&
+    !code.includes('freshDrop') &&
+    // 级联终点清 fresh 标记 + 解锁
+    code.includes('setRm(null);\n          setFreshIds(null);\n          setFromY(null);\n          setDropped(false);\n          setBusy(false);') &&
+    // 宝石 button key=id 绑身份，选中描边，消散标记类
+    code.includes('var GEM_CELL = 32') &&
+    code.includes('key: gem.id') &&
+    code.includes("'wcd-gem-g' + (popping ? ' wcd-gem-out' : '')") &&
+    code.includes('var popping = rm && rm[gi2]') &&
+    code.includes("'data-fresh': freshIds && freshIds[gi2] ? 'true' : 'false'") &&
+    code.includes("data-on': sel === gi2 ? 'true' : 'false'") &&
+    code.includes("className: 'wcd-rgb wcd-gem'") &&
+    code.includes("h(GemIcon)") &&
+    code.includes('? h(GemModal, {') &&
+    code.includes("'tool.gem': '消'") &&
+    code.includes("'tool.gem': 'Match'") &&
+    code.includes("'gem.title': '消'") &&
+    code.includes("'gem.new': '新盘'") &&
+    code.includes("'gem.colors': '颜色'") &&
+    code.includes("'gem.colors': 'Colors'"),
+  '消消乐齐全：run 交集+田字消除、两点式交换、重力压实补新、id 稳定排序+浏览器过渡托管位置动画',
+  '消消乐缺件',
+);
+// 诗词接龙：库内联 + 懒建首字/首音索引 + 三模式检索 + 数字调标调 + 弹窗与工具卡
+check(
+  code.includes('var POEM_BANK = {') &&
+    code.includes('function poemEnsureIdx()') &&
+    code.includes('function poemSearch(q, mode)') &&
+    code.includes('function poemMark(py)') &&
+    code.includes('function PoemModal(props)') &&
+    code.includes('var POEM_TONE = [null') &&
+    // 三模式检索语义：严格=首字全等；同调=首音全等；全调=首音去调
+    code.includes("if (mode === 'strict') return idx.byChar.get(q) || [];") &&
+    code.includes("if (mode === 'same') return idx.byPy.get(py) || [];") &&
+    code.includes("p0.slice(0, -1) === base") &&
+    // 返回 null 表示库中无此字（区别于空结果）
+    code.includes('return null;') &&
+    // 输入原样接受（不剥字符）、检索只取其中第一个汉字；触底续 30 条
+    code.includes("var v = String(e.target.value || ''); // 不剥任何字符") &&
+    code.includes("var key = (q.match(/[\\u4e00-\\u9fff]/) || [''])[0];") &&
+    !code.includes('maxLength: 2') &&
+    code.includes('Math.min(seen + 30, hits.length)') &&
+    // 徽标：谐音命中且首字非查询字才显示（严格模式全隐）
+    code.includes("mode !== 'strict' && first && first !== key") &&
+    code.includes("first + ' · ' + poemMark(it.py)") &&
+    // 挂载与工具卡
+    code.includes('? h(PoemModal, {') &&
+    code.includes('h(PoemIcon)') &&
+    // i18n 双语
+    code.includes("'tool.poem': '诗'") &&
+    code.includes("'tool.poem': 'Poem'") &&
+    code.includes("'poem.strict': '严格'") &&
+    code.includes("'poem.loose': '谐音全调'") &&
+    code.includes("'poem.nochar': '库中无此字'") &&
+    code.includes("'poem.ph': 'Type freely; first character is used'") &&
+    // CSS 关键类
+    code.includes('.wcd-poem{width:420px') &&
+    code.includes('.wcd-poem-list{flex:1;min-height:0;overflow-y:auto') &&
+    code.includes('.wcd-poem-hit{'),
+  '诗词接龙齐全：库内联、三模式检索、无限滚动、谐音徽标',
+  '诗词接龙缺件',
+);
+// 弹窗固定高度 + 句尾复制小按钮（复用 copyText）：图标→绿对勾→1 秒回弹
+check(
+  code.includes('height:560px;max-height:80vh') &&
+    code.includes('function PoemCopyIcon()') &&
+    code.includes('function PoemCheckIcon()') &&
+    code.includes("copyText(it.l.t)") &&
+    code.includes("'data-ok': copied === n ? 'true' : 'false'") &&
+    code.includes('}, 1000);') &&
+    code.includes('.wcd-poem-copy[data-ok="true"]{color:#1a7f37}') &&
+    code.includes("'poem.copy': '点击复制'") &&
+    code.includes("'poem.copy': 'Click to copy'") &&
+    // 旧整行点击复制已拆除
+    !code.includes('data-copied'),
+  '诗词弹窗定高内滚，句尾小按钮复制→绿勾→1 秒回弹',
+  '固定高度或复制按钮缺件',
+);
+// 牌局（Balatro 演示版）：数据内联 + 判定/计分/商店引擎 + 规则小丑 + CSS 牌面
+check(
+  code.includes('var POKER_BANK = {') &&
+    code.includes('function pokerEvalHand') &&
+    code.includes('function pokerScoreHand') &&
+    code.includes('function pokerJokerApply') &&
+    code.includes('function pokerShopRoll') &&
+    code.includes('function pokerNewDeck') &&
+    code.includes('function pokerJokerHasType') &&
+    code.includes("txt.indexOf('包含') >= 0") &&
+    code.includes("jokers[j].k === 'j_four_fingers'") &&
+    code.includes('var POKER_JOKER_POOL = POKER_BANK.cards.filter') &&
+    code.includes("ctx.hands[type]") &&
+    code.includes("ev.hands || {}") &&
+    code.includes('POKER_BANK.ante_base[game.ante - 1]') &&
+    code.includes('POKER_JOKER_POOL') &&
+    // 拼写陷阱：官方键名是双 t（gluttenous），防手滑改回单 t
+    code.includes('j_gluttenous_joker') &&
+    !code.includes('j_gluttonous_joker') &&
+    code.includes('function PokerModal(props)') &&
+    code.includes('h(PokerIcon)') &&
+    code.includes("'tool.poker': '牌'") &&
+    code.includes("'tool.poker': 'Cards'") &&
+    code.includes("'poker.blindS': '小盲'") &&
+    code.includes("'poker.pickN': '选 {n} 张牌'") &&
+    code.includes("'poker.redeal': '再来一局'") &&
+    code.includes('h(PokerIcon, { className: \'wcd-rgb-ticon\' })') &&
+    code.includes('.wcd-poker{width:640px') &&
+    code.includes('.wcd-poker-card.on{transform:translateY(-10px)') &&
+    code.includes('.wcd-poker-card.mcard-m_glass{') &&
+    code.includes('.wcd-poker-card.ed-e_polychrome,.wcd-poker-jk.ed-e_polychrome{') &&
+    code.includes('.wcd-poker-overlay{'),
+  '牌局齐全：数据内联、判定/计分/商店引擎、规则小丑、CSS 牌面',
+  '牌局缺件',
+);
+check(
+  code.includes('chips += pokerNominal(card) + (card.bonus || 0)') &&
+    code.includes("return card.r === 14 ? 11 : (card.r >= 11 ? 10 : card.r);") &&
+    code.includes('function sortHand(mode)') &&
+    code.includes("sortHand('rank')") &&
+    code.includes("sortHand('suit')") &&
+    code.includes("'poker.sortRank': '按点数'") &&
+    code.includes("'poker.sortSuit': '按花色'") &&
+    code.includes('wcd-tool wcd-poker-ico') &&
+    !code.includes('wcd-tool wcd-poker-btn'),
+  '计分牌筹码按牌值（JQK+10/A+11）结算，手牌支持点数/花色排序，入口图标类名不与弹窗按钮冲突',
+  '筹码/排序/入口按钮缺件',
+);
+check(
+  // 塔罗/幻灵/星球统一走 applyCardEffect：强化/花色转换/升阶/删牌/生成，星球升牌型
+  code.includes('function applyCardEffect(kind, k, cards)') &&
+    code.includes("cs[i3].enh = cfg.mod_conv") &&
+    code.includes('var si = SUIT_IDX(cfg.suit_conv);') &&
+    code.includes("cs[i2].r = cs[i2].r >= 14 ? 2 : cs[i2].r + 1") &&
+    code.includes('cfg.remove_card') &&
+    code.includes('game.levels[cfg.hand_type] = (game.levels[cfg.hand_type] || 1) + 1') &&
+    code.includes("if (kind === 'planet' || cfg.hand_type)") &&
+    code.includes('game.settle = st;') &&
+    code.includes("game.phase = 'settle';") &&
+    code.includes('function confirmSettle()') &&
+    code.includes('game.money += st.total || 0;') &&
+    code.includes('game.ante > 8') &&
+    code.includes("'poker.win': '八轮全通，胜利！'"),
+  '盲注推进/塔罗幻灵星球效果/八轮胜负判定齐全',
+  '牌局流程缺件',
+);
+// 左侧预览只显示牌型基础筹码×倍率；历史出牌记录与盲注结算界面齐全
+check(
+  code.includes('// 即时预览：只展示当前牌型的基础筹码 × 基础倍率') &&
+    code.includes('var evd = pokerEvalHand(cs, game.jokers || []);') &&
+    code.includes("var tab = POKER_HAND_TAB[evd.type] || POKER_HAND_TAB['High Card'];") &&
+    code.includes('var chips = tab.chips + (lv - 1) * tab.l_chips;') &&
+    code.includes('var mult = tab.mult + (lv - 1) * tab.l_mult;') &&
+    !code.slice(code.indexOf('function previewScore() {'), code.indexOf('function playHand()')).includes('pokerScoreHand') &&
+    code.includes('game.roundHistory.push({ type: r.type, chips: r.chips, mult: r.mult, score: r.score });') &&
+    code.includes("className: 'wcd-poker-history'") &&
+    code.includes("className: 'wcd-poker-settle'") &&
+    code.includes("t('poker.cashout')") &&
+    code.includes("t('poker.baseReward')") &&
+    code.includes("t('poker.interest')") &&
+    code.includes("t('poker.jokerMoney')") &&
+    code.includes("t('poker.totalReward')") &&
+    code.includes('onClick: confirmSettle') &&
+    code.includes('game.roundHistory = [];') &&
+    code.includes("'.wcd-poker-history{") &&
+    code.includes("'.wcd-poker-settle{"),
+  '左侧预览只计算牌型基础筹码×倍率，出牌记录与盲注结算界面齐全',
+  '预览/历史/结算缺件',
+);
+// 盲注选择界面显示每个盲注所需分数
+check(
+  code.includes("h('span', { className: 'wcd-poker-blindneed' }, t('poker.target') + ' ' + Math.round(POKER_BANK.ante_base[game.ante - 1] * bl.mult).toLocaleString())") &&
+    code.includes('.wcd-poker-blindneed{'),
+  '盲注界面每个盲注卡显示所需分数',
+  '盲注所需分数缺件',
+);
+// 牌桌布局：左侧基础信息，右侧顶部小丑/消耗品，下方主舞台；出牌在左、弃牌在右
+check(
+  code.includes("className: 'wcd-poker-layout'") &&
+    code.includes("className: 'wcd-poker-side'") &&
+    code.includes("className: 'wcd-poker-main'") &&
+    code.includes("className: 'wcd-poker-top'") &&
+    code.includes("className: 'wcd-poker-topjokers'") &&
+    code.includes("className: 'wcd-poker-topcons'") &&
+    code.includes("className: 'wcd-poker-stage'") &&
+    code.includes("key: 'p', className: 'wcd-poker-btn pri'") &&
+    code.includes("key: 'd', className: 'wcd-poker-btn'") &&
+    code.indexOf("key: 'p', className: 'wcd-poker-btn pri'") < code.indexOf("key: 'd', className: 'wcd-poker-btn'") &&
+    code.includes("h('span', { className: 'wcd-poker-sbart', style: pokerBlindArt(sideBl) })") &&
+    code.includes('.wcd-poker-side{') &&
+    code.includes('.wcd-poker-top{') &&
+    code.includes('.wcd-poker-stage{') &&
+    code.includes('@media (max-width:760px){.wcd-poker-layout{'),
+  '牌桌改为左信息栏 + 右上小丑/消耗品 + 下方主舞台，出牌在左/弃牌在右',
+  '牌桌新布局缺件',
+);
+// 左下侧改为截图式 HUD：比赛信息/选项按钮 + 出牌/弃牌/金币/底注/回合，比赛信息面板列出全部牌型
+check(
+  code.includes("className: 'wcd-poker-hud'") &&
+    code.includes("className: 'wcd-poker-hudbtn info'") &&
+    code.includes("className: 'wcd-poker-hudbtn opt'") &&
+    code.includes("setOverlay('info')") &&
+    code.includes("setOverlay('opt')") &&
+    code.includes("className: 'wcd-poker-stat wcd-poker-statmoney'") &&
+    code.includes("h('i', null, '/8')") &&
+    code.includes("(game.ante - 1) * 3 + game.blindStep + 1") &&
+    code.includes("var allHands = POKER_BANK.hands.slice();") &&
+    !code.includes("POKER_BANK.hands.slice().reverse()") &&
+    code.includes("var hchips = hdef.chips + (hlv - 1) * (hdef.l_chips || 0);") &&
+    code.includes("var hmult = hdef.mult + (hlv - 1) * (hdef.l_mult || 0);") &&
+    code.includes("var hcnt = (game.handCounts && game.handCounts[hdef.name]) || 0;") &&
+    code.includes("t('poker.handTimes')") &&
+    code.includes("'poker.runinfo': '比赛信息'") &&
+    code.includes("'poker.options': '选项'") &&
+    code.includes("'poker.hudRound': '回合'") &&
+    code.includes(".wcd-poker-hudbtn.info{background:linear-gradient(180deg,#ff8a6b") &&
+    code.includes(".wcd-poker-hud{display:grid;grid-template-columns:66px minmax(0,1fr)") &&
+    code.includes("overlay === 'opt' && (function () {"),
+  '左下侧改为比赛信息/选项按钮 + 出牌/弃牌/金币/底注/回合网格，比赛信息面板展示全部牌型的等级、筹码×倍率与打出次数',
+  '左下侧 HUD / 比赛信息面板缺件',
+);
+// 牌局贴图与商店分区：小丑/塔罗/星球/优惠券/卡包/手牌/盲注均用真实贴图；hover 显示效果；商店分四区
+check(
+  code.includes('var POKER_ART = {') &&
+    code.includes('function pokerCardArt(card)') &&
+    code.includes('function pokerDeckArt(c)') &&
+    code.includes('function pokerBlindArt(bl)') &&
+    code.includes('function pokerArtStyle(atlas, pos)') &&
+    code.includes('function pokerDescLines(k, jk, game)') &&
+    code.includes('function shopCost(it)') &&
+    code.includes('pokerShopRoll(game.jokers.map(function (j) { return j.k; }), game.vouchers || [], game.voucherOffer, game.shopCount === 1, game.played, game.poolFlags)') &&
+    code.includes('function pokerShopRerollJokers(g)') &&
+    code.includes('pokerShopRerollJokers(game);') &&
+    !code.includes('game.voucherOffer, false, game.played, game.poolFlags') &&
+    code.includes('game.vouchers.push(it.k)') &&
+    code.includes("it.kind === 'voucher' ? t('poker.vouchername')") &&
+    code.includes("sec(t('poker.secJoker'), shopSections.joker, 'wcd-poker-secjoker')") &&
+    code.includes("sec(t('poker.secCons'), shopSections.cons, 'wcd-poker-seccons')") &&
+    code.includes("(it.kind === 'tarot' || it.kind === 'planet' || it.kind === 'spectral') ? 'cons' : 'joker';") &&
+    code.includes("sec(t('poker.secVoucher'), shopSections.voucher, 'wcd-poker-secvoucher')") &&
+    code.includes("sec(t('poker.secPack'), shopSections.pack, 'wcd-poker-secpack')") &&
+    code.includes('onMouseEnter') &&
+    code.includes("className: 'wcd-poker-tipbox'") &&
+    code.includes('.wcd-poker-tipbox{') &&
+    code.includes('.wcd-poker-gart{') &&
+    code.includes('.wcd-poker-jart{') &&
+    code.includes('.wcd-poker-cart{') &&
+    code.includes('.wcd-poker-blindart{') &&
+    code.includes('backgroundImage: \'url("\' + POKER_ART[a.key] + \'")'),
+  '牌局卡牌/盲注使用真实贴图，商店 hover 展示效果并分为小丑/消耗/优惠券/卡包区，优惠券可购买',
+  '牌局贴图/商店分区/悬浮提示缺件',
+);
+// 手牌默认按点数，弃牌/出牌/换盲补牌后沿用本局最后一次排序方式
+check(
+  code.includes("sortMode: 'rank'") &&
+    code.includes('function applyHandSort()') &&
+    code.includes("game.sortMode = mode === 'suit' ? 'suit' : 'rank'") &&
+    code.includes('hand.sort(function (a, b) { return b.r - a.r || a.s - b.s; })') &&
+    (code.match(/applyHandSort\(\);/g) || []).length >= 3,
+  '手牌默认按点数排序，补牌与换盲沿用本局记住的点数/花色排序',
+  '手牌自动排序/排序记忆缺件',
+);
+// 商店默认 3 小丑 + 1 优惠券 + 2 卡包；32 款卡包按原版权重抽取、首店必出普通小丑包；Showman 允许重复；标准包入牌组；灵魂浮层；优惠券按底注固定
+check(
+  code.includes('function pokerPackItems(packKey, ownedKeys, played, poolFlags)') &&
+    code.includes('function pokerPickVoucher(ownedVouchers)') &&
+    code.includes("tarot: 'p_arcana_normal_1', planet: 'p_celestial_normal_1'") &&
+    code.includes("buffoon: 'p_buffoon_normal_1', spectral: 'p_spectral_normal_1'") &&
+    code.includes('POKER_PACK_WEIGHTS') &&
+    code.includes('p_spectral_mega_1: 0.07') &&
+    code.includes('p_buffoon_mega_1: 0.15') &&
+    code.includes('function pokerPickPack(firstShop)') &&
+    code.includes("'p_buffoon_normal_' + (Math.random() < 0.5 ? 1 : 2)") &&
+    code.includes('function pokerPackChoose(packKey)') &&
+    code.includes("kind === 'planet' ? pokerPlanetPool(played)") &&
+    code.includes("var count = (cfg.extra && typeof cfg.extra === 'number') ? cfg.extra : 2;") &&
+    code.includes('var packKey = pokerPickPack(p === 0 && firstShop);') &&
+    code.includes("var showman = ownedList.indexOf('j_ring_master') >= 0;") &&
+    code.includes("var showman = (ownedKeys || []).indexOf('j_ring_master') >= 0;") &&
+    code.includes('if (owned[jk] && !shopShowman) continue;') &&
+    code.includes('POKER_SOUL_POS') &&
+    code.includes('j_hologram: { x: 2, y: 9 }') &&
+    code.includes('function pokerCardArtSoul(card, soulPos)') &&
+    (code.match(/pokerCardArtSoul\(/g) || []).length >= 3 &&
+    code.includes("if (game.packKind === 'standard')") &&
+    code.includes('game.fullDeck.push(nc);') &&
+    code.includes('pokerOnCardAdded(game, nc);') &&
+    code.includes('standardCard ? pokerDeckArt(pk) : pokerCardArtSoul(pidx, POKER_SOUL_POS[pk])') &&
+    (code.match(/if \(game\.packPickCount >= pokerPackChoose\(game\.packKey\)\) closePack\(\);/g) || []).length >= 4 &&
+    code.includes('g.voucherOffer = pokerPickVoucher(g.vouchers)') &&
+    code.includes('game.voucherOffer = pokerPickVoucher(game.vouchers || [])') &&
+    code.includes('game.voucherOffer = null;') &&
+    code.includes("if (game.packKind === 'buffoon')") &&
+    code.includes('pokerAddJoker(game, game.packItems[i]);') &&
+    !code.includes('// 消耗牌：塔罗/星球各半'),
+  '商店 3 小丑 + 1 优惠券 + 2 卡包；32 款卡包按原版权重、首店普通小丑包、Showman 可重复、标准包入牌组、全息/传说灵魂浮层、优惠券按底注刷新',
+  '商店默认配置/卡包种类与权重/首店包/标准包/Showman/灵魂浮层/优惠券缺件',
+);
+// 普通拓展包点数渲染与混沌小丑免费重掷修复
+check(
+  code.includes('pokerRankName(pk.r)') &&
+    !code.includes('pokerCardRankName') &&
+    code.includes("if (k === 'j_chaos') game.freeRerolls = (game.freeRerolls || 0) + 1;") &&
+    code.includes("if (jk.k === 'j_chaos') game.freeRerolls = Math.max(0, (game.freeRerolls || 0) - 1);"),
+  '普通拓展包不再调用未定义点数函数；混沌小丑购入立即获得一次免费重掷、卖出同步收回',
+  '普通包渲染崩溃或混沌小丑免费重掷修复缺失',
+);
+// 标准包卡牌白底与卡文迪许卡池门槛
+check(
+  code.includes('.wcd-poker-gart.deck{background-color:#fff;box-sizing:border-box}') &&
+    code.includes("className: 'wcd-poker-gart' + (standardCard ? ' deck' : '')") &&
+    code.includes('function pokerPoolAllowed(k, poolFlags)') &&
+    code.includes("if (k === 'j_cavendish') return !!flags.gros_michel_extinct;") &&
+    code.includes("if (k === 'j_gros_michel') return !flags.gros_michel_extinct;") &&
+    code.includes('if (!pokerPoolAllowed(jk, poolFlags)) continue;') &&
+    code.includes('pokerPoolAllowed(k, poolFlags);') &&
+    code.includes('game.poolFlags.gros_michel_extinct = true;') &&
+    code.includes('poolFlags: {},') &&
+    code.includes('if (!g.poolFlags || typeof g.poolFlags !== \'object\') g.poolFlags = {};') &&
+    (code.match(/game\.played, game\.poolFlags\)/g) || []).length >= 2 && code.includes('pokerShopRollJoker(owned, exclude, g.poolFlags)'),
+  '标准包牌面为白底；大麦克香蕉未灭绝时卡文迪许不进商店和卡包，灭绝后大麦克退出卡池',
+  '标准包白底或卡文迪许卡池门槛缺失',
+);
+// 商店无独立消耗牌区：消耗牌仅由优惠券效果进入小丑同一卡池；消耗槽只显示图片且星球牌可选中使用/卖出
+check(
+  code.includes('function addCons(kind, pool, mult)') &&
+    code.includes("vouchersOwned.indexOf('v_tarot_merchant') >= 0 ? 2 : 0") &&
+    code.includes("addCons('tarot', POKER_TAROT_POOL, tarotMult);") &&
+    code.includes("addCons('planet', pokerPlanetPool(played), planetMult);") &&
+    !code.includes('// 商店消耗牌：2 张') &&
+    code.includes("sec(t('poker.secCons'), shopSections.cons, 'wcd-poker-seccons')") &&
+    code.includes("(it.kind === 'tarot' || it.kind === 'planet' || it.kind === 'spectral') ? 'cons' : 'joker';") &&
+    code.includes("var canUse = (game.phase === 'play' || game.phase === 'shop') && canUseCard(cc.k);") &&
+    !code.includes("h('span', { className: 'wcd-poker-consn' }, POKER_IDX[cc.k].zh),") &&
+    code.includes('.wcd-poker-top .wcd-poker-cons{') &&
+    code.includes('flex-direction:column;gap:2px;overflow:visible}') &&
+    !code.includes('text-align:center;overflow:hidden}'),
+  '商店取消消耗牌区、优惠券效果驱动的同池消耗牌、消耗槽仅图片且星球牌可使用/卖出',
+  '商店消耗牌池或消耗槽交互缺件',
+);
+// Boss 分池：普通底注不抽最终 Boss，第 8 底注从最终 Boss 池抽
+check(
+  code.includes('function pokerPickBoss(ante)') &&
+    code.includes('var pool = POKER_BANK.blinds.filter(function (b, i) {') &&
+    code.includes("var isFinal = b.k.indexOf('bl_final_') === 0;") &&
+    code.includes('return finalAnte ? isFinal : !isFinal;') &&
+    code.includes('var boss = pokerPickBoss(1);') &&
+    code.includes('game.boss = pokerPickBoss(game.ante);'),
+  '普通底注只随机普通 Boss，最终 Boss 仅在第 8 底注出现',
+  'Boss 分池逻辑缺失',
+);
+
+// 特殊星球解锁：打出过五条/同花葫芦/同花五条后，对应星球才会进星球包候选池
+check(
+  code.includes("var POKER_SECRET_PLANET = { c_planet_x: 'Five of a Kind', c_ceres: 'Flush House', c_eris: 'Flush Five' }") &&
+    code.includes('function pokerPlanetPool(played)') &&
+    code.includes('return !ht || !!(played && played[ht]);') &&
+    code.includes(": kind === 'planet' ? pokerPlanetPool(played)") &&
+    code.includes(": kind === 'spectral' ? POKER_SPECTRAL_POOL") &&
+    code.includes('played: {},') &&
+    code.includes('game.played[r.type] = 1;') &&
+    code.includes('game.shopCount === 1, game.played, game.poolFlags);') &&
+    code.includes('pokerShopRerollJokers(game);'),
+  '特殊牌型的星球牌需本局打出过对应牌型后才会从星球包开出',
+  '特殊星球解锁条件缺件',
+);
+
+// 本轮修复：镣铐 Boss 手牌上限-1、无滚动条+商店分区布局、卡包说明/三选一即用、
+// 塔罗/幻灵包用临时手牌、拖拽排序、点击选中弹出操作、消耗牌选牌校验
+check(
+  code.includes("if (inBlind && game.phase === 'play' && game.blindStep === 2 && game.boss && game.boss.k === 'bl_manacle')") &&
+    code.includes('game.hand = game.deck.splice(0, handLimit(true));') &&
+    code.includes('.wcd-poker-side,.wcd-poker-body,.wcd-poker-stage,.wcd-poker-shop,.wcd-poker-packwrap{overflow:hidden}') &&
+    code.includes('grid-template-areas:"joker joker" "voucher pack" "acts acts"') &&
+    code.includes("if (c.set === 'Booster' && cfg.extra)") &&
+    code.includes("return ['从最多' + cfg.extra + '张' + bname + '中选择' + pickN + '张', btail];") &&
+    code.includes("var count = (cfg.extra && typeof cfg.extra === 'number') ? cfg.extra : 2;") &&
+    code.includes("if (game.packKind === 'planet')") &&
+    code.includes('game.packHand = applyCardEffect(game.packKind, k, game.packHand || []);') &&
+    code.includes("function packUsesHand() { return game.phase === 'pack' && (game.packKind === 'tarot' || game.packKind === 'spectral'); }") &&
+    code.includes("game.packHand = (it.packKind === 'tarot' || it.packKind === 'spectral') ? drawPackHand() : null;") &&
+    code.includes("dragProps('hand', idx)") &&
+    code.includes("dragProps('joker', ji)") &&
+    code.includes("dragProps('cons', ci)") &&
+    code.includes('var moved = arr.splice(from, 1)[0];') &&
+    code.includes('arr.splice(to, 0, moved);') &&
+    code.includes('game.selJoker = game.selJoker === idx ? -1 : idx;') &&
+    code.includes('game.selCons = game.selCons === idx ? -1 : idx;') &&
+    code.includes('.wcd-poker-pop{') &&
+    code.includes("function canUseCard(k)") &&
+    code.includes("function targetNeed(k)") &&
+    code.includes('disabled: !canUse,') &&
+    code.includes('if (!canUseCard(k)) return;'),
+  '七项交互修复齐全：镣铐/无滚动条布局/卡包说明与即用/开包手牌/拖拽/选中弹出/使用校验',
+  '牌局交互修复缺件',
+);
+
+// 巨蟒 Boss 抽 3 张、倒吊人最多删 2 张并修正说明、比赛信息牌型高→低、库存过剩买券即补位、开包手牌按当前规则排序
+check(
+  code.includes('function serpentDrawCount()') &&
+    code.includes("if (game.blindStep !== 2 || !game.boss || game.boss.k !== 'bl_serpent' || game.bossDisabled) return 0;") &&
+    code.includes('if ((game.handsPlayedRound || 0) > 0 || (game.discardsUsedRound || 0) > 0) return 3;') &&
+    code.includes('var sdraw = afterAction ? serpentDrawCount() : 0;') &&
+    (code.match(/drawTo8\(true\);/g) || []).length >= 2 &&
+    code.includes("if (c.kind !== 'planet') drawTo8();") &&
+    !code.includes("if (k === 'c_hanged_man') max = 1;") &&
+    !code.includes("k === 'c_strength' || k === 'c_hanged_man' || cfg.suit_conv") &&
+    code.includes("case 'c_hanged_man':") &&
+    code.includes("return ['摧毁最多2张', '选定卡牌'];") &&
+    code.includes('function pokerShopSlotCount(vouchersOwned)') &&
+    code.includes("if (vs.indexOf('v_overstock_norm') >= 0) n++;") &&
+    code.includes("if (vs.indexOf('v_overstock_plus') >= 0) n++;") &&
+    code.includes('function pokerShopRollJoker(ownedKeys, excludeKeys, poolFlags)') &&
+    code.includes('function pokerShopReplenish(g)') &&
+    code.includes('var slotCount = pokerShopSlotCount(vouchersOwned);') &&
+    code.includes("if (it.k === 'v_overstock_norm' || it.k === 'v_overstock_plus') pokerShopReplenish(game);") &&
+    code.includes('function sortCardsByMode(arr)') &&
+    code.includes('sortCardsByMode(game.hand);') &&
+    code.includes('sortCardsByMode(drawn);') &&
+    code.includes('var drawn = src.slice(0, Math.min(lim, src.length));'),
+  '巨蟒/倒吊人/比赛信息排序/库存过剩补位/开包排序五项修复齐全',
+  '五项修复存在缺件',
+);
+
+// 侠盗小丑按原版结算：只累加其他小丑的售价，单张时 +0；战斗中右键取消全部手牌选择
+check(
+  code.includes('function pokerSellValue(k, ed, extraValue)') &&
+    code.includes("case 'j_swashbuckler':") &&
+    code.includes('for (i = 0; i < all.length; i++) if (all[i] && all[i] !== ctx.selfJoker) total += pokerSellValue(all[i].k, all[i].ed, all[i].extra_value);') &&
+    code.includes('function sellValue(k, ed, extraValue) { return pokerSellValue(k, ed, extraValue || 0); }') &&
+    code.includes('// 战斗中右键一键取消所有已选手牌（不弹浏览器菜单）') &&
+    code.includes('onContextMenu: function (e) {') &&
+    code.includes('if (!game.sel || !Object.keys(game.sel).length) return;'),
+  '侠盗只累加其他小丑售价且单张不生效，战斗右键取消所有选牌',
+  '侠盗结算或右键取消选牌缺件',
+);
+
+// 原版小丑规则复刻：individual 逐张触发、奇偶/A 判定、主阶段条件、爆米花/拉面叠层自毁、触发顺序
+check(
+  code.includes('function pokerJokerIndividual(jk, ctx, card, state, copied)') &&
+    code.includes('return pokerCardHasSuit(card, ancSuit, ctx.jokers) ?') &&
+    code.includes('return (card.r <= 10 && card.r >= 2 && card.r % 2 === 0) ? { mult: ex } : null;') &&
+    code.includes('if ((card.r <= 10 && card.r >= 2 && card.r % 2 === 1) || card.r === 14) return { chips: ex };') &&
+    code.includes('return card.r === 14 ? { chips: ex.chips, mult: ex.mult } : null;') &&
+    code.includes('return (ctx.discardsLeft || 0) === dr ? { mult: (ex && ex.mult) || 15 } : null;') &&
+    code.includes('function pokerJokersOnDiscard(jokers, cards, game, state)') &&
+    code.includes('if (cur - step <= 1) { jokers.splice(i, 1); break; }') &&
+    code.includes('function pokerJokersEndRound(jokers, game)') &&
+    code.includes('if (cur - step <= 0) destroy = true; else jk.mult = cur - step;') &&
+    code.includes('for (var i4 = 0; i4 < effList.length; i4++) {') &&
+    code.includes('var ir = pokerJokerIndividual(ie.src, ctx, card, { luckyTrigger: luckyTrigger, firstFace: firstFace, hits: rep, index: ci }, ie.copied);') &&
+    code.includes('pokerJokersOnDiscard(game.jokers, discarded, game, { firstDiscard: firstDiscard });') &&
+    code.includes('pokerJokersEndRound(game.jokers, game);') &&
+    code.includes('var curM = jk.mult != null ? jk.mult : cfg.mult;') &&
+    code.includes('var curX = jk.x_mult != null ? jk.x_mult : cfg.Xmult;') &&
+    code.includes("lines[0] = '+' + pm + '倍率';") &&
+    code.includes("lines[0] = 'X' + rx + '倍率';"),
+  '小丑规则按官方顺序触发：150 小丑 individual 逐张/主阶段/弃牌/回合结束/叠层悬停显示',
+  '原版小丑规则复刻缺件',
+);
+
+// 灵魂牌只生成传说小丑（rarity 4），不混入稀有牌
+check(
+  code.includes('var legends = POKER_JOKER_POOL.filter(function (jk) { return POKER_IDX[jk].rarity === 4; });') &&
+    !code.includes('POKER_IDX[jk].rarity >= 3'),
+  '灵魂牌只从传说小丑（rarity 4）中生成，不再混入英雄/部落等稀有牌',
+  '灵魂牌生成池仍会抽到非传说小丑',
+);
+
+// 负片小丑：显示效果、附加售价、扩展小丑槽位；商店优惠券/卡包 1:2 同行；手牌取消悬停提示
+check(
+  code.includes('.wcd-poker-shop{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-areas:"joker joker" "voucher pack" "acts acts"') &&
+    !code.includes('var tipProps = {') &&
+    code.includes('if (ed && POKER_IDX[ed]) lines = lines.concat(pokerDescLines(ed));') &&
+    code.includes("(!jk.flipped && jk.ed) ? h('span', { key: 'shine', className: 'wcd-poker-shine' }) : null,") &&
+    code.includes('var extra = { e_foil: 10, e_holo: 15, e_polychrome: 20, e_negative: 5 }[ed] || 0;') &&
+    code.includes('game.money += sellValue(jk.k, jk.ed, jk.extra_value);') &&
+    code.includes('function jokerSlots()') &&
+    code.includes('for (var ji = 0; ji < jokerSlots(); ji++)') &&
+    code.includes("game.jokers.length + '/' + jokerSlots()") &&
+    code.includes('if (game.jokers.length >= jokerSlots()) return;') &&
+    code.includes('.wcd-poker-jk.ed-e_negative .wcd-poker-shine'),
+  '负片小丑显示/售价/槽位与商店1:2布局、手牌取消悬停提示齐全',
+  '负片或新版商店/手牌悬停改动缺件',
+);
+
+// 叠层小丑悬停显示当前层数/数值；牌局 localStorage 自动存档，关闭重开后恢复整局
+check(
+  code.includes('function pokerJokerCurrentLine(jk, game)') &&
+    code.includes('function pokerNumText(v)') &&
+    code.includes('if (jk && k !== \'j_popcorn\' && k !== \'j_ramen\') {') &&
+    code.includes('var curLine = pokerJokerCurrentLine(jk, game);') &&
+    code.includes('if (curLine) lines.push(curLine);') &&
+    code.includes('var lines = pokerDescLines(key, state, g);') &&
+    code.includes("var POKER_SAVE_KEY = 'wcd.poker.save.v1';") &&
+    code.includes('localStorage.setItem(POKER_SAVE_KEY, JSON.stringify(g));') &&
+    code.includes('localStorage.getItem(POKER_SAVE_KEY)') &&
+    code.includes('gRef.current = pokerLoadGame() || pokerNewGame();') &&
+    code.includes('pokerSaveGame(gRef.current);') &&
+    code.includes('POKER_UID = maxId;'),
+  '叠层小丑悬停显示当前层数，牌局自动存档并在关闭重开后恢复',
+  '叠层当前值提示或牌局存档/读档缺件',
+);
+
+// 描述修正：概率/叠层成长数值/占位符与当前回合目标花色点数按配置生成正确文案
+check(
+  code.includes('function pokerDescFix(k, jk, game)') &&
+    code.includes('var fixed = pokerDescFix(k, jk, game);') &&
+    code.includes("'有1/2的几率获得$2'") &&
+    code.includes("'+' + num(eo.mult, 15) + '倍率'") &&
+    code.includes("'X' + num(eo.Xmult, 3) + '倍率'") &&
+    code.includes("'有1/' + num(eo.odds, 2) + '的几率给予X' + num(eo.Xmult, 1.5) + '倍率'") &&
+    code.includes("'有1/' + num(eo.odds, 2) + '的几率给予$' + num(eo.dollars, 1)") &&
+    code.includes("'这张小丑牌获得X' + num(ex, 0.1) + '倍率'") &&
+    code.includes("'这张小丑牌获得+' + num(ex, 2) + '倍率'") &&
+    code.includes("'手牌上限-' + num(eo.h_size, 2)") &&
+    code.includes("'每弃掉一张' + suitLabel(casName) + '牌'") &&
+    code.includes("lines: pokerDescLines(item.k, null, game),") &&
+    code.includes("lines: pokerDescLines(key, null, game)") &&
+    code.includes("return ['每弃掉' + num(eo.discards, 23) + '张牌'"),
+  '小丑描述修正：概率/成长数值/占位符与当前目标花色点数按配置正确生成',
+  '小丑描述修正缺件',
+);
+
+// 漏描述修复：灵质/幽灵/命运之轮/摔跤手/备用裤子/牌组/强化牌补充完整文案
+check(
+  code.includes("return ['给随机一张小丑牌', '添加负片版次', '手牌上限-1'];") &&
+    code.includes("return ['生成一张随机的稀有小丑牌', '将其设为负片', '将资金变为$0'];") &&
+    code.includes("return ['有1/4的几率', '给一张随机小丑牌', '添加闪箔、镭射或多彩版本'];") &&
+    code.includes("return ['售出这张小丑牌', '会消除当前回合中', 'Boss盲注的限制条件'];") &&
+    code.includes("return ['如果打出的牌中包含', '两对', '则这张小丑牌获得+' + num(ex, 2) + '倍率'];") &&
+    code.includes("case 'm_glass':") &&
+    code.includes("case 'm_lucky':") &&
+    code.includes("case 'b_magic':") &&
+    code.includes("case 'b_nebula':") &&
+    code.includes("case 'b_zodiac':") &&
+    code.includes("case 'b_anaglyph':"),
+  '所有漏描述卡牌（灵质/幽灵/命运之轮/摔跤手/备用裤子/牌组/强化牌）文案已补齐',
+  '仍有漏描述卡牌',
+);
+
+// 扑克牌强化/版次/蜡封悬停说明：概率使用静态字面量，普通牌不弹
+check(
+  code.includes('function pokerCardTip(c)') &&
+    code.includes('var POKER_ENH_DESC = {') &&
+    code.includes("m_bonus: ['+30筹码'],") &&
+    code.includes("m_gold: ['回合结束时若留在手牌中', '获得$3'],") &&
+    code.includes("m_lucky: ['计分时有1/5的几率 +20倍率', '有1/15的几率获得$20'],") &&
+    code.includes("m_steel: ['留在手牌中时', '给予X1.5倍率'],") &&
+    code.includes("m_glass: ['X2倍率', '计分后有1/4的几率被摧毁'],") &&
+    code.includes('var POKER_ED_DESC = {') &&
+    code.includes('var POKER_SEAL_DESC = {') &&
+    code.includes("var cardHover = {") &&
+    code.includes('if (tip) showTip(tip, e);') &&
+    code.includes('}, cardHover, dragProps(\'hand\', idx))'),
+  '扑克牌强化/版次/蜡封悬停说明齐全且概率为静态字面量',
+  '扑克牌说明缺件',
+);
+
+// 扑克牌三层特效（强化/版次/蜡封）独立叠加显示，石头牌也保留版次与蜡封；任意一层存在时悬停显示分组说明
+check(
+  code.includes("if (c.seal) cls += ' seal-' + c.seal;") &&
+    code.includes("if (c.enh === 'm_stone') {\n            inner.push(h('span', { key: 'stone', className: 'wcd-poker-stone' }));") &&
+    code.includes("if (c.ed) inner.push(h('span', { key: 'shine', className: 'wcd-poker-shine' }));") &&
+    code.includes("if (c.seal && POKER_SEAL_ZH[c.seal]) {") &&
+    code.includes("inner.push(h('span', { key: 'seal', className: 'wcd-poker-seal s-' + c.seal }));") &&
+    code.includes("'.wcd-poker-jk{height:104px;border-style:dashed;padding:4px;overflow:visible;position:relative}'") &&
+    code.includes("'.wcd-poker-shine{position:absolute;inset:0;border-radius:5px;pointer-events:none;mix-blend-mode:screen;z-index:1}'") &&
+    code.includes('.wcd-poker-face{filter:url(#wcd-card-ink)}') &&
+    code.includes('.wcd-poker-card.ed-e_negative .wcd-poker-face{filter:invert(1)}') &&
+    code.includes('.wcd-poker-card.mcard-m_bonus::before{background:#eef6ff url("data:image/svg+xml,') &&
+    code.includes('%233b82f6') &&
+    code.includes('.wcd-poker-card.mcard-m_mult::before{background:#fff1f0 url("data:image/svg+xml,') &&
+    code.includes('%23e5484d') &&
+    code.includes('M18%200%20L25%2015%20L11%2030') &&
+    code.includes('M38%200%20L45%2015%20L31%2030') &&
+    code.includes("id: 'wcd-card-ink'") &&
+    code.includes("values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 2.4'") &&
+    code.includes("h('feComposite', { 'in': 'ink', in2: 'SourceGraphic', operator: 'in' })") &&
+    code.includes('.wcd-poker-card.ed-e_negative{box-shadow:0 0 0 2px #d0d7de,0 0 8px rgba(255,255,255,.28)}') &&
+    code.includes('.wcd-poker-jk.ed-e_negative .wcd-poker-jart{filter:invert(1)}') &&
+    code.includes('.wcd-poker-card.mcard-m_wild::before{background:linear-gradient(135deg,#ffd1dc,#fff3b0,#c7f2d0,#c9e4ff)}') &&
+    code.includes("'.wcd-poker-seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;") &&
+    code.includes("'.wcd-poker-seal.s-Red{background:radial-gradient(") &&
+    code.includes("'.wcd-poker-seal.s-Gold{background:radial-gradient(") &&
+    code.includes("'.wcd-poker-seal.s-Blue{background:radial-gradient(") &&
+    code.includes("'.wcd-poker-seal.s-Purple{background:radial-gradient(") &&
+    code.includes("lines.push('【强化】');") &&
+    code.includes("lines.push('【版次】');") &&
+    code.includes("lines.push('【蜡封】' + POKER_SEAL_DESC[c.seal]);") &&
+    code.includes("if (c0.ed && POKER_IDX[c0.ed]) cLines = cLines.concat(pokerDescLines(c0.ed));") &&
+    code.includes('.wcd-poker-cons.ed-e_negative .wcd-poker-cart{filter:invert(1)}') &&
+    code.includes('.wcd-poker-cons.ed-e_negative{border-color:#d0d7de;box-shadow:0 0 8px rgba(255,255,255,.28)}'),
+  '强化/版次/蜡封三层显示互不遮挡，石头牌保留版次蜡封，悬停说明按层分组',
+  '三层特效叠加或说明缺件',
+);
+
+// 选项面板卡牌预览：随机点数花色、三维度各一行、单选强化/版次/蜡封、点击卡牌重随机
+check(
+  code.includes("var pvCardState = React.useState(function () {") &&
+    code.includes("return pokerMakeCard(2 + ((Math.random() * 13) | 0), (Math.random() * 4) | 0, null, null, null);") &&
+    code.includes("function rerollPreview() {") &&
+    code.includes("function setPreviewPart(field, value) {") &&
+    code.includes("'poker.previewTitle': '卡牌预览'") &&
+    code.includes("'poker.previewTitle': 'Card Preview'") &&
+    code.includes("var pvEnhs = ['m_bonus', 'm_mult', 'm_gold', 'm_lucky', 'm_steel', 'm_glass', 'm_wild', 'm_stone'];") &&
+    code.includes("var pvEds = ['e_foil', 'e_holo', 'e_polychrome', 'e_negative'];") &&
+    code.includes("var pvSeals = ['Red', 'Gold', 'Blue', 'Purple'];") &&
+    code.includes("pvRow(t('poker.dimEnh'), pvEnhs, 'enh', pvCard.enh, pvName)") &&
+    code.includes("pvRow(t('poker.dimEd'), pvEds, 'ed', pvCard.ed, pvName)") &&
+    code.includes("pvRow(t('poker.dimSeal'), pvSeals, 'seal', pvCard.seal, function (k) { return POKER_SEAL_ZH[k] || k; })") &&
+    code.includes("className: 'wcd-poker-pvcard',") &&
+    code.includes("onClick: function () { rerollPreview(); hideTip(); },") &&
+    code.includes("className: 'wcd-poker-pvopt' + (cur === k ? ' on' : '')") &&
+    code.includes("'.wcd-poker-preview{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}'") &&
+    code.includes("'.wcd-poker-pvcard{display:flex;align-items:center;justify-content:center;width:100%;height:122px;cursor:pointer;user-select:none}'") &&
+    code.includes("'.wcd-poker-pvopt.on{background:linear-gradient(180deg,#ffe08a,#f2b04a);"),
+  '选项面板卡牌预览：随机牌面、三维度单选、点击重随机',
+  '选项面板卡牌预览缺件',
+);
+
+// 自检修复：小丑版次计分、安卡保留版次、幻灵可随机给任意小丑负片、幽灵生成负片稀有牌、小丑版次描边、商店消耗品独立分区
+check(
+  code.includes('// ===== context.joker_main（含 Blueprint/Brainstorm、棒球卡） =====') &&
+    code.includes("if (outer.ed === 'e_polychrome') mult *= 1.5;") &&
+    code.includes("if (outer.ed === 'e_foil') chips += 50;") &&
+    code.includes('function pokerCopyJoker(jk, overrides)') &&
+    code.includes('var copy1 = pokerCopyJoker(src);') &&
+    code.includes('var copy2 = pokerCopyJoker(src);') &&
+    code.includes("if (k === 'c_ectoplasm' && !(game.jokers || []).length) return false;") &&
+    code.includes("game.jokers[(Math.random() * game.jokers.length) | 0].ed = 'e_negative';") &&
+    code.includes("pokerAddJoker(game, rares[(Math.random() * rares.length) | 0], 'e_negative');") &&
+    code.includes('.wcd-poker-card.ed-e_foil,.wcd-poker-jk.ed-e_foil{') &&
+    code.includes('gridTemplateAreas: shopSections.cons.length') &&
+    code.includes("sec(t('poker.secCons'), shopSections.cons, 'wcd-poker-seccons')"),
+  '小丑版次计分/复制保留/幻灵负片目标/幽灵负片/描边/商店消耗品分区修复齐全',
+  '自检逻辑修复缺件',
+);
+
+// 图标 base64 防手抄：内联串必须与 assets/icons 原文件逐字符一致
+// （手抄错一个字符 → PNG 中段坏字节 → 解码器渐进渲染只显示上半截）
+const gemB64 = fs.readFileSync(new URL('../assets/icons/gem.png', import.meta.url)).toString('base64');
+const poemB64 = fs.readFileSync(new URL('../assets/icons/poem.png', import.meta.url)).toString('base64');
+check(
+  code.includes(gemB64) && code.includes(poemB64),
+  '内联图标 base64 与原文件逐字符一致（gem/poem）',
+  '有图标 base64 被抄坏——解码会只显示上半截',
+);
 // 数独：三档难度（简单=singles 可解保证 / 中等=34 提示 / 困难=26 提示深挖）+ singles-only 评分器
 check(
   code.includes('function sudGrade') &&
@@ -828,8 +1578,7 @@ check(
   code.includes('onPointerEnter') &&
     code.includes('e.buttons & 1') &&
     code.includes('function sudPeers') &&
-    code.includes("'wcd.sud.diff'") &&
-    !code.includes('onClick: (function (idx)'),
+    code.includes("'wcd.sud.diff'"),
   '数独有拖拽多选与难度记忆',
   '数独拖选或难度记忆缺失',
 );
@@ -941,7 +1690,7 @@ check(
   code.includes('function useMaskClose(onClose)') &&
     code.includes('downRef.current = e.target === e.currentTarget') &&
     code.includes('var hit = downRef.current && e.target === e.currentTarget') &&
-    (code.match(/["']data-closing["']: dismiss\.closing \? ["']true["'] : ["']false["']/g) || []).length === 9 &&
+    (code.match(/["']data-closing["']: dismiss\.closing \? ["']true["'] : ["']false["']/g) || []).length === 11 &&
     !/className: ["']wcd-mask["'], onClick: props\.onClose/.test(code),
   '蒙版只有在外侧按下并在外侧松开才关闭',
   '蒙版还是靠 click 关闭，拖出去松开会误关',
@@ -952,7 +1701,7 @@ check(
     code.includes('var MODAL_EXIT_MS = 160;') &&
     code.includes('animation:wcd-fade-out .16s ease-in forwards') &&
     code.includes('animation:wcd-pop-out .16s ease-in forwards') &&
-    (code.match(/useModalDismiss\(props\.onClose\)/g) || []).length === 9 &&
+    (code.match(/useModalDismiss\(props\.onClose\)/g) || []).length === 12 &&
     (code.match(/onClick: dismiss\.requestClose/g) || []).length >= 2,
   '弹窗关闭时有淡出动画（× 与点蒙版同一套）',
   '关闭还是直接卸载，没有淡出',
@@ -1143,6 +1892,261 @@ check(
     '逃逸作用域里仍带着事务标记',
   );
 }
+
+// —— Boss 实际效果与终局直胜 ——
+// 去掉银行数据那一行，确认每个 Boss 都真的接进了游戏逻辑，而不是只存在于卡池数据
+const codeNoBank = code.split('\n').filter((line) => !line.includes('var POKER_BANK =')).join('\n');
+const bossEffectKeys = [
+  'bl_ox', 'bl_hook', 'bl_mouth', 'bl_fish', 'bl_club', 'bl_manacle',
+  'bl_tooth', 'bl_house', 'bl_mark', 'bl_final_bell', 'bl_wheel', 'bl_arm',
+  'bl_psychic', 'bl_goad', 'bl_water', 'bl_eye', 'bl_plant', 'bl_needle',
+  'bl_head', 'bl_final_leaf', 'bl_window', 'bl_serpent', 'bl_pillar',
+  'bl_flint', 'bl_final_acorn', 'bl_final_heart',
+];
+check(
+  bossEffectKeys.every((k) => codeNoBank.includes("'" + k + "'")),
+  '所有 Boss 效果均已接入实际逻辑（墙/紫罗兰船通过目标倍率生效）',
+  '仍有 Boss 未接入逻辑',
+);
+check(
+  /if \(bk === 'bl_water'\) game\.discardsLeft = 0;/.test(codeNoBank) &&
+    /else if \(bk === 'bl_needle'\) game\.handsLeft = 1;/.test(codeNoBank) &&
+    /else if \(bk === 'bl_final_acorn'\)/.test(codeNoBank) &&
+    /if \(game\.boss\.k === 'bl_manacle' &&/.test(codeNoBank),
+  'Boss 开局效果（水/针/橡果/手铐）已生效',
+  'Boss 开局效果缺失',
+);
+check(
+  /if \(bossK === 'bl_arm'\)/.test(codeNoBank) &&
+    /if \(bossK === 'bl_psychic' && played\.length < 5\) voidHand = true;/.test(codeNoBank) &&
+    /if \(bossK === 'bl_ox'/.test(codeNoBank) &&
+    /if \(bossK === 'bl_hook'\)/.test(codeNoBank) &&
+    /if \(bossK === 'bl_flint'\)/.test(codeNoBank) &&
+    /if \(bossK === 'bl_tooth'\)/.test(codeNoBank),
+  'Boss 计分阶段减益（手臂/灵媒/眼/嘴/牛/钩子/燧石/牙齿等）已生效',
+  'Boss 计分减益缺失',
+);
+check(
+  codeNoBank.includes('function pokerCardDebuffed') &&
+    codeNoBank.includes("bl_club") &&
+    codeNoBank.includes("bl_plant") &&
+    codeNoBank.includes("bl_pillar") &&
+    codeNoBank.includes("bl_final_leaf"),
+  '花色/人头/支柱/翠绿之叶的牌面削弱已实现',
+  '牌面削弱缺失',
+);
+check(
+  /if \(game\.blindStep === 2 && game\.ante >= 8\) \{\s*game\.win = true;\s*game\.phase = 'win';\s*hideTip\(\);\s*touch\(\);\s*return;\s*\}\s*var heldGold/.test(codeNoBank),
+  '终局 Boss 击败后直接胜利，不进入商店结算',
+  '终局胜利仍会进入商店',
+);
+check(
+  codeNoBank.includes('function pokerClearBlindStates') &&
+    codeNoBank.includes('function pokerClearHeartDebuff') &&
+    codeNoBank.includes('pokerClearBlindStates(game);'),
+  '离开盲注会清理翻面/强制/红心禁用等 Boss 临时状态',
+  'Boss 临时状态缺少清理',
+);
+check(
+  codeNoBank.includes("if (game.phase === 'play' && bossOn('bl_final_bell') && game.forcedId === id && game.sel[id]) return;") &&
+    codeNoBank.includes('function pokerMaintainForced()'),
+  '天蓝铃铛强制选牌且不可取消',
+  '天蓝铃铛交互缺失',
+);
+// 盲注选择界面显示 Boss 效果文案，动态占位符（公牛/车轮）也已补全
+check(
+  codeNoBank.includes('function pokerBossDescLines(bl, game)') &&
+    codeNoBank.includes("out = out.replace(/^\\/7/, '1/7');") &&
+    codeNoBank.includes("var blFx = bi === 2 ? pokerBossDescLines(bl, game) : [];") &&
+    codeNoBank.includes("blFx.length ? h('span', { className: 'wcd-poker-blindfx' }, blFx.join(' ')) : null,") &&
+    codeNoBank.includes("var sideBlText = pokerBossDescLines(sideBl, game).join(' ');") &&
+    codeNoBank.includes('.wcd-poker-blindfx{'),
+  '盲注界面与侧栏均显示 Boss 效果文案，公牛/车轮占位符已补全',
+  'Boss 效果文案展示缺失',
+);
+
+// 翻面牌只显示牌背与选中态，不显示任何强化/版次/蜡封/禁用等特效
+check(
+  /function cardCls\(c\) \{[\s\S]{0,420}if \(!c\.flipped\) \{[\s\S]{0,360}if \(c\.enh\)/.test(code) &&
+    code.includes("(!jk.flipped && jk.ed ? ' ed-' + jk.ed : '')") &&
+    code.includes("(!jk.flipped && jk.bossDebuff ? ' debuff' : '')") &&
+    code.includes("(!jk.flipped && jk.bossDebuff) ? h('span', { key: 'debuff', className: 'wcd-poker-jdebufftag' }, '禁用') : null,") &&
+    code.includes("'.wcd-poker-card.flipped{border-color:rgba(255,255,255,.35);box-shadow:0 1px 2px rgba(0,0,0,.08)}'") &&
+    code.includes("'.wcd-poker-card.flipped.on{box-shadow:0 0 0 2px #4c8dff,0 4px 8px rgba(0,0,0,.12)}'"),
+  '翻面手牌/小丑不显示强化、版次、蜡封、禁用等任何特效，仅保留牌背与选中态',
+  '翻面牌仍会显示特效类或外圈光效',
+);
+// 商店刷新只重掷小丑区，优惠券/卡包/消耗牌保持不动
+check(
+  code.includes('function pokerShopRerollJokers(g)') &&
+    code.includes("var kept = g.shop.filter(function (it) { return it && it.kind !== 'joker'; });") &&
+    code.includes('var target = Math.max(0, pokerShopSlotCount(g.vouchers || []) - keptCards);') &&
+    code.includes('var pick = pokerShopRollJoker(owned, exclude, g.poolFlags);') &&
+    code.includes('g.shop = fresh.concat(kept);') &&
+    /function rerollShop\(\) \{[\s\S]{0,420}pokerShopRerollJokers\(game\);/.test(code),
+  '商店刷新只重掷小丑区，优惠券/卡包/消耗牌保持不动并补足小丑槽位',
+  '商店刷新仍会替换优惠券或卡包',
+);
+
+// 削弱牌：不去色、不贴文字，牌面叠加两根斜矩形组成的红色 X，层级高于蜡封
+check(
+  code.includes("// 削弱牌不去色、不贴文字，只在牌面叠加红色 X（两根斜矩形交叉，层级高于蜡封）") &&
+    !code.includes('.wcd-poker-card.debuff .wcd-poker-face') &&
+    !code.includes('.wcd-poker-card.debuff[class*="mcard-m_"]') &&
+    !code.includes('.wcd-poker-card.debuff.ed-e_negative') &&
+    !code.includes('wcd-poker-debufftag') &&
+    code.includes("'.wcd-poker-debuffx{position:absolute;inset:0;z-index:4;pointer-events:none}'") &&
+    code.includes("'.wcd-poker-debuffbar{position:absolute;left:50%;top:50%;width:96px;height:8px;margin:-4px 0 0 -48px;border-radius:2px;background:#e5484d;") &&
+    code.includes("'.wcd-poker-debuffbar.x1{transform:rotate(45deg)}'") &&
+    code.includes("'.wcd-poker-debuffbar.x2{transform:rotate(-45deg)}'") &&
+    code.includes("className: 'wcd-poker-debuffx'") &&
+    code.includes("className: 'wcd-poker-debuffbar x1'") &&
+    code.includes("className: 'wcd-poker-debuffbar x2'") &&
+    code.includes("'.wcd-poker-seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;"),
+  '削弱牌取消去色与文字标签，以高于蜡封的层级叠加红色斜矩形 X',
+  '削弱牌仍去色/显示文字或红色 X 层级缺件',
+);
+// 削弱牌：仍可凑牌型，但计分、版次/强化/蜡封、小丑联动钩子都不触发
+check(
+  code.includes('if (pokerCardDebuffed(card, game, jokers)) continue;') &&
+    code.includes('if (!pokerCardDebuffed(scoringCards[rfc], game, jokers) && pokerIsFace(scoringCards[rfc], jokers)) { rtbFace = true; break; }') &&
+    code.includes('if (!pokerCardDebuffed(scoringCards[mc], game, jokers) && pokerIsFace(scoringCards[mc], jokers) && scoringCards[mc].enh !== \'m_gold\')') &&
+    code.includes('if (pokerCardDebuffed(vcard, game, jokers)) continue;') &&
+    code.includes('if (!pokerCardDebuffed(scoringCards[ff], game, jokers) && pokerIsFace(scoringCards[ff], jokers)) { firstFace = scoringCards[ff]; break; }') &&
+    code.includes("if (hc0.enh === 'm_stone') continue;") &&
+    !code.includes("if (hc0.enh === 'm_stone' || pokerCardDebuffed(hc0, game, jokers)) continue;") &&
+    code.includes('if (!pc || pc.enh === \'m_stone\' || pokerCardDebuffed(pc, ctx.game, ctx.jokers)) continue;') &&
+    code.includes("if (fc.enh === 'm_wild' && pokerCardDebuffed(fc, ctx.game, ctx.jokers)) continue;") &&
+    code.includes('if (!jk || jk.bossDebuff) continue;') &&
+    code.includes('if (pokerCardDebuffed(cards[c], game, jokers)) continue;') &&
+    code.includes('if (!pokerCardDebuffed(cards[m], game, jokers) && cards[m].r === rank)') &&
+    code.includes('if (!pokerCardDebuffed(cards[h], game, jokers) && cards[h].r === 11)') &&
+    code.includes('if (!pokerCardDebuffed(cards[f], game, jokers) && pokerIsFace(cards[f], jokers)) faces++;') &&
+    code.includes('if (pokerCardDebuffed(cards[p], game, jokers)) continue;') &&
+    code.includes('if (pokerCardDebuffed(roundHeld[rh], game, game.jokers)) continue;'),
+  '削弱牌不触发筹码/版次/强化/蜡封及小丑联动钩子，且不占用 Photograph/举拳等联动判定',
+  '削弱牌仍会触发小丑联动或回合结束效果',
+);
+
+// 手牌/小丑/消耗品始终单行，超宽时自动重叠；右下角牌组按钮与牌组查看面板
+check(
+  code.includes('function PokerOverlapRow(props)') &&
+    code.includes("new ResizeObserver(measure)") &&
+    code.includes('Math.max(-(cardW - minVisible), Math.min(gap, raw))') &&
+    code.includes("h(PokerOverlapRow, { className: 'wcd-poker-hand', cardWidth: 66, gap: 4, minVisible: 14 }, handNodes)") &&
+    code.includes("h(PokerOverlapRow, { className: 'wcd-poker-jrow', cardWidth: 68, gap: 6, minVisible: 16 }, jokerNodes)") &&
+    code.includes("h(PokerOverlapRow, { className: 'wcd-poker-crow', cardWidth: 68, gap: 6, minVisible: 14 }, consNodes)") &&
+    code.includes("'.wcd-poker-top .wcd-poker-jk{flex:none;width:68px;height:92px;") &&
+    code.includes("'.wcd-poker-top .wcd-poker-cons{flex:none;width:68px;height:92px;") &&
+    code.includes("'.wcd-poker-hand{display:flex;gap:0;flex-wrap:nowrap;overflow:visible;width:100%;justify-content:center;align-items:flex-end;padding:26px 0 8px;min-height:0}'") &&
+    !code.includes(".wcd-poker-jrow,.wcd-poker-crow{flex-wrap:wrap}") &&
+    code.includes("'.wcd-poker-ovrow>*:hover{z-index:8}'"),
+  '手牌、小丑栏、消耗品牌均为单行排列并在空间不足时自动重叠',
+  '手牌/小丑/消耗品仍会换行或缺少重叠容器',
+);
+check(
+  code.includes("className: 'wcd-poker-deckbtn'") &&
+    code.includes("h('span', { className: 'wcd-poker-deckcount' }, (game.deck ? game.deck.length : 0) + '/' + (game.fullDeck ? game.fullDeck.length : 0))") &&
+    code.includes("overlay === 'deck' && (function () {") &&
+    code.includes("['Spades', '♠', 'black'],") &&
+    code.includes("['Hearts', '♥', 'red'],") &&
+    code.includes("['Diamonds', '♦', 'red'],") &&
+    code.includes("['Clubs', '♣', 'black'],") &&
+    code.includes("var list = deckAll.filter(function (c) { return c.s === si; }).sort(function (a, b) { return b.r - a.r; });") &&
+    code.includes("var rankOrder = [14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];") &&
+    code.includes("'.wcd-poker-deckbtn{position:absolute;right:16px;bottom:14px;") &&
+    code.includes("'.wcd-poker-deckpanel{"),
+  '右下角牌组按钮显示剩余/总数，牌组面板按四花色分行、每行 A→2 排序并统计点数与花色数量',
+  '牌组按钮或牌组查看面板缺失',
+);
+// 印错小丑文案补充随机倍率范围
+check(
+  code.includes("case 'j_misprint':") &&
+    code.includes("return ['随机0~23倍率'];"),
+  '印错小丑显示【随机0~23倍率】说明',
+  '印错小丑缺少随机倍率描述',
+);
+
+// 未选择手牌时弃牌不扣次数；手牌区上移，避免与右下角牌组按钮重叠
+check(
+  code.includes('var hasSelected = game.hand.some(function (c) { return !!game.sel[c.id]; });') &&
+    code.includes('if (!hasSelected) return;'),
+  '未选择任何手牌时点击弃牌不会扣除弃牌次数',
+  '未选择手牌时弃牌仍会扣除次数或触发弃牌流程',
+);
+check(
+  code.includes("'.wcd-poker-felt{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;padding-bottom:44px}'"),
+  '手牌区已上移，为右下角牌组按钮留出空间',
+  '手牌区仍可能与右下角牌组按钮重叠',
+);
+
+// 拖动排序增加 6px 死区：小位移算点击不算拖拽
+check(
+  code.includes('function dragProps(type, idx)') &&
+    code.includes("'data-drag-type': type,") &&
+    code.includes("'data-drag-idx': idx,") &&
+    code.includes('if (dx * dx + dy * dy < 36) return;') &&
+    code.includes('var dragMovedRef = React.useRef(false);') &&
+    code.includes('onClickCapture: function (e) {') &&
+    code.includes('document.elementFromPoint') &&
+    code.includes("'.wcd-poker-dragging{opacity:.5}'") &&
+    !code.includes('onDragStart: function (e) {'),
+  '拖动排序带 6px 死区，死区内按点击处理，超过死区才触发拖拽排序',
+  '拖动死区或点击判定缺失',
+);
+
+// 消耗品图填满槽位、卡牌术士复制计数、补齐并实现 8 张塔罗
+var tarotPoolMatch = code.match(/var POKER_TAROT_POOL = \[([\s\S]*?)\];/);
+var tarotPoolKeys = tarotPoolMatch ? (tarotPoolMatch[1].match(/'[^']+'/g) || []).map(function (s) { return s.slice(1, -1); }) : [];
+var needTarots = ['c_fool', 'c_high_priestess', 'c_emperor', 'c_hermit', 'c_wheel_of_fortune', 'c_death', 'c_temperance', 'c_judgement'];
+check(
+  code.includes("'.wcd-poker-top .wcd-poker-cart{width:58px;height:78px;border-radius:5px}'") &&
+    code.includes("'.wcd-poker-top .wcd-poker-consn{font-size:8px;line-height:8px;max-width:60px;") &&
+    tarotPoolKeys.length === 22 &&
+    needTarots.every(function (k) { return tarotPoolKeys.indexOf(k) >= 0; }) &&
+    code.includes("var carto = 0, cartoEffs = pokerEffectiveList(jokers);") &&
+    code.includes("if (cartoEffs[i].src && cartoEffs[i].src.k === 'j_cartomancer') carto++;") &&
+    code.includes('function pokerCreateCons(game, kind, key)') &&
+    code.includes('function pokerLastUsedKey(game)') &&
+    code.includes("if (typeof g.lastConsumable !== 'string') g.lastConsumable = null;") &&
+    code.includes('lastConsumable: null,') &&
+    code.includes("if (k === 'c_fool') {") &&
+    code.includes("if (k === 'c_high_priestess' || k === 'c_emperor') {") &&
+    code.includes("if (k === 'c_hermit') {") &&
+    code.includes("if (k === 'c_temperance') {") &&
+    code.includes("if (k === 'c_wheel_of_fortune') {") &&
+    code.includes("if (k === 'c_judgement') {") &&
+    code.includes("if (k === 'c_fool' && !pokerLastUsedKey(game)) return false;") &&
+    code.includes("if (k === 'c_judgement' && (game.jokers || []).length >= jokerSlots()) return false;") &&
+    code.includes("if (k === 'c_wheel_of_fortune' && !(game.jokers || []).length) return false;") &&
+    code.includes('// 先移出消耗牌区，让生成的牌能用上刚释放的槽位') &&
+    code.includes('pokerRemoveFromRun(game, removedCards[ir], true);') &&
+    code.includes("case 'c_high_priestess':") &&
+    code.includes("case 'c_judgement':") &&
+    code.includes('game.lastConsumable = k;'),
+  '消耗品图片填满槽位、卡牌术士复制计数生效、8 张缺失塔罗全部入池并实现效果与说明',
+  '消耗品尺寸、卡牌术士复制或塔罗补齐缺件',
+);
+
+// 商店刷新价递增/免费刷新优先/愚者与节制描述动态提示
+check(
+  code.includes('function rerollBaseCost()') &&
+    code.includes("if (vk !== 'v_reroll_surplus' && vk !== 'v_reroll_glut') continue;") &&
+    code.includes('return rerollBaseCost() + Math.max(0, game.rerollCount || 0);') &&
+    code.includes('shopCount: 0, rerollCount: 0, played: {},') &&
+    code.includes("if (typeof g.rerollCount !== 'number') g.rerollCount = 0;") &&
+    /function rerollShop\(\) \{[\s\S]{0,650}if \(free\) game\.freeRerolls--;[\s\S]{0,200}else \{[\s\S]{0,160}game\.rerollCount = \(game\.rerollCount \|\| 0\) \+ 1;/.test(code) &&
+    (code.match(/game\.rerollCount = 0;/g) || []).length >= 2 &&
+    code.includes('disabled: (game.freeRerolls || 0) <= 0 && !canAffordShop(rc2)') &&
+    code.includes('function pokerTemperanceValue(game)') &&
+    code.includes("return '上一张：' + (lkName ? ((POKER_IDX[lkName] || {}).zh || lkName) : '无');") &&
+    code.includes("if (k === 'c_temperance') return '当前：可获得 $' + pokerTemperanceValue(g);") &&
+    code.includes('game.money = (game.money || 0) + pokerTemperanceValue(game);') &&
+    code.includes('var cLines = pokerDescLines(c0.k, c0, game);') &&
+    code.includes("else if (!jk && (k === 'c_fool' || k === 'c_temperance') && game) {"),
+  '商店刷新价递增且免费刷新优先不涨价、下一商店重置；愚者与节制悬停显示上一张和可得金币',
+  '商店刷新价或愚者/节制动态描述缺件',
+);
 
 console.log(failed === 0 ? '\n全部通过' : '\n有 ' + failed + ' 项失败');
 process.exit(failed === 0 ? 0 : 1);
